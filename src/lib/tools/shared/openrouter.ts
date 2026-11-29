@@ -141,15 +141,15 @@ export async function requestOpenRouterJson<T>(
       await response.body?.cancel().catch(() => {});
       return { ok: false, reason: reasonForStatus(response.status) };
     }
-    let body: ChatCompletionBody;
+    let body: ChatCompletionBody | null;
     try {
-      body = (await response.json()) as ChatCompletionBody;
+      body = (await response.json()) as ChatCompletionBody | null;
     } catch {
       return { ok: false, reason: controller.signal.aborted ? "timeout" : "invalid_output" };
     }
-    const value = request.parse(body.choices?.[0]?.message?.content);
+    const value = request.parse(body?.choices?.[0]?.message?.content);
     if (value === null) return { ok: false, reason: "invalid_output" };
-    return { ok: true, value, model: typeof body.model === "string" ? body.model : null };
+    return { ok: true, value, model: typeof body?.model === "string" ? body.model : null };
   } catch {
     return { ok: false, reason: controller.signal.aborted ? "timeout" : "network" };
   } finally {

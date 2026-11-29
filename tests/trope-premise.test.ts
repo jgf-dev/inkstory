@@ -235,6 +235,11 @@ describe("requestAiPremise", () => {
       ok: false,
       reason: "invalid_output",
     });
+    const nullBody = mockFetch(async () => Response.json(null));
+    expect(await requestAiPremise(INPUT, { apiKey: SECRET, fetch: nullBody })).toEqual({
+      ok: false,
+      reason: "invalid_output",
+    });
   });
 
   it("uses the global fetch and default timeout when none are given", async () => {

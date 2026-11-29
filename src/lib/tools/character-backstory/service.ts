@@ -12,8 +12,7 @@ import { requestAiBackstory, type AiBackstoryOptions, type AiFailureReason } fro
 import { templateBackstory } from "./template";
 import type { BackstoryInput, BackstoryResult } from "./types";
 
-/** Per client IP: 5 a minute and 20 an hour. */
-/** Per isolate across all clients, to protect the shared free quota. */
+/** Shared per-IP (5/min, 20/hr) and per-isolate (300/hr) rate-limit windows. */
 export {
   TOOL_AI_IP_WINDOWS as BACKSTORY_IP_WINDOWS,
   TOOL_AI_GLOBAL_WINDOWS as BACKSTORY_GLOBAL_WINDOWS,
