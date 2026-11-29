@@ -48,7 +48,7 @@ export function absoluteUrl(path: string): string {
   if (!path.startsWith("/")) {
     throw new Error(`Site paths must start with "/": ${path}`);
   }
-  return path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
+  return `${SITE_URL}${path}`;
 }
 
 function pathWithoutQueryOrHash(path: string): string {

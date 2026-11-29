@@ -28,7 +28,7 @@ export function toolMetadata(input: {
     title: input.title,
     description: input.description,
     keywords: input.keywords,
-    ...seo,
+    alternates: seo.alternates,
     openGraph: {
       title: input.ogTitle,
       description: input.description,
