@@ -23,7 +23,10 @@ next-env.d.ts
 .augment
 .claude
 .cline
-.cursor
+.cursor/*
+!.cursor/environment.json
+!.cursor/cloud-agent-install.sh
+!.cursor/cloud-agent-start.sh
 .devin
 .github/copilot*
 .kilocode
