@@ -104,6 +104,7 @@ describe("Pages & Server Components", () => {
 
     it("renders children wrapped in html and body tags with metadata and omits analytics in test env", async () => {
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_TOKEN", "TKXW6BinG9JpyjaRroQaZvnM");
+      vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-5GXSJ933");
 
       const { default: RootLayout, metadata } = await import("../src/app/layout");
       expect(metadata.title).toBe("InkStory");
@@ -118,12 +119,15 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("Hello InkStory");
       expect(html).toContain("child-test");
       expect(html).not.toContain("betterstack-init");
+      expect(html).not.toContain("gtm-init");
+      expect(html).not.toContain("googletagmanager.com");
     });
 
-    it("injects the Better Stack script in production when configured and not in E2E", async () => {
+    it("injects the Better Stack and GTM scripts in production when configured and not in E2E", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_TOKEN", "TKXW6BinG9JpyjaRroQaZvnM");
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_ENV", "preview");
+      vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-5GXSJ933");
 
       const { default: RootLayout } = await import("../src/app/layout");
       const element = React.createElement(RootLayout, {
@@ -135,11 +139,16 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("https://betterstack.net/b.js?t=");
       expect(html).toContain('"TKXW6BinG9JpyjaRroQaZvnM"');
       expect(html).toContain('environment:"preview"');
+      expect(html).toContain('id="gtm-init"');
+      expect(html).toContain("https://www.googletagmanager.com/gtm.js?id=");
+      expect(html).toContain('"GTM-5GXSJ933"');
+      expect(html).toContain("https://www.googletagmanager.com/ns.html?id=GTM-5GXSJ933");
     });
 
-    it("omits the Better Stack script when NEXT_PUBLIC_E2E is true even in production", async () => {
+    it("omits Better Stack and GTM scripts when NEXT_PUBLIC_E2E is true even in production", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_TOKEN", "TKXW6BinG9JpyjaRroQaZvnM");
+      vi.stubEnv("NEXT_PUBLIC_GTM_ID", "GTM-5GXSJ933");
       vi.stubEnv("NEXT_PUBLIC_E2E", "true");
 
       const { default: RootLayout } = await import("../src/app/layout");
@@ -149,6 +158,8 @@ describe("Pages & Server Components", () => {
       const html = renderToStaticMarkup(element);
 
       expect(html).not.toContain("betterstack-init");
+      expect(html).not.toContain("gtm-init");
+      expect(html).not.toContain("googletagmanager.com");
     });
   });
 
