@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { PRODUCTION_ANALYTICS_HOSTNAMES } from "../src/lib/analytics/betterstack";
 import {
   buildGoogleTagManagerInitScript,
-  buildGoogleTagManagerNoScriptUrl,
   resolveGoogleTagManagerContainerId,
 } from "../src/lib/analytics/google-tag-manager";
 
@@ -14,7 +13,6 @@ describe("Google Tag Manager analytics helpers", () => {
         resolveGoogleTagManagerContainerId({ containerId: "GTM-5GXSJ933", nodeEnv }),
       ).toBeNull();
       expect(buildGoogleTagManagerInitScript({ containerId: "GTM-5GXSJ933", nodeEnv })).toBeNull();
-      expect(buildGoogleTagManagerNoScriptUrl({ containerId: "GTM-5GXSJ933", nodeEnv })).toBeNull();
     }
   });
 
@@ -22,7 +20,6 @@ describe("Google Tag Manager analytics helpers", () => {
     const config = { containerId: "GTM-5GXSJ933", nodeEnv: "production", isE2e: true };
     expect(resolveGoogleTagManagerContainerId(config)).toBeNull();
     expect(buildGoogleTagManagerInitScript(config)).toBeNull();
-    expect(buildGoogleTagManagerNoScriptUrl(config)).toBeNull();
   });
 
   it("returns null when containerId is missing, blank, or invalid", () => {
@@ -39,16 +36,11 @@ describe("Google Tag Manager analytics helpers", () => {
 
     for (const containerId of invalidIds) {
       expect(buildGoogleTagManagerInitScript({ containerId, nodeEnv: "production" })).toBeNull();
-      expect(buildGoogleTagManagerNoScriptUrl({ containerId, nodeEnv: "production" })).toBeNull();
     }
   });
 
-  it("builds a valid async GTM bootstrap script and noscript URL for production", () => {
+  it("builds a valid async GTM bootstrap script for production", () => {
     const script = buildGoogleTagManagerInitScript({
-      containerId: "  GTM-5GXSJ933  ",
-      nodeEnv: "production",
-    });
-    const noScriptUrl = buildGoogleTagManagerNoScriptUrl({
       containerId: "  GTM-5GXSJ933  ",
       nodeEnv: "production",
     });
@@ -59,7 +51,6 @@ describe("Google Tag Manager analytics helpers", () => {
     for (const host of PRODUCTION_ANALYTICS_HOSTNAMES) {
       expect(script).toContain(JSON.stringify(host));
     }
-    expect(noScriptUrl).toBe("https://www.googletagmanager.com/ns.html?id=GTM-5GXSJ933");
 
     const runOnHost = (hostname: string) => {
       const inserted: Array<{ src: string; async: boolean }> = [];

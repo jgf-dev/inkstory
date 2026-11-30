@@ -6,16 +6,16 @@ All notable changes to InkStory are tracked here. This file follows [Keep a Chan
 
 ### Summary
 
-Added the Google Tag Manager (`GTM-5GXSJ933`) bootstrap script and `<noscript>` fallback to the root layout, gated to production builds and production hostnames (`syncodex.xyz`, `www.syncodex.xyz`) so local, test, E2E, and preview deployments do not pollute analytics (STO-1353).
+Added the Google Tag Manager (`GTM-5GXSJ933`) bootstrap script to the root layout, gated to production builds and production hostnames (`syncodex.xyz`, `www.syncodex.xyz`) so local, test, E2E, and preview deployments do not pollute analytics (STO-1353).
 
 ### Added
 
-- `src/lib/analytics/google-tag-manager.ts`: added `resolveGoogleTagManagerContainerId`, `buildGoogleTagManagerInitScript`, and `buildGoogleTagManagerNoScriptUrl` to validate `GTM-*` container IDs, suppress injection outside production builds or under `NEXT_PUBLIC_E2E="true"`, and gate client-side `gtm.js` loading to `PRODUCTION_ANALYTICS_HOSTNAMES`.
+- `src/lib/analytics/google-tag-manager.ts`: added `resolveGoogleTagManagerContainerId` and `buildGoogleTagManagerInitScript` to validate `GTM-*` container IDs, suppress injection outside production builds or under `NEXT_PUBLIC_E2E="true"`, and gate client-side `gtm.js` loading to `PRODUCTION_ANALYTICS_HOSTNAMES`.
 - `tests/google-tag-manager.test.ts`: added unit tests covering environment gating, container ID validation, production-hostname execution (`dataLayer` + `gtm.js`), and preview/local no-op behavior.
 
 ### Changed
 
-- `src/app/layout.tsx`: injected conditional `<script id="gtm-init">` in `<head>` and `<noscript>` GTM iframe fallback in `<body>` from `NEXT_PUBLIC_GTM_ID`.
+- `src/app/layout.tsx`: injected conditional `<script id="gtm-init">` in `<head>` from `NEXT_PUBLIC_GTM_ID` (omitting the `<noscript>` iframe because the synchronous root layout cannot safely verify the request hostname across shared production/preview workers).
 - `cloudflare.config.ts`, `.env.example`, and `playwright.config.ts`: bound `NEXT_PUBLIC_GTM_ID` (`GTM-5GXSJ933`) in Cloudflare Worker config, documented optional `NEXT_PUBLIC_GTM_ID`, and explicitly blanked it in the isolated Playwright E2E web server.
 - `tests/pages.test.ts`: extended `RootLayout` tests to verify GTM omission in test/E2E runs and rendering in production.
 

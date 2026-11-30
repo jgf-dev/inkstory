@@ -142,7 +142,8 @@ describe("Pages & Server Components", () => {
       expect(html).toContain('id="gtm-init"');
       expect(html).toContain("https://www.googletagmanager.com/gtm.js?id=");
       expect(html).toContain('"GTM-5GXSJ933"');
-      expect(html).toContain("https://www.googletagmanager.com/ns.html?id=GTM-5GXSJ933");
+      expect(html).not.toContain("googletagmanager.com/ns.html");
+      expect(html).not.toContain("<noscript>");
     });
 
     it("omits Better Stack and GTM scripts when NEXT_PUBLIC_E2E is true even in production", async () => {

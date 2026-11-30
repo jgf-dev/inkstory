@@ -63,16 +63,3 @@ export function buildGoogleTagManagerInitScript(config: GoogleTagManagerConfig):
     `})(window,document,'script','dataLayer',${JSON.stringify(containerId)});`,
   ].join("");
 }
-
-/**
- * Builds the GTM `<noscript>` iframe URL for `<body>`, or returns `null` when
- * GTM should not be injected.
- */
-export function buildGoogleTagManagerNoScriptUrl(config: GoogleTagManagerConfig): string | null {
-  const containerId = resolveGoogleTagManagerContainerId(config);
-  if (!containerId) {
-    return null;
-  }
-
-  return `https://www.googletagmanager.com/ns.html?id=${containerId}`;
-}
