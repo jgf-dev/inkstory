@@ -76,9 +76,9 @@ export default defineConfig({
       ),
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGGPGpjMBFjy08CL"),
       TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGGPGpjMBFjy08CL"),
-      NEXT_PUBLIC_BETTERSTACK_TOKEN: bindings.text("TKXW6BinG9JpyjaRroQaZvnM"),
+      NEXT_PUBLIC_BETTERSTACK_TOKEN: bindings.text("TKXW6BinG9JpyjaRroQaZvnM"),AGENT_VISIBILITY: bindings.worker({ worker: "agent-visibility-template" }),
     },
     observability: resolveObservabilityConfig(ctx),
-    AGENT_VISIBILITY: bindings.worker({ worker: "agent-visibility-template" }),
+    
   })),
 });
