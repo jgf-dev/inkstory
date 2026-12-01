@@ -79,5 +79,15 @@ export default defineConfig({
       NEXT_PUBLIC_BETTERSTACK_TOKEN: bindings.text("TKXW6BinG9JpyjaRroQaZvnM"),
     },
     observability: resolveObservabilityConfig(ctx),
+    unsafe: {
+      bindings: [
+        {
+          name:  bindings.text("AGENT_VISIBILITY"),
+          type: "service",
+          service: "agent-visibility-template",
+          environment: "production"
+        }
+      ]  
+    }
   })),
 });
