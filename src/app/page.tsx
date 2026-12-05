@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { publicPageSeo } from "@/lib/seo/site";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { PricingTable } from "./_components/PricingTable";
 import { ThemeToggle } from "./_components/ThemeToggle";
@@ -62,6 +64,13 @@ const FAQS = [
     a: "Your work is yours. Manuscripts and codex entries are private to your account, and Studio's series sharing is opt-in per series.",
   },
 ];
+
+export const metadata: Metadata = {
+  title: "Story Planning and Novel Writing Workspace | InkStory",
+  description:
+    "Plan novels in InkStory, an AI-aware writing workspace with a story bible, plot outliner, and autosaving scene editor.",
+  ...publicPageSeo("/"),
+};
 
 export default async function Home() {
   const supabase = await createSupabaseServerClient();
