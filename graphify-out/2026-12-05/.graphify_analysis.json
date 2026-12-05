@@ -3778,37 +3778,15 @@
   ],
   "surprises": [
     {
-      "source": "setup()",
-      "target": "Outliner()",
+      "source": "post()",
+      "target": "POST()",
       "source_files": [
-        "tests/writing-ui-dom.test.tsx",
-        "src/app/dashboard/novels/[id]/_components/Outliner.tsx"
+        "tests/trope-premise.test.ts",
+        "src/app/api/tools/trope-premise/route.ts"
       ],
-      "confidence": "INFERRED",
-      "relation": "indirect_call",
-      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
-    },
-    {
-      "source": "setup()",
-      "target": "SceneEditor()",
-      "source_files": [
-        "tests/scene-editor-craft-dom.test.tsx",
-        "src/app/dashboard/novels/[id]/_components/SceneEditor.tsx"
-      ],
-      "confidence": "INFERRED",
-      "relation": "indirect_call",
-      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `setup()` unexpectedly reaches hub `SceneEditor()`"
-    },
-    {
-      "source": "setup()",
-      "target": "SceneEditor()",
-      "source_files": [
-        "tests/writing-ui-dom.test.tsx",
-        "src/app/dashboard/novels/[id]/_components/SceneEditor.tsx"
-      ],
-      "confidence": "INFERRED",
-      "relation": "indirect_call",
-      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities; peripheral node `post()` unexpectedly reaches hub `POST()`"
     },
     {
       "source": "renderPage()",
@@ -3831,10 +3809,65 @@
       "confidence": "EXTRACTED",
       "relation": "calls",
       "why": "connects across different repos/directories; bridges separate communities; peripheral node `main()` unexpectedly reaches hub `ensureSystemDefaultPrompts()`"
+    },
+    {
+      "source": "setup()",
+      "target": "Outliner()",
+      "source_files": [
+        "tests/writing-ui-dom.test.tsx",
+        "src/app/dashboard/novels/[id]/_components/Outliner.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "indirect_call",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "setup()",
+      "target": "AiAssistantDrawer()",
+      "source_files": [
+        "tests/ai-assistant-drawer-dom.test.tsx",
+        "src/app/dashboard/novels/[id]/_components/AiAssistantDrawer.tsx"
+      ],
+      "confidence": "INFERRED",
+      "relation": "indirect_call",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories; peripheral node `setup()` unexpectedly reaches hub `AiAssistantDrawer()`"
     }
   ],
-  "tokens": {
-    "input": 0,
-    "output": 0
-  }
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `vite-plus` connect `Auth and Health Sync` to `AI Provider Configuration`, `AI Output Constraints`, `Export and Component Routes`, `Stripe Subscription Integration`, `Character Backstory Input`, `Prompt Generation Engine`, `Craft Tool UI`, `Codex Editor Management`, `AI Assistant Drawer`, `Codex API Routes`, `Tool Landing Pages`, `Test Database Setup`, `AI Credential Management`, `Story Trope Catalog`, `DOCX Export Service`, `Project Dependencies`, `AI Capability Routes`, `Database Entity Routes`, `Library Creation UI`, `Tool Contract Definitions`, `Prompt Variable Defaults`, `Waitlist Management`, `Codex Interchange Routes`, `AI Scene Generation`, `Lorebook Parsing Logic`, `Date and Revision Utilities`, `Codex Creation Modals`, `Context Assembly Engine`, `Character Card PNG Metadata`, `Rich Text Editor`, `SEO and Metadata`, `Context Inspection Formatting`, `Outline and Locking`, `Manuscript Import Service`, `Outliner Drag-and-Drop`, `Credential Encryption`, `AI Drawer Tests`, `Prisma ORM Setup`, `Turnstile Bot Protection`, `Mention Detection UI`, `Workspace Theme Settings`, `Outline Tree Management`, `Token Budget Visualization`, `Scene Editor Actions`, `System Settings UI`, `Lorebook Export Logic`, `API Client Utilities`, `Codex Editor Sections`, `Manuscript Import UI`, `Supabase Middleware Configuration`, `Auth and Signup`, `Import Structure Overrides`, `Relation Linker UI`, `Name Generator Content`, `Character Card Decoding`, `Relation Adjacency Engine`, `Cloudflare Worker Config`, `Prisma Request Scoping`, `Auth UI Components`, `Analytics and Layout`, `Interchange Matrix Definitions`, `Backstory Validation Tests`, `DNS Host Resolution`, `Progression Timeline UI`, `BYOK Credentials UI`, `Context Inspector UI`, `Context Request Validation`, `Trope Premise Testing`, `Craft Route Entitlements`?",
+      "why": "High betweenness centrality (0.389) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `PATH`, `PATH`, `Codex Engines` to the rest of the system?",
+      "why": "11 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `AI Provider Configuration` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.053009883198562445 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `react` connect `System Settings UI` to `Stripe Subscription Integration`, `Craft Tool UI`, `Codex Editor Management`, `AI Assistant Drawer`, `Codex API Routes`, `Tool Landing Pages`, `Project Dependencies`, `Library Creation UI`, `Waitlist Management`, `Codex Creation Modals`, `Rich Text Editor`, `Prompt Result Actions`, `Outliner Drag-and-Drop`, `Runtime Dependencies`, `AI Drawer Tests`, `Turnstile Bot Protection`, `Mention Detection UI`, `Workspace Theme Settings`, `Scene Draft Persistence`, `Outline Tree Management`, `Token Budget Visualization`, `Scene Editor Actions`, `API Client Utilities`, `Codex Editor Sections`, `Manuscript Import UI`, `Import Structure Overrides`, `Relation Linker UI`, `Workspace View Switcher`, `Name Generator Content`, `Auth UI Components`, `Stage Console Transcript`, `Codex Budget Calculation`, `Progression Timeline UI`, `BYOK Credentials UI`, `Context Inspector UI`?",
+      "why": "High betweenness centrality (0.087) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `AI Output Constraints` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.049850634802091114 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `temporal-polyfill` connect `Date and Revision Utilities` to `Export and Component Routes`, `Stripe Subscription Integration`, `Outline and Locking`, `Manuscript Import Service`, `Codex API Routes`, `Runtime Dependencies`, `Auth and Health Sync`, `AI Credential Management`, `Prisma ORM Setup`, `Character Card Decoding`, `Project Dependencies`, `AI Capability Routes`, `DOCX Export Service`, `Library Creation UI`, `Lorebook Export Logic`?",
+      "why": "High betweenness centrality (0.024) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Export and Component Routes` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.06155950752393981 - nodes in this community are weakly interconnected."
+    }
+  ]
 }
