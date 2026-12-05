@@ -63,7 +63,7 @@ export interface PromptComponentLinkDto {
 export interface CreatePromptInput {
   name: string;
   description?: string | null;
-  mode: GenerationMode | string;
+  mode: GenerationMode;
   body?: string;
   role?: PromptRoleName;
   position?: number;
@@ -102,8 +102,8 @@ export interface UpdateComponentInput {
   contract?: unknown;
 }
 
-export interface ScenePromptBindingInput {
-  mode: GenerationMode | string;
+export interface ScenePromptBindingInput<M extends string = GenerationMode> {
+  mode: M;
   novelTitle: string;
   chapterTitle: string;
   sceneTitle: string;
