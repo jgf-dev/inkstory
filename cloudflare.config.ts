@@ -77,7 +77,23 @@ export default defineConfig({
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGGPGpjMBFjy08CL"),
       TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAAGGPGpjMBFjy08CL"),
       NEXT_PUBLIC_BETTERSTACK_TOKEN: bindings.text("TKXW6BinG9JpyjaRroQaZvnM"),
+      AGENT_VISIBILITY: bindings.worker({ worker: "agent-visibility-template" }),
+            // platform binding that's on v84 but not in your config
+      CF_VERSION_METADATA: bindings.versionMetadata(),
+
+      // secrets — values already exist on the Worker, these just declare them
+      DATABASE_URL: bindings.secret(),
+      DIRECT_URL: bindings.secret(),
+      SUPABASE_SECRET_KEY: bindings.secret(),
+      TURNSTILE_SECRET_KEY: bindings.secret(),
+      TURNSTILE_SECRET: bindings.secret(),
+      NEXT_PUBLIC_TURNSTILE_KEY: bindings.secret(),
+      BIRD_API_KEY: bindings.secret(),
+      BIRD_API_BASE_URL: bindings.secret(),
+      BYOK_ENCRYPTION_KEY: bindings.secret(),
+
     },
     observability: resolveObservabilityConfig(ctx),
+    
   })),
 });
