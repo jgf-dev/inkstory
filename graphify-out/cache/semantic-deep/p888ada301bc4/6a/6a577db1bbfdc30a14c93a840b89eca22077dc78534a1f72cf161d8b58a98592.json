@@ -1,0 +1,1 @@
+{"nodes": [{"id": "changelog_md", "label": "CHANGELOG.md", "file_type": "document", "source_file": "CHANGELOG.md", "_origin": "semantic"}], "edges": [{"source": "src_lib_ai_generate", "target": "src_lib_billing_entitlements", "relation": "calls", "confidence": "EXTRACTED", "confidence_score": 1.0, "source_file": "CHANGELOG.md", "_origin": "semantic"}], "hyperedges": []}
