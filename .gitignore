@@ -17,6 +17,10 @@ test-results/
 next-env.d.ts
 *.tsbuildinfo
 
+# lockfiles
+*package-lock.json
+
+
 # InsForge & AI agent skills
 .insforge
 .agent
