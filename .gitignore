@@ -35,8 +35,22 @@ next-env.d.ts
 .prisma/
 **/.temp/*
 .repo_memory
+.codebuddy
+.cursorrules
+.gemini
+.kiro
+.windsurfrules
+CLAUDE.md
+CODEBUDDY.md
+GEMINI.md
+QODER.md
+
+
+
 .env*
 !.env.test
+
+
 .remember
 .mcp.json
 
@@ -54,3 +68,5 @@ worker-startup.cpuprofile
 *.pyi
 .stubs/pyspark34
 .codeql-db/
+# Added by code-review-graph
+.code-review-graph/
