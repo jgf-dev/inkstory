@@ -12,6 +12,8 @@ function progressionSummary(count: number): string {
 
 export interface ArchitectRailProps {
   budget: CodexBudgetData;
+  /** Plan-tier context token ceiling forwarded to TokenBudgetBar. */
+  maxContextTokens?: number;
   /** Opens the Relation Linker for the given source entry. */
   onOpenLinker: (entry: { id: string; name: string }) => void;
   /** Opens the Progression Timeline drawer. */
@@ -25,6 +27,7 @@ export interface ArchitectRailProps {
  */
 export function ArchitectRail({
   budget,
+  maxContextTokens,
   onOpenLinker,
   onOpenTimeline,
 }: Readonly<ArchitectRailProps>) {
@@ -104,6 +107,7 @@ export function ArchitectRail({
       <footer className="border-t border-ink-200 px-4 py-3">
         <TokenBudgetBar
           segments={budget.segments}
+          maxTokens={maxContextTokens}
           breakdown={budget.breakdown}
           loading={budget.loading}
           error={budget.error}

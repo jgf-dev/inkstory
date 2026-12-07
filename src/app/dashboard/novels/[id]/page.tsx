@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { syncAuthUser } from "@/lib/supabase/auth";
 import { CodexError } from "@/lib/codex/errors";
+import { getEntitlements } from "@/lib/billing/entitlements";
 import { getNovelOutline } from "@/lib/writing/service";
 import { WritingWorkspace } from "./_components/WritingWorkspace";
 
@@ -34,9 +35,17 @@ export default async function NovelWorkspacePage({ params }: { params: Promise<{
     throw err;
   }
 
+  const { maxContextTokens } = await getEntitlements(user.id);
+
   const firstSceneId = outline.acts
     .flatMap((act) => act.chapters)
     .flatMap((chapter) => chapter.scenes)[0]?.id;
 
-  return <WritingWorkspace outline={outline} initialSceneId={firstSceneId ?? null} />;
+  return (
+    <WritingWorkspace
+      outline={outline}
+      initialSceneId={firstSceneId ?? null}
+      maxContextTokens={maxContextTokens}
+    />
+  );
 }
