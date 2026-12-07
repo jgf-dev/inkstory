@@ -1,9 +1,9 @@
-import { defineConfig } from "vite-plus";
-import vinext from "vinext";
-import path from "node:path";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { responseStoreAdapter } from "@vinext/cloudflare/cache/response-store-adapter";
 import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
+import path from "node:path";
+import vinext from "vinext";
+import { defineConfig } from "vite-plus";
 import { responseStoreServiceBinding } from "./cloudflare.config";
 
 const DB_TEST_FILES = [
@@ -97,6 +97,7 @@ export default defineConfig(({ command }) => ({
       ".agents/claude/homunculus/**",
       "prisma/contract.d.ts",
       "prisma/contract.json",
+      "graphify-out/**",
     ],
   },
   lint: {

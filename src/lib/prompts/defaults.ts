@@ -40,7 +40,7 @@ export const SYSTEM_DEFAULT_BEAT_EXPANSION_USER = [
   'Existing scene prose:\n"""\n{{scene.content}}\n"""',
 ].join("\n");
 
-export function systemDefaultParts(mode: GenerationMode | string): PromptPart[] {
+export function systemDefaultParts(mode: GenerationMode): PromptPart[] {
   if (mode === "beat_expansion") {
     return [
       {

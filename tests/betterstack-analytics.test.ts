@@ -1,3 +1,4 @@
+import vm from "node:vm";
 import { describe, expect, it } from "vite-plus/test";
 import {
   buildBetterStackInitScript,
@@ -62,6 +63,7 @@ describe("buildBetterStackInitScript", () => {
     });
 
     expect(script).not.toBeNull();
+    if (!script) throw new Error("Expected script");
     expect(script).toContain("https://betterstack.net/b.js?t=");
     expect(script).toContain('"TKXW6BinG9JpyjaRroQaZvnM"');
     for (const host of PRODUCTION_ANALYTICS_HOSTNAMES) {
@@ -70,36 +72,34 @@ describe("buildBetterStackInitScript", () => {
 
     // Verify the generated bootstrap executes cleanly and resolves hostnames as expected.
     const resolveEnvironmentForHost = (hostname: string): string => {
-      const calls: unknown[][] = [];
       const appended: Array<{ src: string; async: number; crossOrigin: string }> = [];
-      const win: Record<string, unknown> = {};
-      const doc = {
-        head: {
-          appendChild: (node: { src: string; async: number; crossOrigin: string }) => {
-            appended.push(node);
+      const sandbox: Record<string, unknown> = {
+        document: {
+          head: {
+            appendChild: (node: { src: string; async: number; crossOrigin: string }) => {
+              appended.push(node);
+            },
           },
+          createElement: () => ({ src: "", async: 0, crossOrigin: "" }),
         },
-        createElement: () => ({ src: "", async: 0, crossOrigin: "" }),
+        location: { hostname },
       };
+      sandbox.window = sandbox;
 
-      const run = new Function(
-        "window",
-        "document",
-        "location",
-        "betterstack",
-        `${script}; return window.betterstack.q;`,
-      );
-      const queued = run(win, doc, { hostname }, (...args: unknown[]) => calls.push(args)) as
-        | unknown[][]
-        | undefined;
+      vm.runInNewContext(script, sandbox);
+      const queued = (sandbox.betterstack as { q?: unknown[][] } | undefined)?.q;
 
       expect(appended).toHaveLength(1);
       expect(appended[0]?.src).toBe("https://betterstack.net/b.js?t=TKXW6BinG9JpyjaRroQaZvnM");
       expect(appended[0]?.async).toBe(1);
       expect(appended[0]?.crossOrigin).toBe("anonymous");
 
-      const initCall = calls.find((c) => c[0] === "init") ?? queued?.find((c) => c[0] === "init");
-      return (initCall?.[1] as { environment: string }).environment;
+      const initCall = queued?.find((c) => c[0] === "init");
+      const initArgs = initCall?.[1] as { environment?: string } | undefined;
+      if (!initArgs?.environment) {
+        throw new Error(`Expected betterstack init call for host ${hostname}`);
+      }
+      return initArgs.environment;
     };
 
     expect(resolveEnvironmentForHost("syncodex.xyz")).toBe("production");
