@@ -2,7 +2,7 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased] - 2026-12-08
+## [PR-257](https://github.com/jgf-dev/inkstory/pull/257) - 2026-12-08
 
 ### Summary
 
