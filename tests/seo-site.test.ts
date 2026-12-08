@@ -4,7 +4,16 @@ import { describe, expect, it } from "vite-plus/test";
 import { robotsToText, sitemapToXml } from "../node_modules/vinext/dist/server/metadata-routes.js";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
+import { GET as getLlmsTxt } from "../src/app/llms.txt/route";
+import { config as proxyConfig } from "../src/proxy";
+import { buildLlmsTxt } from "../src/lib/seo/llms";
 import {
+  HSTS_HEADER_NAME,
+  HSTS_HEADER_VALUE,
+  SECURITY_HEADER_RULES,
+} from "../src/lib/seo/security-headers";
+import {
+  AUTH_PAGE_ROBOTS,
   DISALLOWED_PREFIXES,
   NOINDEX_ROBOTS,
   PUBLIC_PAGES,
@@ -57,9 +66,13 @@ describe("publicPageSeo", () => {
   });
 });
 
-describe("NOINDEX_ROBOTS", () => {
+describe("NOINDEX_ROBOTS and AUTH_PAGE_ROBOTS", () => {
   it("asks crawlers not to index authenticated surfaces", () => {
     expect(NOINDEX_ROBOTS).toEqual({ index: false, follow: false });
+  });
+
+  it("marks auth entry pages noindex while allowing link discovery", () => {
+    expect(AUTH_PAGE_ROBOTS).toEqual({ index: false, follow: true });
   });
 });
 
@@ -90,7 +103,7 @@ describe("robots.txt", () => {
 });
 
 describe("sitemap.xml", () => {
-  it("lists every public page once with an absolute canonical URL", () => {
+  it("lists every indexable public page once with an absolute canonical URL", () => {
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
     expect(urls).toEqual([
@@ -98,12 +111,12 @@ describe("sitemap.xml", () => {
       "https://syncodex.xyz/tools/character-name-generator",
       "https://syncodex.xyz/tools/story-trope-generator",
       "https://syncodex.xyz/waitlist",
-      "https://syncodex.xyz/signup",
-      "https://syncodex.xyz/login",
     ]);
     expect(urls).toContain(`https://syncodex.xyz${NAME_GENERATOR_PATH}`);
     expect(urls).toContain(`https://syncodex.xyz${TROPE_GENERATOR_PATH}`);
     expect(urls).not.toContain(`https://syncodex.xyz${PROMPT_GENERATOR_PATH}`);
+    expect(urls).not.toContain("https://syncodex.xyz/login");
+    expect(urls).not.toContain("https://syncodex.xyz/signup");
     expect(new Set(urls).size).toBe(urls.length);
     for (const entry of entries) {
       expect(entry.priority).toBeGreaterThanOrEqual(0);
@@ -122,5 +135,50 @@ describe("sitemap.xml", () => {
     expect(buildSitemap([{ path: "/x", changeFrequency: "daily", priority: 0.5 }])).toEqual([
       { url: "https://syncodex.xyz/x", changeFrequency: "daily", priority: 0.5 },
     ]);
+  });
+});
+
+describe("llms.txt", () => {
+  it("serves HTTP 200 text/plain with canonical public links and discovery references", async () => {
+    const res = getLlmsTxt();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+
+    const body = await res.text();
+    expect(body).toBe(buildLlmsTxt());
+    expect(body).toContain("# Syncodex (InkStory)");
+    expect(body).toContain(`${SITE_URL}/`);
+    expect(body).toContain(`${SITE_URL}/waitlist`);
+    expect(body).toContain(`${SITE_URL}${NAME_GENERATOR_PATH}`);
+    expect(body).toContain(`${SITE_URL}${TROPE_GENERATOR_PATH}`);
+    expect(body).toContain(`${SITE_URL}/sitemap.xml`);
+    expect(body).toContain(`${SITE_URL}/robots.txt`);
+  });
+});
+
+describe("security headers (HSTS)", () => {
+  it("applies Strict-Transport-Security across all routes", () => {
+    expect(SECURITY_HEADER_RULES).toContainEqual({
+      source: "/:path*",
+      headers: [
+        {
+          key: HSTS_HEADER_NAME,
+          value: HSTS_HEADER_VALUE,
+        },
+      ],
+    });
+    expect(HSTS_HEADER_VALUE).toContain("max-age=31536000");
+    expect(HSTS_HEADER_VALUE).toContain("includeSubDomains");
+  });
+});
+
+describe("proxy matcher crawler exclusions", () => {
+  it("skips robots.txt, sitemap.xml, and llms.txt", () => {
+    const pattern = new RegExp(`^${proxyConfig.matcher[0]}$`);
+    expect(pattern.test("/robots.txt")).toBe(false);
+    expect(pattern.test("/sitemap.xml")).toBe(false);
+    expect(pattern.test("/llms.txt")).toBe(false);
+    expect(pattern.test("/")).toBe(true);
+    expect(pattern.test("/dashboard")).toBe(true);
   });
 });

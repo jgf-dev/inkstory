@@ -34,9 +34,8 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: NAME_GENERATOR_PATH, changeFrequency: "monthly", priority: 0.8 },
   { path: TROPE_GENERATOR_PATH, changeFrequency: "monthly", priority: 0.8 },
   { path: "/waitlist", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/signup", changeFrequency: "yearly", priority: 0.4 },
-  { path: "/login", changeFrequency: "yearly", priority: 0.3 },
 ];
+// `/login` and `/signup` are excluded because auth forms are marked `noindex, follow`.
 // `/tools/adult-writing-prompt-generator` stays out: that page is noindex
 // until the STO-1315 launch blockers (age gate, /privacy, /terms) clear.
 
@@ -74,6 +73,9 @@ export function publicPageSeo(path: string): {
 
 /** Authenticated app surfaces should not be indexed and get no canonical. */
 export const NOINDEX_ROBOTS = { index: false, follow: false } as const;
+
+/** Auth entry forms (`/login`, `/signup`) should stay out of search indexes while letting crawlers follow links. */
+export const AUTH_PAGE_ROBOTS = { index: false, follow: true } as const;
 
 export interface RobotsRule {
   userAgent: string;

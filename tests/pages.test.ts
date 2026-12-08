@@ -164,6 +164,9 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("Write your novel. Your story bible writes with you.");
       expect(html).toContain('href="/login"');
       expect(html).toContain('href="/signup"');
+      expect(html).toContain('href="/waitlist"');
+      expect(html).toContain('href="/tools/character-name-generator"');
+      expect(html).toContain('href="/tools/story-trope-generator"');
       expect(html).not.toContain('href="/dashboard"');
     });
 
