@@ -5,6 +5,7 @@ import path from "node:path";
 import vinext from "vinext";
 import { defineConfig } from "vite-plus";
 import { responseStoreServiceBinding } from "./cloudflare.config";
+import { SECURITY_HEADER_RULES } from "./src/lib/seo/security-headers";
 
 const DB_TEST_FILES = [
   "tests/ai-credentials-api.test.ts",
@@ -38,6 +39,11 @@ export default defineConfig(({ command }) => ({
         vinext({
           cache: responseStoreAdapter(),
           images: { optimizer: imagesOptimizer() },
+          nextConfig: {
+            async headers() {
+              return SECURITY_HEADER_RULES;
+            },
+          },
         }),
         // Browser E2E uses vinext's Node dev runtime so Prisma can use its
         // long-lived local singleton instead of per-request Workers I/O.
