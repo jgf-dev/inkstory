@@ -82,8 +82,8 @@ export async function ensureCodexEntryQuota(userId: string, client: DbOrm = db):
  * the tier ceiling, defaulting to the tier ceiling when unset (STO-1172/1180).
  */
 export function resolveContextTokenBudget(requested: number | undefined, ceiling: number): number {
-  if (requested === undefined) {
+  if (requested === undefined || !Number.isFinite(requested)) {
     return ceiling;
   }
-  return Math.min(requested, ceiling);
+  return Math.max(0, Math.min(Math.floor(requested), ceiling));
 }

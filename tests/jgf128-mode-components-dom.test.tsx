@@ -149,6 +149,36 @@ describe("ArchitectRail (JGF-128)", () => {
     );
     expect(screen.getByText("Scene-level overrides in reading order.")).toBeTruthy();
   });
+
+  it("forwards plan maxContextTokens to the TokenBudgetBar", () => {
+    const heavyBudget = makeBudget({
+      segments: [
+        { id: "seed", tokens: 2000 },
+        { id: "mentions", tokens: 3000 },
+      ],
+    });
+    const { rerender } = render(
+      React.createElement(ArchitectRail, {
+        budget: heavyBudget,
+        maxContextTokens: 4000,
+        onOpenLinker: vi.fn(),
+        onOpenTimeline: vi.fn(),
+      }),
+    );
+    expect(screen.getByTestId("token-budget-summary").textContent).toBe("5,000 / 4,000 tokens");
+    expect(screen.getByTestId("budget-over-label")).toBeTruthy();
+
+    rerender(
+      React.createElement(ArchitectRail, {
+        budget: heavyBudget,
+        maxContextTokens: 6000,
+        onOpenLinker: vi.fn(),
+        onOpenTimeline: vi.fn(),
+      }),
+    );
+    expect(screen.getByTestId("token-budget-summary").textContent).toBe("5,000 / 6,000 tokens");
+    expect(screen.queryByTestId("budget-over-label")).toBeNull();
+  });
 });
 
 describe("MentionsPanel link-from-mention (JGF-128)", () => {
