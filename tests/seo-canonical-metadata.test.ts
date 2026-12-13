@@ -43,6 +43,42 @@ describe("public page canonicals (STO-1331)", () => {
   );
 });
 
+describe("unique SEO titles and descriptions for /, /login, /signup", () => {
+  const CORE_PAGES = [
+    { path: "/", metadata: homeMetadata },
+    { path: "/login", metadata: loginMetadata },
+    { path: "/signup", metadata: signupMetadata },
+  ] as const;
+
+  it("uses unique, descriptive titles (35-65 chars) distinct from the root fallback", () => {
+    const rootTitle = typeof rootMetadata.title === "string" ? rootMetadata.title : "";
+    const titles = CORE_PAGES.map(({ metadata }) =>
+      typeof metadata.title === "string" ? metadata.title : "",
+    );
+    expect(new Set(titles).size).toBe(CORE_PAGES.length);
+    for (const title of titles) {
+      expect(title).not.toBe(rootTitle);
+      expect(title.length).toBeGreaterThanOrEqual(35);
+      expect(title.length).toBeLessThanOrEqual(65);
+    }
+  });
+
+  it("uses unique meta descriptions distinct from the root fallback", () => {
+    const descriptions = CORE_PAGES.map(({ metadata }) => metadata.description ?? "");
+    expect(new Set(descriptions).size).toBe(CORE_PAGES.length);
+    for (const description of descriptions) {
+      expect(description).not.toBe(rootMetadata.description);
+      expect(description.length).toBeGreaterThanOrEqual(70);
+    }
+  });
+
+  it("marks /login and /signup noindex, follow while keeping / indexable", () => {
+    expect(loginMetadata.robots).toEqual({ index: false, follow: true });
+    expect(signupMetadata.robots).toEqual({ index: false, follow: true });
+    expect(homeMetadata.robots).toBeUndefined();
+  });
+});
+
 describe("authenticated route metadata", () => {
   it("noindexes /dashboard and does not emit a canonical or og:url", () => {
     expect(dashboardMetadata.robots).toEqual({ index: false, follow: false });
