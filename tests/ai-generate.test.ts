@@ -369,8 +369,8 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(gatewayBody.max_tokens).toBe(500);
     });
 
-    it("Context Inspector matches Generate's post-budget XML for Free and Pro", async () => {
-      for (const limits of [PLANS.FREE, PLANS.PRO]) {
+    it("Context Inspector matches Generate's post-budget XML for Free, Pro, and Studio", async () => {
+      for (const limits of [PLANS.FREE, PLANS.PRO, PLANS.STUDIO]) {
         vi.mocked(entitlements.getEntitlements).mockResolvedValue(limits);
         vi.spyOn(writingService, "getSceneForEditor").mockResolvedValue(editorScene);
         vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValue({
@@ -585,29 +585,32 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(credentials.getCredential).not.toHaveBeenCalled();
     });
 
-    it("caps the prompt context at the user's tier token ceiling", async () => {
-      vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
-      vi.mocked(entitlements.getEntitlements).mockResolvedValueOnce(PLANS.PRO);
-      const budgetSpy = vi.spyOn(tokenBudgeter, "applyTokenBudget");
-      vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
-      vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
-        entries: [],
-        meta: {},
-      } as any);
-      vi.stubGlobal(
-        "fetch",
-        vi
-          .fn()
-          .mockResolvedValue(fetchPayload({ choices: [{ message: { content: "New prose." } }] })),
-      );
+    it.each(["FREE", "PRO", "STUDIO"] as const)(
+      "caps the prompt context at the %s tier token ceiling",
+      async (tier) => {
+        vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
+        vi.mocked(entitlements.getEntitlements).mockResolvedValueOnce(PLANS[tier]);
+        const budgetSpy = vi.spyOn(tokenBudgeter, "applyTokenBudget");
+        vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
+        vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
+          entries: [],
+          meta: {},
+        } as any);
+        vi.stubGlobal(
+          "fetch",
+          vi
+            .fn()
+            .mockResolvedValue(fetchPayload({ choices: [{ message: { content: "New prose." } }] })),
+        );
 
-      const res = await generateRoute(makeRequest({ sceneId, mode: "continuation" }));
-      expect(res.status).toBe(200);
-      expect(entitlements.getEntitlements).toHaveBeenCalledWith("ai-user");
-      expect(budgetSpy).toHaveBeenCalledWith(expect.anything(), {
-        maxTokens: PLANS.PRO.maxContextTokens,
-      });
-      budgetSpy.mockRestore();
-    });
+        const res = await generateRoute(makeRequest({ sceneId, mode: "continuation" }));
+        expect(res.status).toBe(200);
+        expect(entitlements.getEntitlements).toHaveBeenCalledWith("ai-user");
+        expect(budgetSpy).toHaveBeenCalledWith(expect.anything(), {
+          maxTokens: PLANS[tier].maxContextTokens,
+        });
+        budgetSpy.mockRestore();
+      },
+    );
   });
 });

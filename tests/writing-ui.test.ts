@@ -15,6 +15,7 @@ import { WritingWorkspace } from "../src/app/dashboard/novels/[id]/_components/W
 import type { NovelOutline } from "../src/lib/writing/service";
 import type { MentionDetectionResult } from "../src/lib/codex/mention-detection";
 import { CodexError } from "../src/lib/codex/errors";
+import { PLANS } from "../src/lib/billing/plans";
 
 const mockRedirect = vi.fn();
 const mockNotFound = vi.fn();
@@ -49,6 +50,15 @@ vi.mock("../src/lib/writing/service", async (importOriginal) => {
   return {
     ...original,
     getNovelOutline: (...args: any[]) => mockGetNovelOutline(...args),
+  };
+});
+
+const mockGetEntitlements = vi.fn().mockResolvedValue(PLANS.FREE);
+vi.mock("../src/lib/billing/entitlements", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../src/lib/billing/entitlements")>();
+  return {
+    ...original,
+    getEntitlements: (...args: any[]) => mockGetEntitlements(...args),
   };
 });
 
@@ -255,11 +265,30 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       const html = renderToStaticMarkup(element as React.ReactElement);
 
       expect(mockSyncAuthUser).toHaveBeenCalled();
+      expect(mockGetEntitlements).toHaveBeenCalledWith("user-1");
       expect(html).toContain('data-testid="writing-workspace"');
       expect(html).toContain("Storm Tide");
       expect(html).toContain("AI Assistant");
       expect(mockGetNovelOutline).toHaveBeenCalledWith("user-1", "novel-1");
     });
+
+    it.each(["FREE", "PRO", "STUDIO"] as const)(
+      "passes the %s plan context token ceiling to WritingWorkspace",
+      async (tier) => {
+        mockGetUser.mockResolvedValueOnce({
+          data: { user: { id: "user-1", email: "w@inkstory.local" } },
+        });
+        mockGetNovelOutline.mockResolvedValueOnce(makeOutline());
+        mockGetEntitlements.mockResolvedValueOnce(PLANS[tier]);
+
+        const { default: Page } = await import("../src/app/dashboard/novels/[id]/page");
+        const element = (await Page({
+          params: Promise.resolve({ id: "novel-1" }),
+        } as never)) as React.ReactElement<{ maxContextTokens?: number }>;
+
+        expect(element.props.maxContextTokens).toBe(PLANS[tier].maxContextTokens);
+      },
+    );
 
     it("calls notFound() when the novel is missing or foreign", async () => {
       mockGetUser.mockResolvedValueOnce({

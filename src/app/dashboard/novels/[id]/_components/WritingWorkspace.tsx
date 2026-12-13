@@ -31,6 +31,8 @@ import { useCodexBudget } from "./useCodexBudget";
 export interface WritingWorkspaceProps {
   outline: NovelOutline;
   initialSceneId: string | null;
+  /** Plan-tier context token ceiling for the Architect Token Budget Bar. */
+  maxContextTokens?: number;
 }
 
 export interface InsertRequest {
@@ -66,6 +68,7 @@ const OPERATING_MODES_ENABLED = process.env.NEXT_PUBLIC_INKSTORY_OPERATING_MODES
 export function WritingWorkspace({
   outline: initialOutline,
   initialSceneId,
+  maxContextTokens,
 }: WritingWorkspaceProps) {
   const [outline, setOutline] = useState<NovelOutline>(initialOutline);
   const [selectedSceneId, setSelectedSceneId] = useState<string | null>(initialSceneId);
@@ -648,6 +651,7 @@ export function WritingWorkspace({
             >
               <ArchitectRail
                 budget={budget}
+                maxContextTokens={maxContextTokens}
                 onOpenLinker={openLinker}
                 onOpenTimeline={() => {
                   setTimelineOpen(true);
