@@ -93,10 +93,10 @@
     "semantic_hash": "91d5f94e5936a34e6ce42f1fd32dd1d2"
   },
   ".vite-hooks/post-merge": {
-    "mtime": 1796500171.1429408,
-    "seen": 1796500360.4588387,
-    "ast_hash": "a908053c2b8ef5d31d10e9d8a01502ad",
-    "semantic_hash": "a908053c2b8ef5d31d10e9d8a01502ad"
+    "mtime": 1797513386.2654357,
+    "seen": 1797515107.20235,
+    "ast_hash": "15b74b3050d5b3da34f072ebc9acc115",
+    "semantic_hash": ""
   },
   ".vite-hooks/post-rewrite": {
     "mtime": 1796500171.143033,
@@ -1970,9 +1970,9 @@
     "semantic_hash": ""
   },
   "tests/ai-providers.test.ts": {
-    "mtime": 1797506771.6205094,
-    "seen": 1797511564.5516915,
-    "ast_hash": "0f8e5b02523beb7c69f6da7d74e6a5ed",
+    "mtime": 1797513386.2844355,
+    "seen": 1797515107.2026336,
+    "ast_hash": "c8a05f539d0ac702d6445dbaf3e0bea4",
     "semantic_hash": ""
   },
   "tests/api-health.test.ts": {
@@ -2834,9 +2834,9 @@
     "semantic_hash": "4bb0976e692c6ed62349ecbe28c3f8f8"
   },
   ".vscode/mcp.json": {
-    "mtime": 1796497420.6588721,
-    "seen": 1796506502.0519452,
-    "ast_hash": "b2f219315c1c77b262e2a9865541c898",
+    "mtime": 1797513386.2344358,
+    "seen": 1797515107.202353,
+    "ast_hash": "ed9bbb0d289a8024183c2c78627a4ffc",
     "semantic_hash": ""
   }
 }

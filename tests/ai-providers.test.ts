@@ -1275,7 +1275,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).not.toContain(LOCAL_KEY);
   });
 
-  it("wraps non-Error rejections @Tdc5afe64", async () => {
+  it("wraps non-Error rejections @Td07d6197", async () => {
     const err = await catchError(
       make(mockFetch(() => Promise.reject("socket hang up"))).chat({
         model: "m",
@@ -1286,7 +1286,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toContain("socket hang up");
   });
 
-  it("reports aborted requests as timeouts and forwards the signal @T3c9add6f", async () => {
+  it("reports aborted requests as timeouts and forwards the signal @T68c0ae7b", async () => {
     const controller = new AbortController();
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       expect(init?.signal).toBe(controller.signal);
@@ -1299,7 +1299,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toBe(`${adapter.label} request was aborted`);
   });
 
-  it("normalizes response body read failures @T9cc5d4be", async () => {
+  it("normalizes response body read failures @T7f24aa8c", async () => {
     const broken = new Response("{}", { status: 200 });
     vi.spyOn(broken, "text").mockRejectedValue(new TypeError(`stream reset ${LOCAL_KEY}`));
     const err = await catchError(
@@ -1337,7 +1337,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: listModels", (adapter) => {
     expect(init?.signal).toBe(controller.signal);
   });
 
-  it("rejects a malformed catalog @T0b2b1e6f", async () => {
+  it("rejects a malformed catalog @Ta22bc422", async () => {
     const provider = adapter.create({
       fetch: mockFetch(jsonResponse({ models: [] })) as unknown as typeof fetch,
     });
