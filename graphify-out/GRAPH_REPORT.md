@@ -1,7 +1,7 @@
 # Graph Report - inkstory  (2026-12-05)
 
 ## Corpus Check
-- 471 files · ~314,933 words
+- 471 files · ~314,934 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 23 file(s) not represented in the graph (top: (none) 15, .ql 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 1,131,535 input · 77,285 output
 
 ## Graph Freshness
-- Built from commit: `3f105bd7`
+- Built from commit: `26072d48`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -161,21 +161,21 @@
 5. `handleCodexApiError()` - 64 edges
 6. `PromptError` - 44 edges
 7. `db` - 39 edges
-8. `temporal-polyfill` - 34 edges
-9. `WritingWorkspace()` - 34 edges
+8. `WritingWorkspace()` - 34 edges
+9. `temporal-polyfill` - 34 edges
 10. `CodexEditor()` - 33 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `renderEditor()` --indirect_call--> `CodexEditor()`  [INFERRED]
-  tests/codex-ui-dom.test.tsx → src/app/dashboard/codex/_components/CodexEditor.tsx
 - `setup()` --indirect_call--> `CraftPanel()`  [INFERRED]
   tests/craft-panel-dom.test.tsx → src/app/dashboard/novels/[id]/_components/CraftPanel.tsx
 - `setup()` --indirect_call--> `SceneEditor()`  [INFERRED]
   tests/scene-editor-craft-dom.test.tsx → src/app/dashboard/novels/[id]/_components/SceneEditor.tsx
 - `Purpose` --references--> `executeChat()`  [INFERRED]
   src/lib/craft/README.md → src/lib/ai/execute.ts
-- `main()` --calls--> `ensureSystemDefaultPrompts()`  [EXTRACTED]
-  prisma/seed.ts → src/lib/prompts/service.ts
+- `renderEditor()` --indirect_call--> `CodexEditor()`  [INFERRED]
+  tests/codex-ui-dom.test.tsx → src/app/dashboard/codex/_components/CodexEditor.tsx
+- `Modules` --references--> `PromptError`  [INFERRED]
+  src/lib/prompts/README.md → src/lib/prompts/errors.ts
 
 ## Import Cycles
 - None detected.
@@ -702,16 +702,16 @@ Nodes (4): API Route, Manuscript Import (`src/lib/import`), Purpose, Verificatio
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vite-plus` connect `vite-plus` to `AI Provider Configuration`, `AI Output Constraints`, `craft-panel-dom.test.tsx`, `Stripe Subscription Integration`, `ai-credentials-api.test.ts`, `Prompt Generation Engine`, `Craft Tool UI`, `CodexEditor`, `AI Assistant Drawer`, `Character Backstory Input`, `Codex API Routes`, `Tool Landing Pages`, `PricingTable.tsx`, `AI Credential Management`, `Export and Component Routes`, `DOCX Export Service`, `Project Dependencies`, `Story Trope Catalog`, `createSupabaseServerClient`, `Library Creation UI`, `Test Database Setup`, `Prompt Variable Defaults`, `Waitlist Management`, `Codex Interchange Routes`, `prompts/index.ts`, `Lorebook Parsing Logic`, `Date and Revision Utilities`, `Codex Creation Modals`, `Context Assembly Engine`, `Character Card PNG Metadata`, `Rich Text Editor`, `SEO and Metadata`, `Prompt Result Actions`, `Context Inspection Formatting`, `novel-structure-lock.test.ts`, `draft.ts`, `writing-ui.test.ts`, `Manuscript Import Service`, `Outliner Drag-and-Drop`, `Credential Encryption`, `@testing-library/react`, `AI Drawer Tests`, `Prisma ORM Setup`, `Turnstile Bot Protection`, `Workspace Theme Settings`, `planning-grid.ts`, `Token Budget Visualization`, `pages.test.ts`, `interchange/service.ts`, `handlePromptApiError`, `API Client Utilities`, `Codex Editor Sections`, `Manuscript Import UI`, `Supabase Middleware Configuration`, `Auth and Signup`, `Import Structure Overrides`, `Relation Linker UI`, `AI Tool Routes`, `prisma.ts`, `tools.ts`, `codex-ui-dom.test.tsx`, `Relation Adjacency Engine`, `Cloudflare Worker Config`, `Prisma Request Scoping`, `Auth UI Components`, `Analytics and Layout`, `Interchange Matrix Definitions`, `generate.ts`, `ai-credentials-dns.test.ts`, `WritingWorkspace.tsx`, `BYOK Credentials UI`, `Context Inspector UI`, `Context Request Validation`, `entitlements.ts`, `trope-premise.test.ts`, `Craft Route Entitlements`?**
-  _High betweenness centrality (0.365) - this node is a cross-community bridge._
+  _High betweenness centrality (0.354) - this node is a cross-community bridge._
 - **What connects `PATH`, `PATH`, `Codex Engines` to the rest of the system?**
   _11 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `AI Provider Configuration` be split into smaller, more focused modules?**
   _Cohesion score 0.059120555438670314 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Codex Creation Modals` to `craft-panel-dom.test.tsx`, `PricingTable.tsx`, `Character Backstory Input`, `Craft Tool UI`, `writing-ui.test.ts`, `CodexEditor.tsx`, `TurnstileWidget.tsx`, `AI Assistant Drawer`, `Tool Landing Pages`, `useCraftRun.ts`, `@testing-library/react`, `Project Dependencies`, `createSupabaseServerClient`, `Library Creation UI`, `Waitlist Management`, `Rich Text Editor`, `Prompt Result Actions`, `Outliner Drag-and-Drop`, `Runtime Dependencies`, `AI Drawer Tests`, `Turnstile Bot Protection`, `vite-plus`, `Workspace Theme Settings`, `Scene Draft Persistence`, `Token Budget Visualization`, `pages.test.ts`, `API Client Utilities`, `Codex Editor Sections`, `Manuscript Import UI`, `Import Structure Overrides`, `Relation Linker UI`, `codex-ui-dom.test.tsx`, `Auth UI Components`, `Stage Console Transcript`, `Codex Budget Calculation`, `WritingWorkspace.tsx`, `BYOK Credentials UI`, `Context Inspector UI`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Should `AI Output Constraints` be split into smaller, more focused modules?**
   _Cohesion score 0.08852459016393442 - nodes in this community are weakly interconnected._
-- **Why does `scripts` connect `Build and Deployment Scripts` to `Project Dependencies`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
+- **Why does `createSupabaseServerClient()` connect `createSupabaseServerClient` to `Auth and Signup`, `Stripe Subscription Integration`, `Context Request Validation`, `PricingTable.tsx`, `ai-credentials-api.test.ts`, `Manuscript Import Service`, `CodexEditor`, `Codex API Routes`, `prisma.ts`, `callback/route.ts`, `Turnstile Bot Protection`, `DOCX Export Service`, `AI Capability Routes`, `Library Creation UI`, `Prompt Variable Defaults`, `Codex Interchange Routes`, `handlePromptApiError`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `Export and Component Routes` be split into smaller, more focused modules?**
   _Cohesion score 0.11436170212765957 - nodes in this community are weakly interconnected._

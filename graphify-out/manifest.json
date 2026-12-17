@@ -119,10 +119,10 @@
     "ast_empty": true
   },
   "cloudflare.config.ts": {
-    "mtime": 1796498050.668677,
-    "seen": 1796500360.458901,
-    "ast_hash": "e87390a1aad30e4e63ff908679d7a558",
-    "semantic_hash": "e87390a1aad30e4e63ff908679d7a558"
+    "mtime": 1796506468.1236944,
+    "seen": 1796506502.0519507,
+    "ast_hash": "480a14753925902731cced1846fb5c8f",
+    "semantic_hash": ""
   },
   "docker-compose.test.yml": {
     "mtime": 1795405774.7742472,
@@ -2732,10 +2732,10 @@
     "semantic_hash": "2fe671ce18ecf4e34c69883949b630c5"
   },
   "vite.config.ts": {
-    "mtime": 1795753443.492587,
-    "seen": 1796500360.482009,
-    "ast_hash": "71f4f18f63e27067800967aa52cfad05",
-    "semantic_hash": "71f4f18f63e27067800967aa52cfad05"
+    "mtime": 1796506350.8667467,
+    "seen": 1796506502.052708,
+    "ast_hash": "3ed053861e6925936d5fb3d15bc5f83d",
+    "semantic_hash": ""
   },
   ".github/instructions/code-review-graph.instructions.md": {
     "mtime": 1796497420.6398726,
@@ -2832,5 +2832,11 @@
     "seen": 1796500477.2133465,
     "ast_hash": "4bb0976e692c6ed62349ecbe28c3f8f8",
     "semantic_hash": "4bb0976e692c6ed62349ecbe28c3f8f8"
+  },
+  ".vscode/mcp.json": {
+    "mtime": 1796497420.6588721,
+    "seen": 1796506502.0519452,
+    "ast_hash": "b2f219315c1c77b262e2a9865541c898",
+    "semantic_hash": ""
   }
 }
