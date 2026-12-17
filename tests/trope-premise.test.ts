@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { POST as postBackstory } from "../src/app/api/tools/character-backstory/route";
 import { POST } from "../src/app/api/tools/trope-premise/route";
 import { readLimitedJson, toolErrorResponse } from "../src/lib/tools/shared/json-request";
 import {
@@ -9,7 +10,7 @@ import {
   requestOpenRouterJson,
 } from "../src/lib/tools/shared/openrouter";
 import { TOOL_AI_IP_WINDOWS, createRateLimiter } from "../src/lib/tools/shared/rate-limit";
-import { MAX_COUNT, findTrope } from "../src/lib/tools/story-tropes";
+import { MAX_COUNT, TROPE_CATALOG, findTrope } from "../src/lib/tools/story-tropes";
 import {
   PREMISE_BODY_MAX_LENGTH,
   PREMISE_MAX_TOKENS,
@@ -88,6 +89,13 @@ describe("parsePremiseInput", () => {
     expect(parsePremiseInput(body).ok).toBe(false);
   });
 
+  it("accepts the exact MAX_COUNT catalog tropes boundary", () => {
+    const maxIds = TROPE_CATALOG.tropes.slice(0, MAX_COUNT).map((trope) => trope.id);
+    const parsed = parsePremiseInput({ tropes: maxIds, genre: "fantasy" });
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) expect(parsed.input.tropes).toHaveLength(MAX_COUNT);
+  });
+
   it("builds the combo from catalog names and descriptions only", () => {
     expect(COMBO).toEqual(
       INPUT.tropes.map(({ id, name, description }) => ({ id, name, description })),
@@ -115,8 +123,14 @@ describe("premise prompt and output", () => {
     "Guaranteed to thrill.",
     "We promise a twist.",
     "I promise a happy ending.",
+    "We promise you thrills.",
+    "Set in 1999.",
     "Set in 2027.",
     "It begins on March 3rd.",
+    "The gala opens on Jan. 12.",
+    "The heist begins on 3 March.",
+    "It starts on the 3rd of March.",
+    "Arriving 12 Jan. at midnight.",
     "Coming soon to shelves.",
     "The launch date is near.",
     "Pre-order today.",
@@ -125,11 +139,18 @@ describe("premise prompt and output", () => {
     expect(violatesCopyRules(text)).toBe(true);
   });
 
-  it("allows ordinary fiction", () => {
-    expect(violatesCopyRules(AI_TEXT)).toBe(false);
-    expect(violatesCopyRules("She keeps a promise she made at the launch of the ship.")).toBe(
-      false,
-    );
+  it.each([
+    AI_TEXT,
+    "She keeps a promise she made at the launch of the ship.",
+    "Two rivals fake a romance for the summer, and they promise not to let feelings get in the way.",
+    "After the collapse, the survivors must march 12 miles across the ash flats before dusk.",
+    "The rebels begin their march. 12 hours later, the gates of the capital fall.",
+    "The detective questions April. 12 suspects remain in the manor.",
+    "March 40 miles before dawn.",
+    "A generation ship carrying 1200 sleepers drifts off course.",
+    "With 1500 soldiers closing in on the manor, two rivals unite.",
+  ])("allows ordinary fiction: %s", (text) => {
+    expect(violatesCopyRules(text)).toBe(false);
   });
 
   it.each([
@@ -225,6 +246,20 @@ describe("requestAiPremise", () => {
     expect(await requestAiPremise(INPUT, { apiKey: SECRET, fetch: hanging, timeoutMs: 5 })).toEqual(
       { ok: false, reason: "timeout" },
     );
+    const hangingJson = mockFetch(
+      async (_url, init) =>
+        ({
+          ok: true,
+          status: 200,
+          json: () =>
+            new Promise((_resolve, reject) => {
+              init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+            }),
+        }) as unknown as Response,
+    );
+    expect(
+      await requestAiPremise(INPUT, { apiKey: SECRET, fetch: hangingJson, timeoutMs: 5 }),
+    ).toEqual({ ok: false, reason: "timeout" });
     const html = mockFetch(async () => new Response("<html>oops</html>", { status: 200 }));
     expect(await requestAiPremise(INPUT, { apiKey: SECRET, fetch: html })).toEqual({
       ok: false,
@@ -378,6 +413,28 @@ describe("tool JSON request helpers", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.response.status).toBe(400);
   });
+
+  it("maps body stream read failures to 400 INVALID_BODY rather than 413", async () => {
+    const failingStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.error(new Error("stream reset"));
+      },
+    });
+    const req = new Request("http://x.test", {
+      method: "POST",
+      body: failingStream,
+      duplex: "half",
+    } as RequestInit);
+    const result = await readLimitedJson(req, 1024);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.response.status).toBe(400);
+      expect(await result.response.json()).toEqual({
+        error: "Could not read request body.",
+        code: "INVALID_BODY",
+      });
+    }
+  });
 });
 
 describe("POST /api/tools/trope-premise", () => {
@@ -470,6 +527,57 @@ describe("POST /api/tools/trope-premise", () => {
     }
     expect(sources.filter((s) => s === "ai")).toHaveLength(TOOL_AI_IP_WINDOWS[0].limit);
     expect(sources.slice(-2)).toEqual(["combo", "combo"]);
+    expect(fetchSpy).toHaveBeenCalledTimes(TOOL_AI_IP_WINDOWS[0].limit);
+  });
+
+  it("shares the per-IP rate limit across public AI tool routes", async () => {
+    process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
+    const backstoryText =
+      "Aelira Starfall grew up mapping the stars for a blind astronomer and wants her chart back.";
+    const fetchSpy = mockFetch(async (_url, init) => {
+      const schemaName = JSON.parse(init?.body as string)?.response_format?.json_schema?.name;
+      return completion(
+        JSON.stringify(
+          schemaName === "character_backstory"
+            ? { backstory: backstoryText }
+            : { premise: AI_TEXT },
+        ),
+      );
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const ipHeader = { "cf-connecting-ip": "198.51.100.42" };
+    const backstoryBody = JSON.stringify({
+      name: "Aelira Starfall",
+      genre: "fantasy",
+      flavor: "any",
+      gender: "feminine",
+    });
+
+    for (let i = 0; i < TOOL_AI_IP_WINDOWS[0].limit; i += 1) {
+      const res =
+        i % 2 === 0
+          ? await post(BODY, ipHeader)
+          : await postBackstory(
+              new NextRequest("http://localhost:3000/api/tools/character-backstory", {
+                method: "POST",
+                body: backstoryBody,
+                headers: { "content-type": "application/json", ...ipHeader },
+              }),
+            );
+      expect(((await res.json()) as { source: string }).source).toBe("ai");
+    }
+
+    const premiseFallback = await post(BODY, ipHeader);
+    expect(((await premiseFallback.json()) as { source: string }).source).toBe("combo");
+    const backstoryFallback = await postBackstory(
+      new NextRequest("http://localhost:3000/api/tools/character-backstory", {
+        method: "POST",
+        body: backstoryBody,
+        headers: { "content-type": "application/json", ...ipHeader },
+      }),
+    );
+    expect(((await backstoryFallback.json()) as { source: string }).source).toBe("template");
     expect(fetchSpy).toHaveBeenCalledTimes(TOOL_AI_IP_WINDOWS[0].limit);
   });
 

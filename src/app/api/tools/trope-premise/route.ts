@@ -10,15 +10,12 @@ import { readLimitedJson, toolErrorResponse } from "@/lib/tools/shared/json-requ
 import {
   PREMISE_BODY_MAX_LENGTH,
   clientIpFrom,
-  createToolAiLimiters,
   getTropePremise,
   parsePremiseInput,
+  sharedToolAiLimiters,
 } from "@/lib/tools/trope-premise";
 
 export const dynamic = "force-dynamic";
-
-// Per-isolate counters; see @/lib/tools/shared/rate-limit.
-const limiters = createToolAiLimiters();
 
 export async function POST(request: NextRequest): Promise<Response> {
   const read = await readLimitedJson(request, PREMISE_BODY_MAX_LENGTH);
@@ -31,7 +28,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     apiKey: process.env.TOOLS_OPENROUTER_API_KEY,
     model: process.env.TOOLS_OPENROUTER_MODEL,
     appUrl: process.env.NEXT_PUBLIC_APP_URL,
-    ...limiters,
+    ...sharedToolAiLimiters,
     onFallback: (reason) => {
       // An unset key is the expected default; only log real fallbacks.
       if (reason !== "not_configured") {

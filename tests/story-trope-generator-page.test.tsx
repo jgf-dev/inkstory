@@ -305,12 +305,18 @@ describe("TropeResults", () => {
       expect(panel.textContent).not.toMatch(/quota|402|upstream/);
     });
 
-    it("ignores a response that arrives after unmount", async () => {
+    it("aborts an in-flight premise request and ignores responses after unmount", async () => {
       let resolve: (res: Response) => void = () => {};
-      stubFetch(() => new Promise<Response>((r) => (resolve = r)));
+      let capturedSignal: AbortSignal | null | undefined;
+      stubFetch((_url, init) => {
+        capturedSignal = init?.signal;
+        return new Promise<Response>((r) => (resolve = r));
+      });
       const view = renderWithPremise();
       fireEvent.click(await screen.findByRole("button", { name: "Write a premise (AI)" }));
+      expect(capturedSignal?.aborted).toBe(false);
       view.unmount();
+      expect(capturedSignal?.aborted).toBe(true);
       resolve(Response.json({ source: "ai", premise: "Too late." }));
       await new Promise((r) => setTimeout(r, 0));
       expect(screen.queryByText("Too late.")).toBeNull();

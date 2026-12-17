@@ -12,11 +12,8 @@ import { requestAiBackstory, type AiBackstoryOptions, type AiFailureReason } fro
 import { templateBackstory } from "./template";
 import type { BackstoryInput, BackstoryResult } from "./types";
 
-/** Shared per-IP (5/min, 20/hr) and per-isolate (300/hr) rate-limit windows. */
-export {
-  TOOL_AI_IP_WINDOWS as BACKSTORY_IP_WINDOWS,
-  TOOL_AI_GLOBAL_WINDOWS as BACKSTORY_GLOBAL_WINDOWS,
-} from "@/lib/tools/shared/rate-limit";
+/** Shared per-IP (5/min, 20/hr) rate-limit windows. */
+export { TOOL_AI_IP_WINDOWS as BACKSTORY_IP_WINDOWS } from "@/lib/tools/shared/rate-limit";
 
 export type BackstoryFallbackReason =
   | "not_configured"
