@@ -24,7 +24,12 @@ describe("billing plans", () => {
     expect(PLANS.PRO.maxNovels).toBe(Number.POSITIVE_INFINITY);
     expect(PLANS.PRO.maxCodexEntries).toBe(Number.POSITIVE_INFINITY);
     expect(PLANS.PRO.maxContextTokens).toBe(6000);
-    expect(PLANS.STUDIO.seriesSharing).toBe(true);
+    expect(PLANS.STUDIO).toEqual({
+      maxNovels: Number.POSITIVE_INFINITY,
+      maxCodexEntries: Number.POSITIVE_INFINITY,
+      maxContextTokens: 6000,
+      seriesSharing: true,
+    });
     expect(DEFAULT_PLAN_TIER).toBe("FREE");
   });
 

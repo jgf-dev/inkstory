@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { publicPageSeo } from "@/lib/seo/site";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { NAME_GENERATOR_PATH } from "@/lib/tools/name-generator/params";
+import { TROPE_GENERATOR_PATH } from "@/lib/tools/story-tropes/params";
 import { PricingTable } from "./_components/PricingTable";
 import { ThemeToggle } from "./_components/ThemeToggle";
 
@@ -87,6 +89,9 @@ export default async function Home() {
         <div className="flex items-center gap-6 text-sm">
           <a href="#features" className="hidden text-ink-600 hover:text-ink-900 sm:block">
             Features
+          </a>
+          <a href="#tools" className="hidden text-ink-600 hover:text-ink-900 sm:block">
+            Free Tools
           </a>
           <a href="#pricing" className="hidden text-ink-600 hover:text-ink-900 sm:block">
             Pricing
@@ -256,6 +261,46 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Free Writing Tools */}
+      <section id="tools" className="mx-auto max-w-6xl px-6 py-16">
+        <h2 className="text-center text-3xl font-semibold tracking-tight">
+          Free writing tools — no account required
+        </h2>
+        <p className="text-ink-500 mx-auto mt-3 max-w-2xl text-center text-sm">
+          Spark your next cast or plot twist with our standalone fiction generators, or{" "}
+          <Link href="/waitlist" className="text-ink-800 font-medium underline hover:text-ink-900">
+            join the waitlist
+          </Link>{" "}
+          for upcoming Syncodex releases.
+        </p>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2">
+          <Link
+            href={NAME_GENERATOR_PATH}
+            className="group rounded-xl border border-ink-200 bg-card p-6 shadow-xs transition-colors hover:border-ink-400"
+          >
+            <h3 className="font-semibold text-ink-900 group-hover:underline">
+              Character Name Generator →
+            </h3>
+            <p className="text-ink-500 mt-2 text-sm">
+              Generate genre-tuned fantasy, sci-fi, and fiction character names with optional AI
+              backstory seeds.
+            </p>
+          </Link>
+          <Link
+            href={TROPE_GENERATOR_PATH}
+            className="group rounded-xl border border-ink-200 bg-card p-6 shadow-xs transition-colors hover:border-ink-400"
+          >
+            <h3 className="font-semibold text-ink-900 group-hover:underline">
+              Story Trope Generator →
+            </h3>
+            <p className="text-ink-500 mt-2 text-sm">
+              Mix plot, romance, character, setting, and tone tropes with lockable slots and premise
+              blurbs.
+            </p>
+          </Link>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="mx-auto max-w-6xl px-6 pt-8 pb-20 text-center">
         <div className="rounded-2xl bg-ink-900 px-8 py-12">
@@ -275,6 +320,34 @@ export default async function Home() {
       </section>
 
       <footer className="text-ink-400 border-t border-ink-200 py-8 text-center text-xs">
+        <nav
+          aria-label="Footer navigation"
+          className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 text-ink-600"
+        >
+          <Link href={NAME_GENERATOR_PATH} className="hover:text-ink-900 hover:underline">
+            Character Name Generator
+          </Link>
+          <Link href={TROPE_GENERATOR_PATH} className="hover:text-ink-900 hover:underline">
+            Story Trope Generator
+          </Link>
+          <Link href="/waitlist" className="hover:text-ink-900 hover:underline">
+            Waitlist
+          </Link>
+          {isAuthenticated ? (
+            <Link href="/dashboard" className="hover:text-ink-900 hover:underline">
+              Dashboard
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className="hover:text-ink-900 hover:underline">
+                Log in
+              </Link>
+              <Link href="/signup" className="hover:text-ink-900 hover:underline">
+                Sign up
+              </Link>
+            </>
+          )}
+        </nav>
         © {new Date().getFullYear()} InkStory · Novels, worldbuilding, and the AI that keeps them
         consistent.
       </footer>
