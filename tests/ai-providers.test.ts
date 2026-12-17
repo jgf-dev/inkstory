@@ -82,8 +82,8 @@ async function catchError(promise: Promise<unknown>): Promise<ProviderError> {
   throw new Error("expected promise to reject");
 }
 
-describe("OpenRouter provider: chat", () => {
-  it("posts an OpenAI-compatible request and normalizes the result", async () => {
+describe("OpenRouter provider: chat @S7a27a6d8", () => {
+  it("posts an OpenAI-compatible request and normalizes the result @T9457c5fb", async () => {
     const fetchMock = mockFetch(jsonResponse(okCompletion));
     const provider = createOpenRouterProvider({
       apiKey: KEY,
@@ -135,7 +135,7 @@ describe("OpenRouter provider: chat", () => {
     });
   });
 
-  it("omits optional params, trims the base URL, and falls back on missing fields", async () => {
+  it("omits optional params, trims the base URL, and falls back on missing fields @Ta22b801a", async () => {
     const fetchMock = mockFetch(
       jsonResponse({ choices: [{ message: { content: "Hi" }, finish_reason: "weird" }] }),
     );
@@ -159,7 +159,7 @@ describe("OpenRouter provider: chat", () => {
     });
   });
 
-  it("derives total tokens when the provider omits it", async () => {
+  it("derives total tokens when the provider omits it @Tddd370d1", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(
@@ -197,11 +197,11 @@ describe("OpenRouter provider: chat", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("requires an API key", () => {
+  it("requires an API key @T77eabd58", () => {
     expect(() => createOpenRouterProvider({ apiKey: "  " })).toThrow(ProviderError);
   });
 
-  it("maps HTTP errors to normalized codes and redacts the key from messages", async () => {
+  it("maps HTTP errors to normalized codes and redacts the key from messages @Tb596f09a", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(
@@ -218,7 +218,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.message).toContain("[REDACTED]");
   });
 
-  it("uses a generic message when the error body is not JSON", async () => {
+  it("uses a generic message when the error body is not JSON @Tac47a151", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(
@@ -233,7 +233,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.message).toBe("OpenRouter request failed with status 502");
   });
 
-  it("treats a 200 carrying an error object as an upstream failure", async () => {
+  it("treats a 200 carrying an error object as an upstream failure @T9f9c63da", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(
@@ -247,7 +247,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.message).toBe("model overloaded");
   });
 
-  it("handles a 200 error object without a message", async () => {
+  it("handles a 200 error object without a message @T3c849f3f", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(jsonResponse({ error: { code: 500 } })) as unknown as typeof fetch,
@@ -258,7 +258,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.message).toBe("Upstream error");
   });
 
-  it("rejects responses with no completion text", async () => {
+  it("rejects responses with no completion text @T43e811fc", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(jsonResponse({ choices: [] })) as unknown as typeof fetch,
@@ -269,7 +269,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.code).toBe("INVALID_RESPONSE");
   });
 
-  it("rejects successful non-JSON and empty bodies", async () => {
+  it("rejects successful non-JSON and empty bodies @T1987671f", async () => {
     const nonJson = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(new Response("not json", { status: 200 })) as unknown as typeof fetch,
@@ -288,7 +288,7 @@ describe("OpenRouter provider: chat", () => {
     ).toBe("INVALID_RESPONSE");
   });
 
-  it("wraps network failures without leaking the key", async () => {
+  it("wraps network failures without leaking the key @Ta9f42398", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(() =>
@@ -303,7 +303,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.message).not.toContain(KEY);
   });
 
-  it("wraps non-Error rejections", async () => {
+  it("wraps non-Error rejections @Tdc5afe64", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(() => Promise.reject("socket hang up")) as unknown as typeof fetch,
@@ -314,7 +314,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.message).toContain("socket hang up");
   });
 
-  it("reports aborted requests as timeouts and forwards the signal", async () => {
+  it("reports aborted requests as timeouts and forwards the signal @T3c9add6f", async () => {
     const controller = new AbortController();
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       expect(init?.signal).toBe(controller.signal);
@@ -334,7 +334,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.code).toBe("TIMEOUT");
   });
 
-  it("reports AbortSignal.timeout rejections as timeouts", async () => {
+  it("reports AbortSignal.timeout rejections as timeouts @T2f996b37", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(() =>
@@ -347,7 +347,7 @@ describe("OpenRouter provider: chat", () => {
     expect(err.code).toBe("TIMEOUT");
   });
 
-  it("normalizes response body read failures without leaking the key", async () => {
+  it("normalizes response body read failures without leaking the key @T414026de", async () => {
     const broken = new Response("{}", { status: 200 });
     vi.spyOn(broken, "text").mockRejectedValue(new TypeError(`stream reset for ${KEY}`));
     const provider = createOpenRouterProvider({
@@ -363,8 +363,8 @@ describe("OpenRouter provider: chat", () => {
   });
 });
 
-describe("OpenRouter provider: listModels", () => {
-  it("normalizes the model catalog", async () => {
+describe("OpenRouter provider: listModels @S6814ebc1", () => {
+  it("normalizes the model catalog @T6b511c49", async () => {
     const fetchMock = mockFetch(
       jsonResponse({
         data: [
@@ -388,7 +388,7 @@ describe("OpenRouter provider: listModels", () => {
     expect(init?.method).toBe("GET");
   });
 
-  it("rejects a malformed catalog", async () => {
+  it("rejects a malformed catalog @T0b2b1e6f", async () => {
     const provider = createOpenRouterProvider({
       apiKey: KEY,
       fetch: mockFetch(jsonResponse({ models: [] })) as unknown as typeof fetch,
@@ -397,8 +397,8 @@ describe("OpenRouter provider: listModels", () => {
   });
 });
 
-describe("OpenAI provider: chat", () => {
-  it("posts a Chat Completions request and normalizes the result", async () => {
+describe("OpenAI provider: chat @Sdd88c16e", () => {
+  it("posts a Chat Completions request and normalizes the result @T0eb97c19", async () => {
     const fetchMock = mockFetch(jsonResponse(okOpenAICompletion));
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
@@ -446,7 +446,7 @@ describe("OpenAI provider: chat", () => {
     });
   });
 
-  it("omits optional params, trims the base URL, and falls back on missing fields", async () => {
+  it("omits optional params, trims the base URL, and falls back on missing fields @Tfa09a887", async () => {
     const fetchMock = mockFetch(
       jsonResponse({ choices: [{ message: { content: "Hi" }, finish_reason: "weird" }] }),
     );
@@ -466,7 +466,7 @@ describe("OpenAI provider: chat", () => {
     });
   });
 
-  it("derives total tokens when the provider omits it", async () => {
+  it("derives total tokens when the provider omits it @T0b60fcef", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(
@@ -500,11 +500,11 @@ describe("OpenAI provider: chat", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("requires an API key", () => {
+  it("requires an API key @T32aad5e1", () => {
     expect(() => createOpenAIProvider({ apiKey: "  " })).toThrow(ProviderError);
   });
 
-  it("maps HTTP errors and redacts the key", async () => {
+  it("maps HTTP errors and redacts the key @T95b5ed71", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(
@@ -523,7 +523,7 @@ describe("OpenAI provider: chat", () => {
     expect(err.message).toContain("[REDACTED]");
   });
 
-  it("uses a generic message when the error body is not JSON", async () => {
+  it("uses a generic message when the error body is not JSON @Tfcdc82df", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(
@@ -537,7 +537,7 @@ describe("OpenAI provider: chat", () => {
     expect(err.message).toBe("OpenAI request failed with status 502");
   });
 
-  it("treats a 200 carrying an error object as an upstream failure", async () => {
+  it("treats a 200 carrying an error object as an upstream failure @T4952c0b7", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(
@@ -551,7 +551,7 @@ describe("OpenAI provider: chat", () => {
     expect(err.message).toBe("model overloaded");
   });
 
-  it("handles a 200 error object without a message", async () => {
+  it("handles a 200 error object without a message @T958c567b", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(
@@ -564,7 +564,7 @@ describe("OpenAI provider: chat", () => {
     expect(err.message).toBe("Upstream error");
   });
 
-  it("rejects responses with no completion text", async () => {
+  it("rejects responses with no completion text @T1bd737c9", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(jsonResponse({ choices: [] })) as unknown as typeof fetch,
@@ -575,7 +575,7 @@ describe("OpenAI provider: chat", () => {
     ).toBe("INVALID_RESPONSE");
   });
 
-  it("rejects successful non-JSON bodies", async () => {
+  it("rejects successful non-JSON bodies @T3c4f748a", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(new Response("not json", { status: 200 })) as unknown as typeof fetch,
@@ -586,7 +586,7 @@ describe("OpenAI provider: chat", () => {
     ).toBe("INVALID_RESPONSE");
   });
 
-  it("wraps network failures without leaking the key", async () => {
+  it("wraps network failures without leaking the key @Te6f1f045", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(() =>
@@ -600,7 +600,7 @@ describe("OpenAI provider: chat", () => {
     expect(err.message).not.toContain(OPENAI_KEY);
   });
 
-  it("reports aborted requests as timeouts", async () => {
+  it("reports aborted requests as timeouts @T29a3f25e", async () => {
     const controller = new AbortController();
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       expect(init?.signal).toBe(controller.signal);
@@ -620,7 +620,7 @@ describe("OpenAI provider: chat", () => {
     expect(err.code).toBe("TIMEOUT");
   });
 
-  it("normalizes response body read failures", async () => {
+  it("normalizes response body read failures @T9cc5d4be", async () => {
     const broken = new Response("{}", { status: 200 });
     vi.spyOn(broken, "text").mockRejectedValue(new TypeError(`stream reset for ${OPENAI_KEY}`));
     const provider = createOpenAIProvider({
@@ -635,8 +635,8 @@ describe("OpenAI provider: chat", () => {
   });
 });
 
-describe("OpenAI provider: listModels", () => {
-  it("normalizes the model catalog", async () => {
+describe("OpenAI provider: listModels @S8c3f2e25", () => {
+  it("normalizes the model catalog @T746ca07b", async () => {
     const fetchMock = mockFetch(
       jsonResponse({
         data: [{ id: "gpt-4o", owned_by: "openai" }, { id: "gpt-4o-mini" }, { owned_by: "system" }],
@@ -655,7 +655,7 @@ describe("OpenAI provider: listModels", () => {
     expect(fetchMock.mock.calls[0][1]?.method).toBe("GET");
   });
 
-  it("rejects a malformed catalog", async () => {
+  it("rejects a malformed catalog @Td03ffa79", async () => {
     const provider = createOpenAIProvider({
       apiKey: OPENAI_KEY,
       fetch: mockFetch(jsonResponse({ models: [] })) as unknown as typeof fetch,
@@ -664,8 +664,8 @@ describe("OpenAI provider: listModels", () => {
   });
 });
 
-describe("Anthropic message mapping", () => {
-  it("lifts system messages and merges consecutive same-role turns", () => {
+describe("Anthropic message mapping @S1937cd54", () => {
+  it("lifts system messages and merges consecutive same-role turns @Tfe551f3e", () => {
     expect(
       toAnthropicMessages([
         { role: "system", content: "Be concise." },
@@ -683,13 +683,13 @@ describe("Anthropic message mapping", () => {
     });
   });
 
-  it("rejects system-only conversations", () => {
+  it("rejects system-only conversations @T88105dff", () => {
     expect(() => toAnthropicMessages([{ role: "system", content: "only" }])).toThrow(
       /at least one user or assistant/,
     );
   });
 
-  it("prepends a user turn when the conversation starts with the assistant", () => {
+  it("prepends a user turn when the conversation starts with the assistant @Tc6c6a928", () => {
     expect(
       toAnthropicMessages([
         { role: "assistant", content: "Earlier reply" },
@@ -706,8 +706,8 @@ describe("Anthropic message mapping", () => {
   });
 });
 
-describe("Anthropic provider: chat", () => {
-  it("posts a Messages API request and normalizes the result", async () => {
+describe("Anthropic provider: chat @S629b6b6a", () => {
+  it("posts a Messages API request and normalizes the result @Tfec9d691", async () => {
     const fetchMock = mockFetch(jsonResponse(okAnthropicCompletion));
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
@@ -755,7 +755,7 @@ describe("Anthropic provider: chat", () => {
     });
   });
 
-  it("defaults max_tokens, joins multiple text blocks, and maps stop reasons", async () => {
+  it("defaults max_tokens, joins multiple text blocks, and maps stop reasons @T6f556165", async () => {
     const fetchMock = mockFetch(
       jsonResponse({
         content: [
@@ -834,11 +834,11 @@ describe("Anthropic provider: chat", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("requires an API key", () => {
+  it("requires an API key @T09bd0356", () => {
     expect(() => createAnthropicProvider({ apiKey: "  " })).toThrow(ProviderError);
   });
 
-  it("maps HTTP errors and redacts the key", async () => {
+  it("maps HTTP errors and redacts the key @T50babc19", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(
@@ -860,7 +860,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.message).toContain("[REDACTED]");
   });
 
-  it("uses a generic message when the error body is not JSON", async () => {
+  it("uses a generic message when the error body is not JSON @Tf6ca9404", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(
@@ -874,7 +874,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.message).toBe("Anthropic request failed with status 502");
   });
 
-  it("treats a 200 carrying an error object as an upstream failure", async () => {
+  it("treats a 200 carrying an error object as an upstream failure @Tadd64134", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(
@@ -888,7 +888,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.message).toBe("overloaded");
   });
 
-  it("handles a 200 error object without a message", async () => {
+  it("handles a 200 error object without a message @Tb4d46528", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(jsonResponse({ type: "error", error: {} })) as unknown as typeof fetch,
@@ -899,7 +899,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.message).toBe("Upstream error");
   });
 
-  it("rejects responses with no text content", async () => {
+  it("rejects responses with no text content @T3ce69d15", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(
@@ -912,7 +912,7 @@ describe("Anthropic provider: chat", () => {
     ).toBe("INVALID_RESPONSE");
   });
 
-  it("rejects successful non-JSON bodies", async () => {
+  it("rejects successful non-JSON bodies @T954ea903", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(new Response("not json", { status: 200 })) as unknown as typeof fetch,
@@ -923,7 +923,7 @@ describe("Anthropic provider: chat", () => {
     ).toBe("INVALID_RESPONSE");
   });
 
-  it("wraps network failures without leaking the key", async () => {
+  it("wraps network failures without leaking the key @Tfd203110", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(() =>
@@ -937,7 +937,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.message).not.toContain(ANTHROPIC_KEY);
   });
 
-  it("wraps non-Error rejections", async () => {
+  it("wraps non-Error rejections @T55959d1e", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(() => Promise.reject("socket hang up")) as unknown as typeof fetch,
@@ -948,7 +948,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.message).toContain("socket hang up");
   });
 
-  it("reports aborted requests as timeouts", async () => {
+  it("reports aborted requests as timeouts @T8a53f669", async () => {
     const controller = new AbortController();
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       expect(init?.signal).toBe(controller.signal);
@@ -968,7 +968,7 @@ describe("Anthropic provider: chat", () => {
     expect(err.code).toBe("TIMEOUT");
   });
 
-  it("reports TimeoutError as timeouts", async () => {
+  it("reports TimeoutError as timeouts @T17781b18", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(() =>
@@ -982,8 +982,8 @@ describe("Anthropic provider: chat", () => {
   });
 });
 
-describe("Anthropic provider: listModels", () => {
-  it("normalizes the model catalog", async () => {
+describe("Anthropic provider: listModels @S8170defa", () => {
+  it("normalizes the model catalog @T0a68554b", async () => {
     const fetchMock = mockFetch(
       jsonResponse({
         data: [
@@ -1006,7 +1006,7 @@ describe("Anthropic provider: listModels", () => {
     expect(fetchMock.mock.calls[0][1]?.method).toBe("GET");
   });
 
-  it("rejects a malformed catalog", async () => {
+  it("rejects a malformed catalog @Tae3bdaae", async () => {
     const provider = createAnthropicProvider({
       apiKey: ANTHROPIC_KEY,
       fetch: mockFetch(jsonResponse({ models: [] })) as unknown as typeof fetch,
@@ -1045,11 +1045,11 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     return adapter.create({ ...extra, fetch: fetchImpl as typeof fetch });
   }
 
-  it("uses the documented local default base URL", () => {
+  it("uses the documented local default base URL @T640d8f6f", () => {
     expect(adapter.defaultBaseUrl).toBe(adapter.expectedDefault);
   });
 
-  it("calls a local model without any API key and normalizes the result", async () => {
+  it("calls a local model without any API key and normalizes the result @T3d9d3795", async () => {
     const fetchMock = mockFetch(
       jsonResponse({
         id: "chatcmpl-local",
@@ -1104,7 +1104,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     });
   });
 
-  it("sends an optional key as a bearer token and honors a custom base URL", async () => {
+  it("sends an optional key as a bearer token and honors a custom base URL @Ta49b7562", async () => {
     const fetchMock = mockFetch(
       jsonResponse({ choices: [{ message: { content: "Hi" }, finish_reason: "length" }] }),
     );
@@ -1132,7 +1132,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     });
   });
 
-  it("treats blank keys and base URLs as unset", async () => {
+  it("treats blank keys and base URLs as unset @T1f5e7d2b", async () => {
     const fetchMock = mockFetch(jsonResponse({ choices: [{ message: { content: "ok" } }] }));
     const provider = make(fetchMock, { apiKey: "   ", baseUrl: "  " });
     await provider.chat({ model: "m", messages: userTurn });
@@ -1142,11 +1142,11 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(headers.Authorization).toBeUndefined();
   });
 
-  it("can be constructed with no options at all", () => {
+  it("can be constructed with no options at all @T0647802a", () => {
     expect(adapter.create().id).toBe(adapter.id);
   });
 
-  it("derives total tokens when the server omits it", async () => {
+  it("derives total tokens when the server omits it @Te412ca76", async () => {
     const provider = make(
       mockFetch(
         jsonResponse({
@@ -1172,7 +1172,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("reports a missing model as MODEL_UNAVAILABLE with the server's message", async () => {
+  it("reports a missing model as MODEL_UNAVAILABLE with the server's message @Tf1c3b659", async () => {
     const provider = make(
       mockFetch(
         jsonResponse(
@@ -1188,7 +1188,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toContain("not found");
   });
 
-  it("accepts bare-string error bodies", async () => {
+  it("accepts bare-string error bodies @T5ebb69c6", async () => {
     const provider = make(
       mockFetch(jsonResponse({ error: "Unexpected endpoint or method." }, 400)),
     );
@@ -1197,7 +1197,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toBe("Unexpected endpoint or method.");
   });
 
-  it("maps auth failures and redacts a configured key", async () => {
+  it("maps auth failures and redacts a configured key @T397a04e3", async () => {
     const provider = make(
       mockFetch(jsonResponse({ error: { message: `Bad token ${LOCAL_KEY}` } }, 401)),
       { apiKey: LOCAL_KEY },
@@ -1208,7 +1208,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toContain("[REDACTED]");
   });
 
-  it("uses a generic message for non-JSON or empty error bodies", async () => {
+  it("uses a generic message for non-JSON or empty error bodies @T30ece9e8", async () => {
     const htmlErr = await catchError(
       make(mockFetch(new Response("<html>oops</html>", { status: 500 }))).chat({
         model: "m",
@@ -1224,7 +1224,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(emptyErr.message).toBe(`${adapter.label} request failed with status 503`);
   });
 
-  it("treats a 200 carrying an error as an upstream failure", async () => {
+  it("treats a 200 carrying an error as an upstream failure @Tdf270e56", async () => {
     const withMessage = await catchError(
       make(mockFetch(jsonResponse({ error: "model is loading" }))).chat({
         model: "m",
@@ -1242,7 +1242,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(withoutMessage.message).toBe("Upstream error");
   });
 
-  it("rejects responses with no completion text or a non-JSON body", async () => {
+  it("rejects responses with no completion text or a non-JSON body @T60539fae", async () => {
     const noText = await catchError(
       make(mockFetch(jsonResponse({ choices: [] }))).chat({ model: "m", messages: userTurn }),
     );
@@ -1263,7 +1263,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(empty.code).toBe("INVALID_RESPONSE");
   });
 
-  it("explains unreachable local servers with the base URL, without leaking the key", async () => {
+  it("explains unreachable local servers with the base URL, without leaking the key @Tf9ecf1c0", async () => {
     const provider = make(
       mockFetch(() => Promise.reject(new TypeError(`connect ECONNREFUSED ${LOCAL_KEY}`))),
       { apiKey: LOCAL_KEY },
@@ -1275,7 +1275,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).not.toContain(LOCAL_KEY);
   });
 
-  it("wraps non-Error rejections", async () => {
+  it("wraps non-Error rejections @Tdc5afe64", async () => {
     const err = await catchError(
       make(mockFetch(() => Promise.reject("socket hang up"))).chat({
         model: "m",
@@ -1286,7 +1286,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toContain("socket hang up");
   });
 
-  it("reports aborted requests as timeouts and forwards the signal", async () => {
+  it("reports aborted requests as timeouts and forwards the signal @T3c9add6f", async () => {
     const controller = new AbortController();
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
       expect(init?.signal).toBe(controller.signal);
@@ -1299,7 +1299,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
     expect(err.message).toBe(`${adapter.label} request was aborted`);
   });
 
-  it("normalizes response body read failures", async () => {
+  it("normalizes response body read failures @T9cc5d4be", async () => {
     const broken = new Response("{}", { status: 200 });
     vi.spyOn(broken, "text").mockRejectedValue(new TypeError(`stream reset ${LOCAL_KEY}`));
     const err = await catchError(
@@ -1312,7 +1312,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: chat", (adapter) => {
 });
 
 describe.each(LOCAL_ADAPTERS)("$label provider: listModels", (adapter) => {
-  it("lists locally installed models", async () => {
+  it("lists locally installed models @T67d0d881", async () => {
     const controller = new AbortController();
     const fetchMock = mockFetch(
       jsonResponse({
@@ -1337,7 +1337,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: listModels", (adapter) => {
     expect(init?.signal).toBe(controller.signal);
   });
 
-  it("rejects a malformed catalog", async () => {
+  it("rejects a malformed catalog @T0b2b1e6f", async () => {
     const provider = adapter.create({
       fetch: mockFetch(jsonResponse({ models: [] })) as unknown as typeof fetch,
     });
@@ -1346,7 +1346,7 @@ describe.each(LOCAL_ADAPTERS)("$label provider: listModels", (adapter) => {
     expect(err.message).toBe(`${adapter.label} model list was malformed`);
   });
 
-  it("surfaces an unreachable server", async () => {
+  it("surfaces an unreachable server @Tcfd22d10", async () => {
     const provider = adapter.create({
       fetch: mockFetch(() =>
         Promise.reject(new TypeError("fetch failed")),
@@ -1358,8 +1358,8 @@ describe.each(LOCAL_ADAPTERS)("$label provider: listModels", (adapter) => {
   });
 });
 
-describe("OpenAI-compatible core", () => {
-  it("omits the base URL from network errors unless asked", async () => {
+describe("OpenAI-compatible core @S3f262769", () => {
+  it("omits the base URL from network errors unless asked @T60c450df", async () => {
     const provider: LlmProvider = createOpenAICompatibleProvider({
       providerId: "openai",
       label: "OpenAI",
@@ -1373,14 +1373,14 @@ describe("OpenAI-compatible core", () => {
     expect(err.message).toBe("Could not reach OpenAI: fetch failed");
   });
 
-  it("shares the HTTP status mapping", () => {
+  it("shares the HTTP status mapping @T4c365165", () => {
     expect(openAICompatibleErrorCode(404)).toBe("MODEL_UNAVAILABLE");
     expect(openAICompatibleErrorCode(429)).toBe("RATE_LIMITED");
   });
 });
 
-describe("provider registry and helpers", () => {
-  it("creates providers from config", () => {
+describe("provider registry and helpers @S557d9c4e", () => {
+  it("creates providers from config @T19a32e9b", () => {
     expect(createProvider({ provider: "openrouter", apiKey: KEY }).id).toBe("openrouter");
     expect(createProvider({ provider: "openai", apiKey: OPENAI_KEY }).id).toBe("openai");
     expect(createProvider({ provider: "anthropic", apiKey: ANTHROPIC_KEY }).id).toBe("anthropic");
@@ -1388,7 +1388,7 @@ describe("provider registry and helpers", () => {
     expect(createProvider({ provider: "lmstudio", apiKey: LOCAL_KEY }).id).toBe("lmstudio");
   });
 
-  it("selects and calls a local model end-to-end through the registry", async () => {
+  it("selects and calls a local model end-to-end through the registry @Tbe606726", async () => {
     const fetchMock = mockFetch(
       jsonResponse({ choices: [{ message: { content: "Local hello" }, finish_reason: "stop" }] }),
     );
@@ -1405,20 +1405,20 @@ describe("provider registry and helpers", () => {
     expect(fetchMock.mock.calls[0][0]).toBe(`${OLLAMA_DEFAULT_BASE_URL}/chat/completions`);
   });
 
-  it("flags local providers", () => {
+  it("flags local providers @Tbe8ba099", () => {
     expect(LOCAL_PROVIDERS).toEqual(["ollama", "lmstudio"]);
     expect(isLocalProvider("ollama")).toBe(true);
     expect(isLocalProvider("lmstudio")).toBe(true);
     expect(isLocalProvider("openai")).toBe(false);
   });
 
-  it("rejects unknown providers", () => {
+  it("rejects unknown providers @T7052d9f7", () => {
     expect(() => createProvider({ provider: "nope", apiKey: KEY } as never)).toThrow(
       /Unsupported provider/,
     );
   });
 
-  it("recognizes supported provider ids", () => {
+  it("recognizes supported provider ids @T73e117eb", () => {
     expect(SUPPORTED_PROVIDERS).toEqual([
       "openrouter",
       "openai",
@@ -1450,12 +1450,12 @@ describe("provider registry and helpers", () => {
     expect(errorCodeForStatus(status)).toBe(code);
   });
 
-  it("redacts every occurrence of a secret and ignores empty secrets", () => {
+  it("redacts every occurrence of a secret and ignores empty secrets @Te1c41015", () => {
     expect(redactSecret("a KEY b KEY", "KEY")).toBe("a [REDACTED] b [REDACTED]");
     expect(redactSecret("unchanged", "")).toBe("unchanged");
   });
 
-  it("marks only transient failures as retryable", () => {
+  it("marks only transient failures as retryable @Ta6389476", () => {
     expect(new ProviderError("x", "RATE_LIMITED", "openrouter").retryable).toBe(true);
     expect(new ProviderError("x", "TIMEOUT", "openai").retryable).toBe(true);
     expect(new ProviderError("x", "INSUFFICIENT_CREDITS", "anthropic").retryable).toBe(false);
@@ -1463,7 +1463,7 @@ describe("provider registry and helpers", () => {
   });
 });
 
-describe("stripTrailingSlashes", () => {
+describe("stripTrailingSlashes @Sde67fc88", () => {
   it.each([
     ["https://api.example.com/v1", "https://api.example.com/v1"],
     ["https://api.example.com/v1/", "https://api.example.com/v1"],
@@ -1478,12 +1478,12 @@ describe("stripTrailingSlashes", () => {
     expect(stripTrailingSlashes(input)).toBe(expected);
   });
 
-  it("returns the same string when there is nothing to strip", () => {
+  it("returns the same string when there is nothing to strip @T1c8fbec8", () => {
     const url = "https://api.example.com/v1";
     expect(stripTrailingSlashes(url)).toBe(url);
   });
 
-  it("handles long adversarial slash runs in linear time", () => {
+  it("handles long adversarial slash runs in linear time @Te04c284f", () => {
     const adversarial = `${"/".repeat(100_000)}x`;
     const start = performance.now();
     expect(stripTrailingSlashes(adversarial)).toBe(adversarial);
@@ -1492,8 +1492,8 @@ describe("stripTrailingSlashes", () => {
   });
 });
 
-describe("OpenAI-compatible core: base URL normalization", () => {
-  it("trims whitespace and trailing slashes without backtracking on slash runs", async () => {
+describe("OpenAI-compatible core: base URL normalization @S4e331dfa", () => {
+  it("trims whitespace and trailing slashes without backtracking on slash runs @Td05004ea", async () => {
     const fetchMock = mockFetch(jsonResponse({ data: [] }));
     const provider = createOpenAICompatibleProvider({
       providerId: "openai",

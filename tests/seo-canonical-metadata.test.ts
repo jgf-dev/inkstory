@@ -23,13 +23,13 @@ const PUBLIC_PAGES = [
   { path: PROMPT_GENERATOR_PATH, metadata: adultPromptMetadata },
 ] as const;
 
-describe("root metadataBase", () => {
-  it("uses the canonical origin from site.ts", () => {
+describe("root metadataBase @S8fffe393", () => {
+  it("uses the canonical origin from site.ts @Te007359b", () => {
     expect(String(rootMetadata.metadataBase)).toBe(`${SITE_URL}/`);
   });
 });
 
-describe("public page canonicals (STO-1331)", () => {
+describe("public page canonicals (STO-1331) @Sa1bde444", () => {
   it.each(PUBLIC_PAGES)(
     "$path sets alternates.canonical and openGraph.url to the path-only absolute URL",
     ({ path, metadata }) => {
@@ -43,8 +43,8 @@ describe("public page canonicals (STO-1331)", () => {
   );
 });
 
-describe("authenticated route metadata", () => {
-  it("noindexes /dashboard and does not emit a canonical or og:url", () => {
+describe("authenticated route metadata @Se94f1228", () => {
+  it("noindexes /dashboard and does not emit a canonical or og:url @Td5b062da", () => {
     expect(dashboardMetadata.robots).toEqual({ index: false, follow: false });
     expect(dashboardMetadata.alternates).toBeUndefined();
     expect(dashboardMetadata.openGraph).toBeUndefined();

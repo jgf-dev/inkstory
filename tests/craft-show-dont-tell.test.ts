@@ -55,8 +55,8 @@ function expectMalformed(fn: () => unknown) {
   throw new Error("expected a malformed-output error");
 }
 
-describe("Show Don't Tell tool (STO-1270)", () => {
-  it("is a valid built-in component inside its policy ceiling", () => {
+describe("Show Don't Tell tool (STO-1270) @S22c6174e", () => {
+  it("is a valid built-in component inside its policy ceiling @Tdd82fdf1", () => {
     expect(isCraftToolId("show_dont_tell")).toBe(true);
     expect(validatePromptContract(tool.contract)).toEqual(tool.contract);
     for (const slice of tool.contract.contextSlices) {
@@ -74,7 +74,7 @@ describe("Show Don't Tell tool (STO-1270)", () => {
     expect(contractReadsSlice(tool.contract, "scene.summary")).toBe(false);
   });
 
-  it("reuses the shared scaffold system prompt and slices", () => {
+  it("reuses the shared scaffold system prompt and slices @Ted9d0a63", () => {
     expect(tool.parts[0].body).not.toBe(describeTool.parts[0].body);
     const asProse = tool.parts[0].body.replace(
       CRAFT_SECTIONED_FORMAT_RULE,
@@ -85,7 +85,7 @@ describe("Show Don't Tell tool (STO-1270)", () => {
     expect(tool.allowedContextSlices).toEqual(describeTool.allowedContextSlices);
   });
 
-  it("exposes defaults for the editor panel", () => {
+  it("exposes defaults for the editor panel @T09e917eb", () => {
     const dto = toCraftToolDto(tool);
     expect(dto).toMatchObject({ id: "show_dont_tell", name: "Show Don't Tell" });
     expect(dto.defaults["craft.target_words"]).toBe(SHOW_DONT_TELL_DEFAULT_TARGET_WORDS);
@@ -96,7 +96,7 @@ describe("Show Don't Tell tool (STO-1270)", () => {
     });
   });
 
-  it("renders the diagnosis/rewrite format with selection, scene and guidance", () => {
+  it("renders the diagnosis/rewrite format with selection, scene and guidance @Te097acb0", () => {
     const [system, user] = render({
       "craft.selection": "She was nervous.",
       "craft.target_words": 80,
@@ -113,7 +113,7 @@ describe("Show Don't Tell tool (STO-1270)", () => {
     expect(user).not.toContain("Mara waits for the boat.");
   });
 
-  it("keeps system and user format rules aligned (STO-1297)", () => {
+  it("keeps system and user format rules aligned (STO-1297) @T60a112e3", () => {
     const [system, user] = render({ "craft.selection": "She was nervous." });
     expect(system).toContain(CRAFT_SECTIONED_FORMAT_RULE);
     expect(system).not.toContain(CRAFT_PROSE_FORMAT_RULE);
@@ -136,8 +136,8 @@ describe("Show Don't Tell tool (STO-1270)", () => {
   });
 });
 
-describe("diagnosis_and_prose output parsing", () => {
-  it("splits diagnosis from the applyable rewrite", () => {
+describe("diagnosis_and_prose output parsing @S3a43bef4", () => {
+  it("splits diagnosis from the applyable rewrite @Tf8803759", () => {
     expect(
       parseDiagnosisAndProse(
         'DIAGNOSIS:\n- "nervous" is told.\n\nREWRITE:\nHer heel tapped the planks.\n',
@@ -145,7 +145,7 @@ describe("diagnosis_and_prose output parsing", () => {
     ).toEqual({ diagnosis: '- "nervous" is told.', text: "Her heel tapped the planks." });
   });
 
-  it("tolerates markdown markers, preamble, fences and triple quotes", () => {
+  it("tolerates markdown markers, preamble, fences and triple quotes @T3fd73e9c", () => {
     expect(
       parseDiagnosisAndProse("Sure!\n**Diagnosis:**\n- told\n## Rewrite:\n```\nShown.\n```"),
     ).toEqual({ diagnosis: "- told", text: "Shown." });
@@ -155,13 +155,13 @@ describe("diagnosis_and_prose output parsing", () => {
     });
   });
 
-  it("drops the closing fence when the model fences the whole reply", () => {
+  it("drops the closing fence when the model fences the whole reply @T08bc7fb9", () => {
     expect(
       parseDiagnosisAndProse("```markdown\nDIAGNOSIS:\n- told\nREWRITE:\nShown.\n```"),
     ).toEqual({ diagnosis: "- told", text: "Shown." });
   });
 
-  it("rejects missing, duplicated, reordered, empty or oversized sections", () => {
+  it("rejects missing, duplicated, reordered, empty or oversized sections @Tb0bd9d74", () => {
     expectMalformed(() => parseDiagnosisAndProse("Her heel tapped."));
     expectMalformed(() => parseDiagnosisAndProse("DIAGNOSIS:\n- told\nHer heel tapped."));
     expectMalformed(() => parseDiagnosisAndProse("DIAGNOSIS:\na\nREWRITE:\nb\nREWRITE:\nc"));
@@ -173,11 +173,11 @@ describe("diagnosis_and_prose output parsing", () => {
     );
   });
 
-  it("does not treat a mid-line mention as a section marker", () => {
+  it("does not treat a mid-line mention as a section marker @T57b32a98", () => {
     expectMalformed(() => parseDiagnosisAndProse("The diagnosis: none. REWRITE: x"));
   });
 
-  it("shapes results per output mode", () => {
+  it("shapes results per output mode @T8d76a9ba", () => {
     expect(shapeCraftResult({ mode: "prose", suggestedAction: null }, " Salt. ")).toEqual({
       kind: "prose",
       text: " Salt. ",

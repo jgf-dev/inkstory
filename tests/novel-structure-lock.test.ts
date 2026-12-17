@@ -6,13 +6,13 @@ import type { ImportManuscript } from "../src/lib/import/types";
 import { lockNovelStructure, novelStructureLockKey } from "../src/lib/writing/novel-lock";
 import { createOutlineNode, moveOutlineNode } from "../src/lib/writing/service";
 
-describe("novelStructureLockKey", () => {
-  it("uses the key import confirm has always taken", () => {
+describe("novelStructureLockKey @Sd3c14754", () => {
+  it("uses the key import confirm has always taken @T6fafc580", () => {
     expect(novelStructureLockKey("abc")).toBe("novel-import:abc");
   });
 });
 
-describe("novel structure lock (database)", { timeout: 60_000 }, () => {
+describe("novel structure lock (database) @Seccdf9ed", { timeout: 60_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const novelIds: string[] = [];
@@ -61,7 +61,7 @@ describe("novel structure lock (database)", { timeout: 60_000 }, () => {
     await db.orm.public.User.where({ id: userId }).delete();
   });
 
-  it("keeps act positions unique and contiguous when reorder, create and import confirm race", async () => {
+  it("keeps act positions unique and contiguous when reorder, create and import confirm race @T571b289c", async () => {
     const novelId = await createNovel("race");
     const first = await createOutlineNode(userId, novelId, { kind: "act", title: "First" });
     await createOutlineNode(userId, novelId, { kind: "act", title: "Second" });
@@ -80,7 +80,7 @@ describe("novel structure lock (database)", { timeout: 60_000 }, () => {
     expect(await actPositions(novelId)).toEqual(contiguous(2 + 3 * 7));
   });
 
-  it("makes a manual create wait for a transaction holding the lock, then read positions", async () => {
+  it("makes a manual create wait for a transaction holding the lock, then read positions @T0614bc47", async () => {
     const novelId = await createNovel("wait");
     await createOutlineNode(userId, novelId, { kind: "act", title: "A" });
 
@@ -121,7 +121,7 @@ describe("novel structure lock (database)", { timeout: 60_000 }, () => {
     expect(await actPositions(novelId)).toEqual([0, 1, 2]);
   });
 
-  it("makes a reorder wait for the lock and swap against committed positions", async () => {
+  it("makes a reorder wait for the lock and swap against committed positions @T3c0c9ed5", async () => {
     const novelId = await createNovel("move");
     const a = await createOutlineNode(userId, novelId, { kind: "act", title: "A" });
     const b = await createOutlineNode(userId, novelId, { kind: "act", title: "B" });
@@ -163,7 +163,7 @@ describe("novel structure lock (database)", { timeout: 60_000 }, () => {
     expect(byId.get(b.node.id)).toBe(10);
   });
 
-  it("serialises chapter and scene creates under the same lock", async () => {
+  it("serialises chapter and scene creates under the same lock @Td5423936", async () => {
     const novelId = await createNovel("children");
     const act = await createOutlineNode(userId, novelId, { kind: "act" });
     const chapters = await Promise.all(
@@ -180,7 +180,7 @@ describe("novel structure lock (database)", { timeout: 60_000 }, () => {
     );
     expect(scenes.map((s) => s.node.position).sort((x, y) => x - y)).toEqual([0, 1, 2]);
   });
-  it("reorders chapters and scenes inside the lock", async () => {
+  it("reorders chapters and scenes inside the lock @T71a30273", async () => {
     const novelId = await createNovel("move-children");
     const act = await createOutlineNode(userId, novelId, { kind: "act" });
     const c0 = await createOutlineNode(userId, novelId, { kind: "chapter", parentId: act.node.id });
@@ -201,7 +201,7 @@ describe("novel structure lock (database)", { timeout: 60_000 }, () => {
     expect([scenePos.get(s1.node.id), scenePos.get(s0.node.id)]).toEqual([0, 1]);
   });
 
-  it("reports 404 when the node is deleted while the reorder waits for the lock", async () => {
+  it("reports 404 when the node is deleted while the reorder waits for the lock @T94a2204f", async () => {
     const novelId = await createNovel("move-deleted");
     const a = await createOutlineNode(userId, novelId, { kind: "act", title: "A" });
     await createOutlineNode(userId, novelId, { kind: "act", title: "B" });

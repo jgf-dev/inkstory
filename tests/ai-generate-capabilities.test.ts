@@ -119,8 +119,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("generate: capability gating (STO-1265)", () => {
-  it("sends Min-P to an eligible OpenRouter endpoint with require_parameters", async () => {
+describe("generate: capability gating (STO-1265) @S336e078a", () => {
+  it("sends Min-P to an eligible OpenRouter endpoint with require_parameters @Ta265b96c", async () => {
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await byok({ minP: 0.07, endpoint: "deepinfra/turbo" });
@@ -144,7 +144,7 @@ describe("generate: capability gating (STO-1265)", () => {
     });
   });
 
-  it("same model, ineligible endpoint → actionable 422 and no upstream chat", async () => {
+  it("same model, ineligible endpoint → actionable 422 and no upstream chat @T3a9ced09", async () => {
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await byok({ minP: 0.07, endpoint: "groq" });
@@ -156,7 +156,7 @@ describe("generate: capability gating (STO-1265)", () => {
     expect(chatCalls(fetchMock)).toHaveLength(0);
   });
 
-  it("stale/unavailable catalog → unknown, rejected before spend", async () => {
+  it("stale/unavailable catalog → unknown, rejected before spend @Tf0b86a71", async () => {
     const fetchMock = routedFetch({ catalog: "fail" });
     vi.stubGlobal("fetch", fetchMock);
     const res = await byok({ minP: 0.1 });
@@ -165,7 +165,7 @@ describe("generate: capability gating (STO-1265)", () => {
     expect(chatCalls(fetchMock)).toHaveLength(0);
   });
 
-  it("omitted Min-P sends neither min_p nor routing and skips the catalog", async () => {
+  it("omitted Min-P sends neither min_p nor routing and skips the catalog @T5ec74db1", async () => {
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
     expect((await byok()).status).toBe(200);
@@ -175,7 +175,7 @@ describe("generate: capability gating (STO-1265)", () => {
     expect(body).not.toHaveProperty("provider");
   });
 
-  it("explicit Min-P 0 is sent (omitted ≠ 0)", async () => {
+  it("explicit Min-P 0 is sent (omitted ≠ 0) @T6f51344e", async () => {
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
     expect((await byok({ minP: 0 })).status).toBe(200);
@@ -201,7 +201,7 @@ describe("generate: capability gating (STO-1265)", () => {
     expect(where).not.toHaveBeenCalled();
   });
 
-  it("custom OpenRouter base URL → Min-P unverified", async () => {
+  it("custom OpenRouter base URL → Min-P unverified @Tf5096c6a", async () => {
     first.mockResolvedValue(row({ baseUrl: "https://proxy.example.com/api/v1" }));
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
@@ -229,7 +229,7 @@ describe("generate: capability gating (STO-1265)", () => {
     },
   );
 
-  it("endpoint pins are rejected for non-OpenRouter credentials", async () => {
+  it("endpoint pins are rejected for non-OpenRouter credentials @T52035fa4", async () => {
     first.mockResolvedValue(row({ provider: "OPENAI" }));
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
@@ -239,7 +239,7 @@ describe("generate: capability gating (STO-1265)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("omits the default temperature for models that reject sampling params", async () => {
+  it("omits the default temperature for models that reject sampling params @T5f02095c", async () => {
     first.mockResolvedValue(row({ provider: "OPENAI" }));
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
@@ -251,8 +251,8 @@ describe("generate: capability gating (STO-1265)", () => {
   });
 });
 
-describe("generate: platform gateway gating", () => {
-  it("rejects Min-P on the platform gateway before scene lookup or spend", async () => {
+describe("generate: platform gateway gating @S384419ad", () => {
+  it("rejects Min-P on the platform gateway before scene lookup or spend @T9acec58e", async () => {
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await gen({ minP: 0.1 });
@@ -262,7 +262,7 @@ describe("generate: platform gateway gating", () => {
     expect(getScene).not.toHaveBeenCalled();
   });
 
-  it("platform generation reports applied params and omits temperature for o-series", async () => {
+  it("platform generation reports applied params and omits temperature for o-series @Taf7a533f", async () => {
     vi.stubEnv("AI_MODEL", "openai/o3");
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
@@ -280,7 +280,7 @@ describe("generate: platform gateway gating", () => {
     expect(body.messages[0].content).toContain(renderAvoidanceGuidanceBlock("no tropes"));
   });
 
-  it("default gateway model keeps temperature 0.7", async () => {
+  it("default gateway model keeps temperature 0.7 @Tcd9eda0e", async () => {
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await gen();
@@ -291,7 +291,7 @@ describe("generate: platform gateway gating", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string).temperature).toBe(0.7);
   });
 
-  it("no-key copy-prompt response is unchanged without controls, and carries guidance with it", async () => {
+  it("no-key copy-prompt response is unchanged without controls, and carries guidance with it @Td43b8fa2", async () => {
     vi.stubEnv("AI_GATEWAY_API_KEY", "");
     const fetchMock = routedFetch();
     vi.stubGlobal("fetch", fetchMock);
@@ -317,8 +317,8 @@ describe("generate: platform gateway gating", () => {
   });
 });
 
-describe("preview renders guidance exactly as generate sends it", () => {
-  it("identical messages; macros stay literal", async () => {
+describe("preview renders guidance exactly as generate sends it @S1fe9e869", () => {
+  it("identical messages; macros stay literal @Tf01a7591", async () => {
     const guidance = "Avoid {{scene.title}} and <b>purple</b> prose";
     const p = await preview(
       post("/api/ai/preview", {
@@ -341,7 +341,7 @@ describe("preview renders guidance exactly as generate sends it", () => {
     expect(sent[0].content).toContain("&lt;b&gt;purple&lt;/b&gt;");
   });
 
-  it("preview without guidance is unchanged and rejects bad guidance", async () => {
+  it("preview without guidance is unchanged and rejects bad guidance @Tea42cc72", async () => {
     const p = await preview(post("/api/ai/preview", { sceneId: "scene", mode: "continuation" }));
     const json = await p.json<any>();
     expect(json.avoidanceGuidance).toBe("none");
@@ -355,15 +355,15 @@ describe("preview renders guidance exactly as generate sends it", () => {
   });
 });
 
-describe("GET /api/ai/capabilities", () => {
+describe("GET /api/ai/capabilities @S99e11bb3", () => {
   const get = (q = "") => capabilities(new NextRequest(`http://localhost/api/ai/capabilities${q}`));
 
-  it("requires auth", async () => {
+  it("requires auth @T83621937", async () => {
     getUser.mockResolvedValue({ data: { user: null } });
     expect((await get()).status).toBe(401);
   });
 
-  it("resolves the platform gateway without a credential", async () => {
+  it("resolves the platform gateway without a credential @T4bb34630", async () => {
     const res = await get();
     const { capabilities: c } = await res.json<any>();
     expect(c.route.provider).toBe("platform-gateway");
@@ -371,7 +371,7 @@ describe("GET /api/ai/capabilities", () => {
     expect(where).not.toHaveBeenCalled();
   });
 
-  it("resolves an owned OpenRouter credential per endpoint without secrets", async () => {
+  it("resolves an owned OpenRouter credential per endpoint without secrets @T2741ccbc", async () => {
     vi.stubGlobal("fetch", routedFetch());
     const ok = await get(
       `?credentialId=credential&model=${encodeURIComponent(LLAMA)}&endpoint=deepinfra/turbo`,
@@ -391,7 +391,7 @@ describe("GET /api/ai/capabilities", () => {
     );
   });
 
-  it("validates params and hides foreign credentials", async () => {
+  it("validates params and hides foreign credentials @T00ccb292", async () => {
     expect((await get("?model=x")).status).toBe(400);
     expect((await get("?credentialId=credential")).status).toBe(400);
     expect((await get("?credentialId=credential&model=m&endpoint=bad%20slug")).status).toBe(400);

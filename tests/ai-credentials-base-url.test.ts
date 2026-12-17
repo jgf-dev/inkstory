@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { assertSafeBaseUrl, CredentialError } from "../src/lib/ai/credentials/service";
 
-describe("assertSafeBaseUrl (STO-1159)", () => {
+describe("assertSafeBaseUrl (STO-1159) @S068874eb", () => {
   it.each([
     "https://openrouter.ai/api/v1",
     "https://api.openai.com/v1",
@@ -37,12 +37,12 @@ describe("assertSafeBaseUrl (STO-1159)", () => {
     },
   );
 
-  it("allows loopback for local providers", () => {
+  it("allows loopback for local providers @T393240d0", () => {
     expect(() => assertSafeBaseUrl("ollama", "http://127.0.0.1:11434")).not.toThrow();
     expect(() => assertSafeBaseUrl("lmstudio", "http://localhost:1234/v1")).not.toThrow();
   });
 
-  it("still rejects non-http schemes for local providers", () => {
+  it("still rejects non-http schemes for local providers @T8af15353", () => {
     expect(() => assertSafeBaseUrl("ollama", "file:///etc/passwd")).toThrow(CredentialError);
     expect(() => assertSafeBaseUrl("ollama", "http://[::1]:11434")).not.toThrow();
     for (const bad of [

@@ -16,7 +16,7 @@ import {
  * so quota state never leaks between specs.
  */
 test.describe("Launch flow", () => {
-  test("landing page renders hero, features, pricing, and FAQ for anonymous visitors", async ({
+  test("landing page renders hero, features, pricing, and FAQ for anonymous visitors @T65d6ca31", async ({
     page,
   }) => {
     await page.goto("/");
@@ -44,7 +44,7 @@ test.describe("Launch flow", () => {
     await expect(faq).toContainText("What exactly is the Codex?");
   });
 
-  test("authenticated: onboarding wizard seeds a sample bible and links into codex", async ({
+  test("authenticated: onboarding wizard seeds a sample bible and links into codex @T5d8d5a0b", async ({
     context,
     page,
   }) => {
@@ -71,7 +71,7 @@ test.describe("Launch flow", () => {
     await expect(page.getByTestId("codex-entry-list")).toContainText("Mara Vance");
   });
 
-  test("authenticated: novel creation via dashboard modal refreshes the list", async ({
+  test("authenticated: novel creation via dashboard modal refreshes the list @T3ea1bbe3", async ({
     context,
     page,
   }) => {
@@ -95,7 +95,7 @@ test.describe("Launch flow", () => {
     await expect(wizard).toBeHidden();
   });
 
-  test("authenticated: codex linking — create entry and open the relation editor", async ({
+  test("authenticated: codex linking — create entry and open the relation editor @T1448504c", async ({
     context,
     page,
   }) => {

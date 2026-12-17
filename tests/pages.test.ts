@@ -102,7 +102,7 @@ describe("Pages & Server Components", () => {
       vi.unstubAllEnvs();
     });
 
-    it("renders children wrapped in html and body tags with metadata and omits analytics in test env", async () => {
+    it("renders children wrapped in html and body tags with metadata and omits analytics in test env @T17842dc8", async () => {
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_TOKEN", "TKXW6BinG9JpyjaRroQaZvnM");
 
       const { default: RootLayout, metadata } = await import("../src/app/layout");
@@ -120,7 +120,7 @@ describe("Pages & Server Components", () => {
       expect(html).not.toContain("betterstack-init");
     });
 
-    it("injects the Better Stack script in production when configured and not in E2E", async () => {
+    it("injects the Better Stack script in production when configured and not in E2E @T535f471f", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_TOKEN", "TKXW6BinG9JpyjaRroQaZvnM");
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_ENV", "preview");
@@ -137,7 +137,7 @@ describe("Pages & Server Components", () => {
       expect(html).toContain('environment:"preview"');
     });
 
-    it("omits the Better Stack script when NEXT_PUBLIC_E2E is true even in production", async () => {
+    it("omits the Better Stack script when NEXT_PUBLIC_E2E is true even in production @Tefdbe581", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("NEXT_PUBLIC_BETTERSTACK_TOKEN", "TKXW6BinG9JpyjaRroQaZvnM");
       vi.stubEnv("NEXT_PUBLIC_E2E", "true");
@@ -153,7 +153,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("HomePage (src/app/page.tsx)", () => {
-    it("renders landing page with login and signup links when unauthenticated", async () => {
+    it("renders landing page with login and signup links when unauthenticated @T567b96cf", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: Home } = await import("../src/app/page");
@@ -167,7 +167,7 @@ describe("Pages & Server Components", () => {
       expect(html).not.toContain('href="/dashboard"');
     });
 
-    it("renders landing page with dashboard link when user is authenticated", async () => {
+    it("renders landing page with dashboard link when user is authenticated @T5fb83e8a", async () => {
       mockGetUser.mockResolvedValue({
         data: {
           user: { id: "user-123", email: "auth@inkstory.local" },
@@ -186,7 +186,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("DashboardPage (src/app/dashboard/page.tsx)", () => {
-    it("redirects to /login when user is unauthenticated", async () => {
+    it("redirects to /login when user is unauthenticated @Tbc2dd52b", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: DashboardPage } = await import("../src/app/dashboard/page");
@@ -195,7 +195,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("syncs user, queries stats, and renders metrics when user is authenticated", async () => {
+    it("syncs user, queries stats, and renders metrics when user is authenticated @Tdbeec911", async () => {
       const mockUser = {
         id: "00000000-0000-0000-0000-000000000001",
         email: "seed@inkstory.local",
@@ -224,7 +224,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("serializes novels/series/entries to plain JSON props for CodexManager", async () => {
+    it("serializes novels/series/entries to plain JSON props for CodexManager @Tb495fcb4", async () => {
       const mockUser = {
         id: "00000000-0000-0000-0000-000000000001",
         email: "seed@inkstory.local",
@@ -292,7 +292,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("LoginPage (src/app/login/page.tsx)", () => {
-    it("redirects to /dashboard if user is already authenticated", async () => {
+    it("redirects to /dashboard if user is already authenticated @T46b310c1", async () => {
       mockGetUser.mockResolvedValue({
         data: { user: { id: "user-abc", email: "logged-in@inkstory.local" } },
         error: null,
@@ -303,7 +303,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/dashboard");
     });
 
-    it("renders login heading and link to signup page when unauthenticated", async () => {
+    it("renders login heading and link to signup page when unauthenticated @T03706048", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: LoginPage } = await import("../src/app/login/page");
@@ -316,7 +316,7 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("Create an account");
     });
 
-    it("passes confirmation error message to LoginForm when error=confirmation_failed", async () => {
+    it("passes confirmation error message to LoginForm when error=confirmation_failed @Te3419430", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: LoginPage } = await import("../src/app/login/page");
@@ -341,7 +341,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/dashboard");
     });
 
-    it("renders signup heading and link to login page when unauthenticated", async () => {
+    it("renders signup heading and link to login page when unauthenticated @T22926f81", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: SignupPage } = await import("../src/app/signup/page");
@@ -356,7 +356,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("SettingsPage (src/app/dashboard/settings/page.tsx)", () => {
-    it("redirects to /login if user is unauthenticated", async () => {
+    it("redirects to /login if user is unauthenticated @T5d9d50d4", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: SettingsPage } = await import("../src/app/dashboard/settings/page");
@@ -364,7 +364,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("renders settings header with user email and back link to /dashboard", async () => {
+    it("renders settings header with user email and back link to /dashboard @T12bba237", async () => {
       mockGetUser.mockResolvedValue({
         data: { user: { id: "user-abc", email: "author@inkstory.local" } },
         error: null,
@@ -414,7 +414,7 @@ describe("Pages & Server Components", () => {
       },
     );
 
-    it("uses distinct titles and descriptions and does not fall back to the shared root values", async () => {
+    it("uses distinct titles and descriptions and does not fall back to the shared root values @T201c9c2a", async () => {
       const { metadata: root } = await import("../src/app/layout");
       const pages = await Promise.all(Object.values(EXPECTED_METADATA).map((spec) => spec.load()));
       const titles = pages.map((p) => p.metadata.title);

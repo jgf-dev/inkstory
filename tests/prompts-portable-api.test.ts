@@ -38,7 +38,7 @@ function post(url: string, body: string) {
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
-describe("portable prompt component API (STO-1275)", () => {
+describe("portable prompt component API (STO-1275) @S74ca7b37", () => {
   beforeEach(() => {
     mockGetUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
@@ -46,7 +46,7 @@ describe("portable prompt component API (STO-1275)", () => {
     vi.restoreAllMocks();
   });
 
-  it("all routes return 401 without a session", async () => {
+  it("all routes return 401 without a session @T4953b4e4", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     expect((await exportRoute(new NextRequest("http://localhost:3000/x"), ctx("c1"))).status).toBe(
       401,
@@ -55,7 +55,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect((await importRoute(post("/i", JSON.stringify(envelope)))).status).toBe(401);
   });
 
-  it("GET export returns the envelope as a download", async () => {
+  it("GET export returns the envelope as a download @T7067b6fb", async () => {
     const spy = vi
       .spyOn(prompts, "exportComponent")
       .mockResolvedValue(envelope as unknown as prompts.PortablePromptComponentEnvelope);
@@ -69,7 +69,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("GET export falls back to a generic filename and maps errors", async () => {
+  it("GET export falls back to a generic filename and maps errors @Taecd6955", async () => {
     vi.spyOn(prompts, "exportComponent").mockResolvedValueOnce({
       ...envelope,
       component: { ...envelope.component, name: '../"✨"' },
@@ -87,7 +87,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect(await missing.json()).toEqual({ error: "Component not found", code: "NOT_FOUND" });
   });
 
-  it("POST import/preview validates without persisting", async () => {
+  it("POST import/preview validates without persisting @Td0e83ee5", async () => {
     const create = vi.spyOn(prompts, "createComponent");
     const res = await previewRoute(post("/p", JSON.stringify(envelope)));
     expect(res.status).toBe(200);
@@ -99,7 +99,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("POST import/preview reports precise errors", async () => {
+  it("POST import/preview reports precise errors @T899f389b", async () => {
     const bad = await previewRoute(post("/p", JSON.stringify({ ...envelope, formatVersion: 2 })));
     expect(bad.status).toBe(422);
     expect(((await bad.json()) as any).code).toBe("UNSUPPORTED_VERSION");
@@ -112,7 +112,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect(huge.status).toBe(413);
   });
 
-  it("POST import creates a component for the session user", async () => {
+  it("POST import creates a component for the session user @Ted4284d2", async () => {
     const spy = vi.spyOn(prompts, "importComponent").mockResolvedValue({
       id: "new-id",
       name: "Describe",
@@ -129,7 +129,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect(((await res.json()) as any).component.ownerId).toBe("user-1");
   });
 
-  it("POST import rejects files that try to set ownership", async () => {
+  it("POST import rejects files that try to set ownership @T8770d561", async () => {
     const res = await importRoute(
       post(
         "/i",
@@ -140,7 +140,7 @@ describe("portable prompt component API (STO-1275)", () => {
     expect(((await res.json()) as any).code).toBe("INVALID_PORTABLE");
   });
 
-  it("component create/update routes pass contracts through for validation", async () => {
+  it("component create/update routes pass contracts through for validation @T745650dd", async () => {
     const create = vi
       .spyOn(prompts, "createComponent")
       .mockRejectedValueOnce(

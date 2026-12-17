@@ -76,8 +76,8 @@ afterEach(() => {
   clearOpenRouterCatalogCache();
 });
 
-describe("static capability registry", () => {
-  it("maps transports per provider", () => {
+describe("static capability registry @S3da48428", () => {
+  it("maps transports per provider @T398d180a", () => {
     expect(transportFor("anthropic")).toBe("anthropic-messages");
     expect(transportFor("platform-gateway")).toBe("openai-chat");
     expect(transportFor("ollama")).toBe("openai-chat");
@@ -124,7 +124,7 @@ describe("static capability registry", () => {
     },
   );
 
-  it("OpenRouter Min-P is unverified until the catalog is consulted", () => {
+  it("OpenRouter Min-P is unverified until the catalog is consulted @Td6ba7bc6", () => {
     const base = { provider: "openrouter", model: LLAMA, transport: "openai-chat" } as const;
     const c = staticControls({ ...base, endpoint: null, customBaseUrl: false });
     expect(c.minP).toMatchObject({ usable: false, availability: "unverified", support: "unknown" });
@@ -160,8 +160,8 @@ describe("static capability registry", () => {
   });
 });
 
-describe("OpenRouter endpoint catalog overlay", () => {
-  it("builds catalog paths only for author/slug ids", () => {
+describe("OpenRouter endpoint catalog overlay @S5e19257b", () => {
+  it("builds catalog paths only for author/slug ids @Td34304ab", () => {
     expect(catalogPathFor(LLAMA)).toBe("/models/meta-llama/llama-3.3-70b-instruct/endpoints");
     expect(catalogPathFor("meta-llama/llama-3.3-70b-instruct:free")).toBe(
       "/models/meta-llama/llama-3.3-70b-instruct/endpoints",
@@ -172,7 +172,7 @@ describe("OpenRouter endpoint catalog overlay", () => {
     expect(catalogPathFor("a/b?x=1")).toBeNull();
   });
 
-  it("fetches, parses, and caches within the TTL", async () => {
+  it("fetches, parses, and caches within the TTL @T28ca521f", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json(catalogBody()));
     let now = 1_000_000;
     const first = await loadOpenRouterCatalog(LLAMA, { fetch: fetchMock, now: () => now });
@@ -199,7 +199,7 @@ describe("OpenRouter endpoint catalog overlay", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("never serves stale metadata: refetches after the TTL and returns null on failure", async () => {
+  it("never serves stale metadata: refetches after the TTL and returns null on failure @Tbabee778", async () => {
     let now = 5_000_000;
     const good = vi.fn().mockResolvedValue(Response.json(catalogBody()));
     expect(await loadOpenRouterCatalog(LLAMA, { fetch: good, now: () => now })).not.toBeNull();
@@ -213,7 +213,7 @@ describe("OpenRouter endpoint catalog overlay", () => {
     expect(again).toHaveBeenCalledOnce();
   });
 
-  it("treats malformed bodies as unavailable and skips malformed endpoints", async () => {
+  it("treats malformed bodies as unavailable and skips malformed endpoints @T24696332", async () => {
     const bad = vi.fn().mockResolvedValue(Response.json({ data: { endpoints: "x" } }));
     expect(await loadOpenRouterCatalog(LLAMA, { fetch: bad })).toBeNull();
     const notJson = vi.fn().mockResolvedValue(new Response("<html>"));
@@ -241,7 +241,7 @@ describe("OpenRouter endpoint catalog overlay", () => {
     expect(await loadOpenRouterCatalog(LLAMA, { fetch: allInvalid })).toBeNull();
   });
 
-  it("does not fetch for ids without a catalog path and defaults to global fetch", async () => {
+  it("does not fetch for ids without a catalog path and defaults to global fetch @Tf22b8a4e", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json(catalogBody()));
     vi.stubGlobal("fetch", fetchMock);
     expect(await loadOpenRouterCatalog("no-slash")).toBeNull();
@@ -251,7 +251,7 @@ describe("OpenRouter endpoint catalog overlay", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
-  it("evicts the oldest entry when the cache is full", async () => {
+  it("evicts the oldest entry when the cache is full @T08d3d422", async () => {
     const fetchMock = vi.fn().mockImplementation(async () => Response.json(catalogBody()));
     for (let i = 0; i < 257; i++) {
       await loadOpenRouterCatalog(`author/model-${i}`, { fetch: fetchMock });
@@ -263,7 +263,7 @@ describe("OpenRouter endpoint catalog overlay", () => {
     expect(fetchMock).toHaveBeenCalledTimes(258);
   });
 
-  it("isFresh rejects future and expired timestamps", () => {
+  it("isFresh rejects future and expired timestamps @T49075791", () => {
     const e = entry([], 1000);
     expect(isFresh(e, 1000)).toBe(true);
     expect(isFresh(e, 999)).toBe(false);
@@ -271,10 +271,10 @@ describe("OpenRouter endpoint catalog overlay", () => {
   });
 });
 
-describe("resolveCapabilities", () => {
+describe("resolveCapabilities @S9e2607b8", () => {
   const load = (e: OpenRouterCatalogEntry | null) => vi.fn().mockResolvedValue(e);
 
-  it("same model, different endpoints → different Min-P support", async () => {
+  it("same model, different endpoints → different Min-P support @Tcbaad699", async () => {
     const loader = load(entry(ENDPOINTS));
     const deepinfra = await resolveCapabilities(
       { provider: "openrouter", model: LLAMA, endpoint: "deepinfra/turbo" },
@@ -293,7 +293,7 @@ describe("resolveCapabilities", () => {
     expect(deepinfra.registryVersion).toBe(CAPABILITY_REGISTRY_VERSION);
   });
 
-  it("without a pinned endpoint, Min-P is usable when some endpoint supports it", async () => {
+  it("without a pinned endpoint, Min-P is usable when some endpoint supports it @T2673a46c", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: LLAMA },
       { useCatalog: true, loadCatalog: load(entry(ENDPOINTS)) },
@@ -309,7 +309,7 @@ describe("resolveCapabilities", () => {
     });
   });
 
-  it("no endpoint supports Min-P → unsupported with an actionable reason", async () => {
+  it("no endpoint supports Min-P → unsupported with an actionable reason @T5a443ba6", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: "anthropic/claude-sonnet-4.6" },
       { useCatalog: true, loadCatalog: load(entry([ENDPOINTS[1]])) },
@@ -318,7 +318,7 @@ describe("resolveCapabilities", () => {
     expect(p.controls.minP.reason).toMatch(/Choose another model/);
   });
 
-  it("unlisted pinned endpoint → unverified", async () => {
+  it("unlisted pinned endpoint → unverified @Tdc982dba", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: LLAMA, endpoint: "made-up" },
       { useCatalog: true, loadCatalog: load(entry(ENDPOINTS)) },
@@ -327,7 +327,7 @@ describe("resolveCapabilities", () => {
     expect(p.controls.minP.reason).toMatch(/not listed/);
   });
 
-  it("missing/stale catalog → unknown, never native", async () => {
+  it("missing/stale catalog → unknown, never native @Te9284319", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: LLAMA },
       { useCatalog: true, loadCatalog: load(null) },
@@ -336,7 +336,7 @@ describe("resolveCapabilities", () => {
     expect(p.controls.minP).toMatchObject({ usable: false, support: "unknown" });
   });
 
-  it("drops temperature when no candidate endpoint accepts it", async () => {
+  it("drops temperature when no candidate endpoint accepts it @T2556ca15", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: "openai/some-reasoner" },
       {
@@ -349,7 +349,7 @@ describe("resolveCapabilities", () => {
     expect(p.controls.temperature).toMatchObject({ usable: false, availability: "unsupported" });
   });
 
-  it("skips the catalog for non-OpenRouter, custom base URLs, or when not requested", async () => {
+  it("skips the catalog for non-OpenRouter, custom base URLs, or when not requested @Te7689e91", async () => {
     const loader = load(entry(ENDPOINTS));
     await resolveCapabilities(
       { provider: "openai", model: "gpt-4o" },
@@ -368,7 +368,7 @@ describe("resolveCapabilities", () => {
     expect(p.controls.minP.usable).toBe(false);
   });
 
-  it("uses the module catalog loader by default", async () => {
+  it("uses the module catalog loader by default @T4796296c", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(catalogBody())));
     const p = await resolveCapabilities(
       { provider: "openrouter", model: ` ${LLAMA} ` },
@@ -378,7 +378,7 @@ describe("resolveCapabilities", () => {
     expect(p.controls.minP.usable).toBe(true);
   });
 
-  it("summarizeProfile splits usable/unavailable and exposes no custom-base-url flag", async () => {
+  it("summarizeProfile splits usable/unavailable and exposes no custom-base-url flag @Tb73505ef", async () => {
     const p = await resolveCapabilities({
       provider: "platform-gateway",
       model: "anthropic/claude-sonnet-4.6",
@@ -404,8 +404,8 @@ describe("resolveCapabilities", () => {
   });
 });
 
-describe("parseAdvancedControls", () => {
-  it("omitted ≠ 0", () => {
+describe("parseAdvancedControls @Scbee7ce6", () => {
+  it("omitted ≠ 0 @T3a31f0f1", () => {
     expect(parseAdvancedControls({})).toEqual({});
     expect(parseAdvancedControls({ minP: 0 })).toEqual({ minP: 0 });
     expect("minP" in parseAdvancedControls({})).toBe(false);
@@ -448,7 +448,7 @@ describe("parseAdvancedControls", () => {
     }
   });
 
-  it("validates and trims avoidance guidance", () => {
+  it("validates and trims avoidance guidance @T4edea255", () => {
     expect(parseAdvancedControls({ avoidanceGuidance: "  no clichés  " })).toEqual({
       avoidanceGuidance: "no clichés",
     });
@@ -459,7 +459,7 @@ describe("parseAdvancedControls", () => {
     ).toThrow(/at most/);
   });
 
-  it("validates endpoint slugs", () => {
+  it("validates endpoint slugs @Tc53d8c61", () => {
     expect(parseAdvancedControls({ endpoint: " deepinfra/turbo " })).toEqual({
       endpoint: "deepinfra/turbo",
     });
@@ -471,7 +471,7 @@ describe("parseAdvancedControls", () => {
     }
   });
 
-  it("needsCatalog only for native routing controls", () => {
+  it("needsCatalog only for native routing controls @Tacbc190b", () => {
     expect(needsCatalog({})).toBe(false);
     expect(needsCatalog({ avoidanceGuidance: "x" })).toBe(false);
     expect(needsCatalog({ minP: 0 })).toBe(true);
@@ -479,8 +479,8 @@ describe("parseAdvancedControls", () => {
   });
 });
 
-describe("assertControlsSupported", () => {
-  it("rejects Min-P on ineligible routes with an actionable 422", async () => {
+describe("assertControlsSupported @S249374cf", () => {
+  it("rejects Min-P on ineligible routes with an actionable 422 @T018ec980", async () => {
     const platform = await resolveCapabilities({
       provider: "platform-gateway",
       model: "anthropic/claude-sonnet-4.6",
@@ -490,7 +490,7 @@ describe("assertControlsSupported", () => {
     expect(() => assertControlsSupported({}, platform)).not.toThrow();
   });
 
-  it("rejects endpoint pins outside OpenRouter or with custom base URLs", async () => {
+  it("rejects endpoint pins outside OpenRouter or with custom base URLs @Tdd94b038", async () => {
     const openai = await resolveCapabilities({ provider: "openai", model: "gpt-4o" });
     expect(() => assertControlsSupported({ endpoint: "groq" }, openai)).toThrow(
       /only available for OpenRouter/,
@@ -505,7 +505,7 @@ describe("assertControlsSupported", () => {
     );
   });
 
-  it("rejects a pinned endpoint the catalog does not list, even without Min-P", async () => {
+  it("rejects a pinned endpoint the catalog does not list, even without Min-P @Tcb2ca920", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: LLAMA, endpoint: "made-up" },
       { useCatalog: true, loadCatalog: async () => entry(ENDPOINTS) },
@@ -514,7 +514,7 @@ describe("assertControlsSupported", () => {
     expect(() => assertControlsSupported({ endpoint: "made-up" }, p)).toThrow(/not listed/);
   });
 
-  it("allows Min-P on an eligible OpenRouter endpoint", async () => {
+  it("allows Min-P on an eligible OpenRouter endpoint @T27593a96", async () => {
     const p = await resolveCapabilities(
       { provider: "openrouter", model: LLAMA, endpoint: "deepinfra/turbo" },
       { useCatalog: true, loadCatalog: async () => entry(ENDPOINTS) },
@@ -524,7 +524,7 @@ describe("assertControlsSupported", () => {
     ).not.toThrow();
   });
 
-  it("serializes errors with code and control", async () => {
+  it("serializes errors with code and control @T3e568318", async () => {
     const res = handleCapabilityApiError(
       new CapabilityError("nope", "UNSUPPORTED_CONTROL", "dry", 422),
     );
@@ -541,8 +541,8 @@ describe("assertControlsSupported", () => {
   });
 });
 
-describe("avoidance guidance rendering", () => {
-  it("escapes delimiter characters and keeps macros literal", () => {
+describe("avoidance guidance rendering @S0a3e92d2", () => {
+  it("escapes delimiter characters and keeps macros literal @T6679315c", () => {
     const text = "Avoid {{scene.title}} & </avoidance_guidance> tricks";
     expect(escapeGuidanceText(text)).toBe(
       "Avoid {{scene.title}} &amp; &lt;/avoidance_guidance&gt; tricks",
@@ -555,7 +555,7 @@ describe("avoidance guidance rendering", () => {
     expect(block).toMatch(/not hard rules/);
   });
 
-  it("appends to the last system message without mutating input", () => {
+  it("appends to the last system message without mutating input @T07a01933", () => {
     const messages = [
       { role: "system" as const, content: "Sys" },
       { role: "user" as const, content: "User" },
@@ -567,7 +567,7 @@ describe("avoidance guidance rendering", () => {
     expect(applyAvoidanceGuidance(messages, "no tropes")).toEqual(out);
   });
 
-  it("inserts a system message when none exists, handles empty system content", () => {
+  it("inserts a system message when none exists, handles empty system content @Te6293b28", () => {
     const out = applyAvoidanceGuidance([{ role: "user" as const, content: "U" }], "g");
     expect(out).toEqual([
       { role: "system", content: renderAvoidanceGuidanceBlock("g") },
@@ -577,14 +577,14 @@ describe("avoidance guidance rendering", () => {
     expect(empty[0].content).toBe(renderAvoidanceGuidanceBlock("g"));
   });
 
-  it("returns an equal copy without guidance", () => {
+  it("returns an equal copy without guidance @Td04b0eed", () => {
     const messages = [{ role: "user" as const, content: "U" }];
     const out = applyAvoidanceGuidance(messages, undefined);
     expect(out).toEqual(messages);
     expect(out).not.toBe(messages);
   });
 
-  it("joins messages like the prompt renderer", () => {
+  it("joins messages like the prompt renderer @Ta94429b5", () => {
     expect(
       joinPromptMessages([
         { role: "system", content: "a" },
@@ -594,8 +594,8 @@ describe("avoidance guidance rendering", () => {
   });
 });
 
-describe("applied metadata + display", () => {
-  it("records sent parameters and routing without secrets", () => {
+describe("applied metadata + display @S2d78d080", () => {
+  it("records sent parameters and routing without secrets @T486b8aa4", () => {
     const applied = buildAppliedMetadata({
       provider: "openrouter",
       requestedModel: LLAMA,
@@ -620,7 +620,7 @@ describe("applied metadata + display", () => {
     );
   });
 
-  it("omits routing when nothing native was requested", () => {
+  it("omits routing when nothing native was requested @T5205b3e2", () => {
     const applied = buildAppliedMetadata({
       provider: "platform-gateway",
       requestedModel: "m",
@@ -642,7 +642,7 @@ describe("applied metadata + display", () => {
     expect(pinOnly.routing).toEqual({ requireParameters: false, only: ["groq"] });
   });
 
-  it("parses Min-P drafts", () => {
+  it("parses Min-P drafts @Tdaa2d809", () => {
     expect(parseMinPDraft("")).toBeNull();
     expect(parseMinPDraft("  ")).toBeNull();
     expect(parseMinPDraft("0")).toBe(0);

@@ -9,8 +9,8 @@ function expectUnsafe(raw: string | undefined, label?: string): void {
   expect(() => assertSafeTestDatabaseUrl(raw, label)).toThrowError(SAFE_TEST_DATABASE_ERROR);
 }
 
-describe("assertSafeTestDatabaseUrl", () => {
-  it("allows missing or blank values so unit tests can run without a database", () => {
+describe("assertSafeTestDatabaseUrl @S9dd7f86a", () => {
+  it("allows missing or blank values so unit tests can run without a database @Ta53d2a39", () => {
     expect(() => assertSafeTestDatabaseUrl(undefined)).not.toThrow();
     expect(() => assertSafeTestDatabaseUrl("")).not.toThrow();
     expect(() => assertSafeTestDatabaseUrl("   ")).not.toThrow();
@@ -26,7 +26,7 @@ describe("assertSafeTestDatabaseUrl", () => {
     expect(() => assertSafeTestDatabaseUrl(url)).not.toThrow();
   });
 
-  it("rejects prod and preview Supabase project refs even on a loopback host", () => {
+  it("rejects prod and preview Supabase project refs even on a loopback host @Tb9b8ccd8", () => {
     expectUnsafe("postgresql://postgres.wntgnjrrzfndunqaiobo:secret@localhost:5432/postgres");
     expectUnsafe(
       "postgresql://postgres:postgres@127.0.0.1:5432/postgres?options=oobhhexdoufnwdltoren",
@@ -35,7 +35,7 @@ describe("assertSafeTestDatabaseUrl", () => {
     expectUnsafe("postgresql://postgres:postgres@oobhhexdoufnwdltoren.supabase.co:5432/postgres");
   });
 
-  it("rejects non-local hosts", () => {
+  it("rejects non-local hosts @T8a70794a", () => {
     expectUnsafe("postgresql://postgres:postgres@db.example.com:5432/inkstory_test");
     expectUnsafe(
       "postgresql://postgres:postgres@aws-0-us-east-1.pooler.supabase.com:6543/postgres",
@@ -47,13 +47,13 @@ describe("assertSafeTestDatabaseUrl", () => {
     expectUnsafe("postgresql://postgres:postgres@0.0.0.0:5432/inkstory_test");
   });
 
-  it("rejects invalid URLs and non-postgres protocols", () => {
+  it("rejects invalid URLs and non-postgres protocols @T75f0a760", () => {
     expectUnsafe("not-a-url");
     expectUnsafe("https://localhost:5432/inkstory_test");
     expectUnsafe("mysql://postgres:postgres@localhost:5432/inkstory_test");
   });
 
-  it("uses the provided label in the error", () => {
+  it("uses the provided label in the error @Td71b1453", () => {
     expect(() =>
       assertSafeTestDatabaseUrl(
         "postgresql://postgres:postgres@db.example.com:5432/x",
@@ -63,12 +63,12 @@ describe("assertSafeTestDatabaseUrl", () => {
   });
 });
 
-describe("assertSafeTestDatabaseEnv", () => {
-  it("allows an env with no database URLs", () => {
+describe("assertSafeTestDatabaseEnv @S636d44f2", () => {
+  it("allows an env with no database URLs @T2c4ebc0d", () => {
     expect(() => assertSafeTestDatabaseEnv({})).not.toThrow();
   });
 
-  it("allows CI-style loopback URLs on both variables", () => {
+  it("allows CI-style loopback URLs on both variables @T46cb0914", () => {
     expect(() =>
       assertSafeTestDatabaseEnv({
         DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/inkstory_test",
@@ -77,7 +77,7 @@ describe("assertSafeTestDatabaseEnv", () => {
     ).not.toThrow();
   });
 
-  it("rejects when either URL is unsafe", () => {
+  it("rejects when either URL is unsafe @Ta66ab267", () => {
     expect(() =>
       assertSafeTestDatabaseEnv({
         DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/inkstory_test",
