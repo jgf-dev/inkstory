@@ -77,3 +77,6 @@ worker-startup.cpuprofile
 .codeql-db/
 # Added by code-review-graph
 .code-review-graph/
+
+graphify_out/.graph*
+graphify_out/cache
