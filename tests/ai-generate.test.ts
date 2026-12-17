@@ -256,7 +256,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       });
     }
 
-    it("returns 401 when unauthenticated @Tc7b8776e", async () => {
+    it("returns 401 when unauthenticated @T898927e5", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
       const res = await generateRoute(makeRequest({ sceneId, mode: "continuation" }));
       expect(res.status).toBe(401);

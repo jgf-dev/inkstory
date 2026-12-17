@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => ({
           cache: responseStoreAdapter(),
           images: { optimizer: imagesOptimizer() },
           nextConfig: {
-            async headers() {
+            headers() {
               return SECURITY_HEADER_RULES;
             },
           },
