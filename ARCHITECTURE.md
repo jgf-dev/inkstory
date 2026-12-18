@@ -2,7 +2,7 @@
 
 InkStory is a novel-writing and world-building platform built around an **AI-aware Story Codex**. It is a full-stack React 19 application served by `vinext` on Cloudflare Workers, backed by Supabase Postgres through the contract-first Prisma 8 ORM, with Supabase Auth, Stripe billing, and pluggable AI providers.
 
-This document is for developers who need to understand how the system is wired and where to make changes. For setup, usage, and the REST API reference, see [README.md](./README.md) and [AGENTS.md](./AGENTS.md).
+This document is for developers who need to understand how the system is wired and where to make changes. For setup, usage, and the REST API reference, see [README.md](./README.md) and [AGENTS.md](./AGENTS.md); for per-subsystem guides and component Mermaid diagrams, see [docs/README.md](./docs/README.md).
 
 ## System Summary
 
@@ -24,25 +24,25 @@ This document is for developers who need to understand how the system is wired a
 
 ```mermaid
 graph TB
-    Browser[Browser / React 19 UI]
+    Browser["Browser / React 19 UI"]
 
     subgraph Worker["Cloudflare Worker: inkstory (vinext server)"]
-        Proxy[src/proxy.ts<br/>Supabase session refresh]
-        Pages[App Router pages<br/>RSC + client components]
-        API[Route handlers<br/>src/app/api/**]
-        Services[lib/* domain services]
-        Engines[Pure engines<br/>context / relations / progressions / craft]
+        Proxy["src/proxy.ts (Supabase session refresh)"]
+        Pages["App Router pages (RSC + client components)"]
+        API["Route handlers (src/app/api/**)"]
+        Services["src/lib/* domain services"]
+        Engines["Pure engines (context / relations / progressions / craft / tools)"]
     end
 
-    Cache[inkstory-response-store<br/>cache Worker]
+    Cache["inkstory-response-store (cache Worker)"]
 
     subgraph External
-        SupaAuth[Supabase Auth]
-        DB[(Supabase Postgres 17)]
-        Gateway[Vercel AI Gateway]
-        BYOK[OpenRouter / OpenAI / Anthropic<br/>Ollama / LM Studio]
-        Stripe[Stripe]
-        Turnstile[Cloudflare Turnstile]
+        SupaAuth["Supabase Auth"]
+        DB[("Supabase Postgres 17")]
+        Gateway["Vercel AI Gateway"]
+        BYOK["BYOK (OpenRouter / OpenAI / Anthropic / Ollama / LM Studio)"]
+        Stripe["Stripe"]
+        Turnstile["Cloudflare Turnstile"]
     end
 
     Browser -->|HTTP| Proxy
@@ -51,19 +51,19 @@ graph TB
     Pages --> Services
     API --> Services
     Services --> Engines
-    Services -->|Prisma 8 db.orm.public.*| DB
-    Pages -->|getUser / cookie| SupaAuth
-    API -->|getUser / signIn / signUp| SupaAuth
-    API -->|Turnstile verify| Turnstile
-    API -->|platform generate| Gateway
-    API -->|explicit credential| BYOK
-    API -->|checkout / portal / webhook| Stripe
-    Pages -.->|cached responses| Cache
+    Services -->|"Prisma 8 db.orm.public.*"| DB
+    Pages -->|"getUser / cookie"| SupaAuth
+    API -->|"getUser / signIn / signUp"| SupaAuth
+    API -->|"Turnstile verify"| Turnstile
+    API -->|"platform generate"| Gateway
+    API -->|"explicit credential"| BYOK
+    API -->|"checkout / portal / webhook"| Stripe
+    Pages -.->|"cached responses"| Cache
 ```
 
 ### Request lifecycle
 
-1. **`src/proxy.ts`** runs on every non-static request. It calls `updateSession` (`@supabase/ssr`) to refresh the access-token cookie and forwards refreshed cookies downstream. It also redirects OTP-style links (`?code=` / `?token_hash=`) to `/auth/callback`.
+1. **`src/proxy.ts`** runs on every request except Next.js internals, static assets, and crawler metadata routes (`/robots.txt`, `/sitemap.xml`, `/llms.txt`). It calls `updateSession` (`@supabase/ssr`) to refresh the access-token cookie and forwards refreshed cookies downstream. It also redirects OTP-style links (`?code=` / `?token_hash=`) to `/auth/callback`.
 2. **Page or Route Handler** resolves the current user with `createSupabaseServerClient().auth.getUser()`. Pages redirect unauthenticated users to `/login`; API routes return `401`.
 3. **Auth mirroring**: dashboard server components call `syncAuthUser(user)` (`src/lib/supabase/auth.ts`) to upsert the Supabase user into `public.users` by id.
 4. **Domain service** in `src/lib/<domain>/` performs ownership checks, validation, quota checks, and database work through `db` (`src/lib/prisma.ts`).
@@ -76,17 +76,22 @@ graph TB
 src/
 ├── proxy.ts                    # Session-refresh boundary (not middleware.ts)
 ├── app/
+│   ├── _components/            # Shared UI (PricingTable, ThemeToggle, TurnstileWidget, tools/)
 │   ├── page.tsx                # Marketing landing page
-│   ├── layout.tsx              # Root layout, theme bootstrap, Better Stack script
+│   ├── layout.tsx              # Root layout, theme bootstrap, Better Stack & Google Tag Manager scripts
 │   ├── globals.css             # Tailwind 4 + ink-* token definitions
-│   ├── login/ /signup/         # Auth forms (Turnstile)
+│   ├── login/ /signup/         # Auth forms (Turnstile, noindex)
 │   ├── auth/callback/          # PKCE / OTP verification + safe redirect
+│   ├── tools/                  # Free public generators (character-name, story-trope, adult-writing-prompt)
+│   ├── waitlist/               # Pre-launch waitlist page + WaitlistForm
+│   ├── llms.txt/ / robots.ts / sitemap.ts  # Crawler & LLM discovery endpoints
 │   ├── dashboard/
+│   │   ├── layout.tsx          # Authenticated dashboard shell
 │   │   ├── page.tsx            # Library metrics, novel list, onboarding
 │   │   ├── codex/              # CodexManager + editor/modals
-│   │   ├── novels/[id]/        # WritingWorkspace: Writer / Stage / Architect
+│   │   ├── novels/[id]/        # WritingWorkspace: Writer / Stage / Architect (Editor + PlanningGrid)
 │   │   └── settings/           # BYOK credentials + system prompt duplication
-│   └── api/                    # 47 route handler files
+│   └── api/                    # 49 route handler files
 │       ├── auth/               # login, signup
 │       ├── novels/[id]/outline
 │       ├── scenes/[id]/        # editor read/write + revisions
@@ -97,29 +102,37 @@ src/
 │       ├── prompts/            # templates, components, portable import/export
 │       ├── craft/              # tool registry + tool execution
 │       ├── billing/            # checkout, portal, webhook
+│       ├── tools/              # character-backstory, trope-premise AI enrichments
+│       ├── waitlist/           # waitlist signup persistence
 │       └── health/             # liveness
-├── lib/
-│   ├── prisma.ts               # Prisma 8 client + db proxy (per-request on Workers)
-│   ├── database-env.ts         # .env.local/.env loader for non-test runtimes
-│   ├── supabase/               # browser/server/middleware clients, syncAuthUser, DB types
-│   ├── library/                # series/novel creation, starter bible
-│   ├── writing/                # outline tree, TipTap, revisions, advisory lock, ordering
-│   ├── codex/                  # domain service, engines, context assembly, interchange/
-│   ├── ai/                     # generation, shared execution, providers/, credentials/, capabilities/
-│   ├── prompts/                # templates, components, contracts, rendering
-│   ├── craft/                  # Craft Studio tools
-│   ├── import/ / export/       # manuscript parsing and rendering
-│   ├── billing/                # plans, entitlements, Stripe sync
-│   ├── stage/                  # Stage-mode fixtures
-│   ├── ui/                     # preferences, a11y helpers, shared auth field
-│   └── turnstile.ts / stripe.ts / test-database-*.ts
-├── components/                 # shared UI components
+└── lib/
+    ├── prisma.ts               # Prisma 8 client + db proxy (per-request on Workers)
+    ├── database-env.ts         # .env.local/.env loader for non-test runtimes
+    ├── supabase/               # browser/server/middleware clients, syncAuthUser, DB types
+    ├── library/                # series/novel creation, starter bible
+    ├── writing/                # outline tree, planning-grid, TipTap, revisions, advisory lock, ordering
+    ├── codex/                  # domain service, engines, context assembly, interchange/
+    ├── ai/                     # generation, shared execution, providers/, credentials/, capabilities/
+    ├── prompts/                # templates, components, contracts, rendering
+    ├── craft/                  # Craft Studio tools
+    ├── import/ / export/       # manuscript parsing and rendering
+    ├── billing/                # plans, entitlements, Stripe sync
+    ├── analytics/              # Better Stack & Google Tag Manager env-gated inline scripts
+    ├── seo/                    # canonical URLs, robots/sitemap helpers, llms.txt builder, HSTS headers
+    ├── tools/                  # seeded public generator engines, OpenRouter helpers, rate limiters
+    ├── waitlist/               # waitlist validation & Postgres storage
+    ├── stage/                  # Stage-mode fixtures
+    ├── ui/                     # preferences, a11y helpers, shared AuthTextField
+    └── turnstile.ts / stripe.ts / test-database-*.ts
 prisma/
-├── contract.prisma             # Source of truth: 17 models, 11 enums
+├── contract.prisma             # Source of truth: 18 models, 11 enums
 ├── contract.json / contract.d.ts
 └── seed.ts                     # Demo fixtures + SYSTEM_DEFAULT prompts
-tests/                          # 111 Vitest suites + tests/e2e/ Playwright specs
-scripts/test-db.ts              # Disposable Postgres + contract update + Vitest
+tests/                          # 132 Vitest suites + tests/e2e/ Playwright specs
+scripts/
+├── prepare-test-database.ts    # .env.test + loopback guard + disposable Postgres 17 bootstrap
+├── test-db.ts                  # Disposable Postgres + contract update + Vitest
+└── test-e2e.ts                 # Isolated test DB + seed + Playwright live-browser runner
 ```
 
 ## Data Model
@@ -154,6 +167,16 @@ erDiagram
 
     Prompt ||--o{ PromptComponentLink : composed-of
     PromptComponent ||--o{ PromptComponentLink : used-by
+
+    StripeWebhookEvent {
+        string id PK
+        string eventId UK
+    }
+
+    WaitlistSignup {
+        string id PK
+        string email UK
+    }
 ```
 
 Notable models:
@@ -163,6 +186,7 @@ Notable models:
 - **`CodexEntry`** has `trackingMode` (`ALWAYS` | `DETECTED` | `NEVER`) and `seriesScoped`. Third-party interchange metadata lives under `customFields._inkstoryInterchange`.
 - **`UserProviderCredential`** stores AES-256-GCM ciphertext (`ciphertext`, `iv`, `authTag`) and never returns secrets via API.
 - **`StripeWebhookEvent`** claims event ids for idempotent webhook processing.
+- **`WaitlistSignup`** stores pre-launch waitlist email signups with silent conflict deduplication (`email` unique constraint).
 - Every user-owned model is soft-deleted via `deletedAt` and queried with `deletedAt.isNull()`; hard delete is opt-in (`?hard=true`).
 
 ## Core Modules
@@ -187,7 +211,7 @@ Use `bun run db:update` to apply the contract (there is no `db:migrate`/`db:stud
 
 ### Writing desk (`src/lib/writing/*`)
 
-- `getNovelOutline` loads Act → Chapter → Scene with word-count rollups; every sibling list is ordered by `byPositionThenCreated` (position, then created time, then id).
+- `getNovelOutline` loads Act → Chapter → Scene with word-count rollups; every sibling list is ordered by `byPositionThenCreated` (position, then created time, then id). `buildPlanningGrid` (`src/lib/writing/planning-grid.ts`) projects the outline into act bands, chapter columns, and reading-order scene cards for the Architect Grid view.
 - Any transaction mutating structure ordering (create, move, import) takes `lockNovelStructure(tx, novelId)` — a `pg_advisory_xact_lock` — as its **first statement**.
 - `updateScene` dual-writes plain text and TipTap JSON. When both are sent, the plain text must equal the text derived from the doc. Meaningful changes create revision snapshots.
 - `checkpointScene` creates a `MANUAL` revision before Craft Apply writes to the manuscript.
@@ -226,10 +250,17 @@ Use `bun run db:update` to apply the contract (there is no `db:migrate`/`db:stud
 
 ### UI workspace (`src/app/dashboard/novels/[id]/_components/*`, `src/lib/ui/*`)
 
-- `WritingWorkspace` progressively discloses three modes: **Writer** (outliner + editor), **Stage** (fixture rehearsal console), **Architect** (rail with Codex/context tooling).
+- `WritingWorkspace` progressively discloses three modes: **Writer** (outliner + editor), **Stage** (fixture rehearsal console), **Architect** (rail with Codex/context tooling, plus a center-pane toggle between the scene `editor` and the `PlanningGrid` `grid` view).
 - All modes share the scene editor, autosave/draft recovery, AI Assistant drawer, Context Inspector, Token Budget Bar, and Craft Panel.
 - Theme, prose font, and workspace mode persist in `localStorage`; a pre-paint script in `src/app/layout.tsx` avoids flashes. Components must use token classes (`bg-app`, `bg-card`, `text-primary`, `text-muted`, `border-subtle`, `bg-budget-*`) rather than hardcoded colors.
 - Stage Mode currently runs typed fixtures (`src/lib/stage/fixtures.ts`); the multi-agent backend is not wired.
+
+### Public writing tools, waitlist, SEO & analytics (`src/lib/{tools,waitlist,seo,analytics}/*`)
+
+- **Public generators (`src/app/tools/*`, `src/lib/tools/*`)**: Deterministic seeded generators (`/tools/character-name-generator`, `/tools/story-trope-generator`, `/tools/adult-writing-prompt-generator` [noindex]) share `src/app/_components/tools/*`, while `/api/tools/character-backstory` and `/api/tools/trope-premise` add optional OpenRouter enrichment behind per-IP/global rate limiters (`rate-limit.ts`) with silent template/combo fallbacks.
+- **Waitlist (`src/app/waitlist/*`, `src/lib/waitlist/*`, `/api/waitlist`)**: Validates signups and inserts idempotently into `WaitlistSignup` (`onConflict: "skip"`).
+- **SEO & security headers (`src/lib/seo/*`)**: Canonical URL builders (`site.ts`), `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `AUTH_PAGE_ROBOTS` (`noindex, follow`), and global HSTS rules (`security-headers.ts` applied in `vite.config.ts`).
+- **Analytics & observability (`src/lib/analytics/*`, `cloudflare.config.ts`)**: `src/app/layout.tsx` embeds env- and hostname-gated Better Stack and Google Tag Manager (`GTM-*`) scripts (`syncodex.xyz` production builds only, omitted under tests/E2E); `resolveObservabilityConfig` routes production Worker logs/traces to OTLP destinations while keeping preview telemetry in Cloudflare logs.
 
 ## Data Flows
 
@@ -274,6 +305,8 @@ sequenceDiagram
     Format-->>Route: "<codex_context>…</codex_context>"
 ```
 
+`POST /api/context/assemble` delegates the budgeting and formatting steps above to `inspectAssembledContext` (`src/lib/codex/context-inspection.ts`), which wraps `applyTokenBudget` and `formatAssembledContext` and adds per-source token telemetry.
+
 ### AI generation with BYOK option
 
 ```mermaid
@@ -316,7 +349,7 @@ sequenceDiagram
 1. Create `src/app/api/<path>/route.ts`.
 2. Resolve the user with `createSupabaseServerClient()` and return `401` when absent.
 3. Parse and validate the body; put business logic in `src/lib/<domain>/service.ts`, not in the route.
-4. Catch errors with the domain handler (`handleCodexApiError`, `handleGenerationApiError`, `handlePromptApiError`, or the local import/export handler).
+4. Catch errors with the domain handler (`handleCodexApiError`, `handleGenerationApiError`, `handleAiApiError`, `handleCredentialApiError`, `handleCapabilityApiError`, `handlePromptApiError`, or the local import/export handler).
 5. Add `tests/<feature>-api.test.ts`. If the suite needs Postgres, add the file to `DB_TEST_FILES` in `vite.config.ts`.
 
 ### Add or change a database field
@@ -355,27 +388,27 @@ sequenceDiagram
 
 ## Key Files Reference
 
-| File / area                                  | Purpose                                       | Modify for                              |
-| -------------------------------------------- | --------------------------------------------- | --------------------------------------- |
-| `src/proxy.ts`                               | Supabase session refresh, OTP redirect        | Auth/session boundary changes           |
-| `src/lib/prisma.ts`                          | Prisma 8 client + per-request proxy           | DB client lifecycle, connection config  |
-| `prisma/contract.prisma`                     | Data contract (17 models, 11 enums)           | Schema/data-model changes               |
-| `src/lib/supabase/{server,middleware}.ts`    | SSR clients                                   | Cookie/session behavior                 |
-| `src/lib/writing/service.ts`                 | Outline tree, scene updates, revisions        | Manuscript ordering/editor behavior     |
-| `src/lib/writing/novel-lock.ts`              | `pg_advisory_xact_lock` helper                | Concurrency/ordering safety             |
-| `src/lib/codex/service.ts`                   | Codex CRUD, scope checks, context loading     | Codex domain rules                      |
-| `src/lib/codex/context-assembler.ts`         | Deterministic context selection               | Ranking/seed/expansion rules            |
-| `src/lib/codex/token-budgeter.ts`            | Token-budget pruning/truncation               | Budget behavior                         |
-| `src/lib/codex/prompt-formatter.ts`          | `<codex_context>` XML                         | Prompt wire format                      |
-| `src/lib/ai/generate.ts` / `execute.ts`      | Gateway + shared chat execution               | Generation/BYOK behavior                |
-| `src/lib/ai/credentials/*`                   | AES-256-GCM BYOK storage                      | Credential security                     |
-| `src/lib/prompts/service.ts`                 | Prompt resolution + components                | Template resolution/duplication         |
-| `src/lib/craft/*`                            | Craft Studio registry and prompt prep         | Adding/changing craft tools             |
-| `src/lib/billing/{plans,entitlements}.ts`    | Tier limits and guards                        | Paywall/quota changes                   |
-| `src/lib/import/*`, `src/lib/export/*`       | Manuscript I/O                                | File-format support                     |
-| `src/app/dashboard/novels/[id]/_components/` | Writing workspace UI                          | Editor, drawers, modes                  |
-| `vite.config.ts`                             | Vite+/vinext/Vitest config, DB test file list | Test partitioning, aliases, lint/format |
-| `cloudflare.config.ts`                       | Worker bindings and public runtime config     | Deploy/runtime configuration            |
+| File / area                                  | Purpose                                                       | Modify for                              |
+| -------------------------------------------- | ------------------------------------------------------------- | --------------------------------------- |
+| `src/proxy.ts`                               | Supabase session refresh, OTP redirect                        | Auth/session boundary changes           |
+| `src/lib/prisma.ts`                          | Prisma 8 client + per-request proxy                           | DB client lifecycle, connection config  |
+| `prisma/contract.prisma`                     | Data contract (18 models, 11 enums)                           | Schema/data-model changes               |
+| `src/lib/supabase/{server,middleware}.ts`    | SSR clients                                                   | Cookie/session behavior                 |
+| `src/lib/writing/service.ts`                 | Outline tree, scene updates, revisions                        | Manuscript ordering/editor behavior     |
+| `src/lib/writing/novel-lock.ts`              | `pg_advisory_xact_lock` helper                                | Concurrency/ordering safety             |
+| `src/lib/codex/service.ts`                   | Codex CRUD, scope checks, context loading                     | Codex domain rules                      |
+| `src/lib/codex/context-assembler.ts`         | Deterministic context selection                               | Ranking/seed/expansion rules            |
+| `src/lib/codex/token-budgeter.ts`            | Token-budget pruning/truncation                               | Budget behavior                         |
+| `src/lib/codex/prompt-formatter.ts`          | `<codex_context>` XML                                         | Prompt wire format                      |
+| `src/lib/ai/generate.ts` / `execute.ts`      | Gateway + shared chat execution                               | Generation/BYOK behavior                |
+| `src/lib/ai/credentials/*`                   | AES-256-GCM BYOK storage                                      | Credential security                     |
+| `src/lib/prompts/service.ts`                 | Prompt resolution + components                                | Template resolution/duplication         |
+| `src/lib/craft/*`                            | Craft Studio registry and prompt prep                         | Adding/changing craft tools             |
+| `src/lib/billing/{plans,entitlements}.ts`    | Tier limits and guards                                        | Paywall/quota changes                   |
+| `src/lib/import/*`, `src/lib/export/*`       | Manuscript I/O                                                | File-format support                     |
+| `src/app/dashboard/novels/[id]/_components/` | Writing workspace UI (`SceneEditor`, `PlanningGrid`, drawers) | Editor, planning grid, drawers, modes   |
+| `vite.config.ts`                             | Vite+/vinext/Vitest config, DB test file list                 | Test partitioning, aliases, lint/format |
+| `cloudflare.config.ts`                       | Worker bindings and public runtime config                     | Deploy/runtime configuration            |
 
 ## Testing & Quality Gates
 

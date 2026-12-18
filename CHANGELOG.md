@@ -2,6 +2,25 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] - 2026-12-18
+
+### Summary
+
+Added modular subsystem documentation with Mermaid component diagrams under `docs/`, synchronized root architecture docs with current codebase structure, and fixed a duplicate `data-testid` in the Codex sidebar.
+
+### Added
+
+- `docs/README.md`, `docs/runtime-and-data.md`, `docs/auth-and-security.md`, `docs/library-and-writing-workspace.md`, `docs/story-codex-and-context.md`, `docs/ai-prompts-and-craft.md`, `docs/import-export-and-billing.md`, and `docs/public-tools-seo-and-analytics.md`: added subsystem architecture guides and Mermaid structure, entity, sequence, and state diagrams covering every major layer of the application.
+
+### Changed
+
+- `ARCHITECTURE.md`, `README.md`, and `AGENTS.md`: reconciled model (`18 models, 11 enums`), API route handler (`49`), and Vitest suite (`132`) counts; documented `PlanningGrid`, Google Tag Manager bootstrap, `src/app/{tools,waitlist,llms.txt,robots.ts,sitemap.ts}`, `src/lib/{analytics,seo,tools,waitlist}`, and linked `docs/README.md`.
+- `.graphifyignore`: narrowed `docs/` ignore rule to `docs/design/` so Markdown guides in `docs/` are indexed while binary design screenshots stay excluded.
+
+### Fixed
+
+- `src/app/dashboard/codex/_components/CodexManager.tsx`: removed the duplicate `data-testid="codex-entry-list"` from the outer sidebar column wrapper so Playwright strict-mode locators target only the scrollable entries container.
+
 ## [PR-260](https://github.com/jgf-dev/inkstory/pull/260) - 2026-12-17
 
 ### Summary

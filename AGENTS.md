@@ -9,17 +9,18 @@ InkStory runs on **`vinext` + Cloudflare Workers**, **Supabase Auth**, and
 Next.js/Vercel hosting or InsForge (`@insforge/sdk`); do not add `next`,
 `vercel.json`, InsForge clients, or RLS boilerplate unless explicitly asked.
 
-| Layer                     | Actual code                                                                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| App & Hosting             | `vinext` (`^1.4.4`), React 19, Cloudflare Workers (`cloudflare.config.ts`, `vite.config.ts`), `src/proxy.ts` session refresh                                                               |
-| Data                      | `prisma/contract.prisma` (source of truth), `@prisma/orm-postgres`, `db.orm.public.*` in `src/lib/prisma.ts`, `temporal-polyfill`                                                          |
-| Auth & Anti-Abuse         | `@supabase/ssr` cookie session (`src/lib/supabase/*`), `/auth/callback` verification route, fail-closed Cloudflare Turnstile on `/api/auth/{login,signup}` (`src/lib/turnstile.ts`)        |
-| Writing & Library         | `src/lib/library/*`, `src/lib/writing/*` (TipTap 3 JSON + plain extract, `pg_advisory_xact_lock`, scene revisions)                                                                         |
-| Story Codex               | `src/lib/codex/{service,actions,types,errors,mention-detection,progression-engine,relation-engine,context-assembler,token-budgeter,prompt-formatter,budget-segments}.ts` + `interchange/*` |
-| AI, Prompts & Craft       | `src/lib/ai/{generate,execute}.ts`, `src/lib/ai/{providers,credentials,capabilities}/*`, `src/lib/prompts/*`, `src/lib/craft/*`                                                            |
-| Import / Export & Billing | `src/lib/import/*`, `src/lib/export/*`, `src/lib/stripe.ts`, `src/lib/billing/{plans,entitlements,subscription-sync}.ts`                                                                   |
-| UI Routes                 | `/`, `/login`, `/signup`, `/auth/callback`, `/dashboard`, `/dashboard/codex`, `/dashboard/novels/[id]`, `/dashboard/settings`                                                              |
-| Tooling                   | Bun (`bun@1.4.4`, `bun.lock`), Vite+ (`vp build` / `vp dev` / `vp lint` / `vp fmt` / `vp test` / `vp check`), Playwright E2E                                                               |
+| Layer                     | Actual code                                                                                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App & Hosting             | `vinext` (`^1.4.4`), React 19, Cloudflare Workers (`cloudflare.config.ts`, `vite.config.ts`), `src/proxy.ts` session refresh                                                                                                         |
+| Data                      | `prisma/contract.prisma` (source of truth), `@prisma/orm-postgres`, `db.orm.public.*` in `src/lib/prisma.ts`, `temporal-polyfill`                                                                                                    |
+| Auth & Anti-Abuse         | `@supabase/ssr` cookie session (`src/lib/supabase/*`), `/auth/callback` verification route, fail-closed Cloudflare Turnstile on `/api/auth/{login,signup}` (`src/lib/turnstile.ts`)                                                  |
+| Writing & Library         | `src/lib/library/*`, `src/lib/writing/*` (TipTap 3 JSON + plain extract, `pg_advisory_xact_lock`, scene revisions)                                                                                                                   |
+| Story Codex               | `src/lib/codex/{service,actions,types,errors,mention-detection,progression-engine,relation-engine,context-assembler,token-budgeter,prompt-formatter,budget-segments}.ts` + `interchange/*`                                           |
+| AI, Prompts & Craft       | `src/lib/ai/{generate,execute}.ts`, `src/lib/ai/{providers,credentials,capabilities}/*`, `src/lib/prompts/*`, `src/lib/craft/*`                                                                                                      |
+| Import / Export & Billing | `src/lib/import/*`, `src/lib/export/*`, `src/lib/stripe.ts`, `src/lib/billing/{plans,entitlements,subscription-sync}.ts`                                                                                                             |
+| UI Routes                 | `/`, `/login`, `/signup`, `/auth/callback`, `/waitlist`, `/tools/{character-name-generator,story-trope-generator,adult-writing-prompt-generator}`, `/dashboard`, `/dashboard/codex`, `/dashboard/novels/[id]`, `/dashboard/settings` |
+| Architecture Docs         | [`ARCHITECTURE.md`](./ARCHITECTURE.md) and subsystem Mermaid guides in [`docs/README.md`](./docs/README.md)                                                                                                                          |
+| Tooling                   | Bun (`bun@1.4.4`, `bun.lock`), Vite+ (`vp build` / `vp dev` / `vp lint` / `vp fmt` / `vp test` / `vp check`), Playwright E2E                                                                                                         |
 
 ## `vinext` & Cloudflare Workers runtime rules
 
