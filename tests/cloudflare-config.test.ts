@@ -5,8 +5,8 @@ import cloudflareConfig, {
   resolveObservabilityConfig,
 } from "../cloudflare.config";
 
-describe("cloudflare.config observability", () => {
-  it("exports logs and traces to production destinations with redaction, 0.2 trace sampling, and persist disabled", () => {
+describe("cloudflare.config observability @S77c61e88", () => {
+  it("exports logs and traces to production destinations with redaction, 0.2 trace sampling, and persist disabled @T089310b9", () => {
     for (const ctx of [
       { isPreview: false, mode: "production" },
       { isPreview: false, mode: undefined },
@@ -33,7 +33,7 @@ describe("cloudflare.config observability", () => {
     }
   });
 
-  it("isolates preview and non-production modes from external destinations while retaining Cloudflare persistence", () => {
+  it("isolates preview and non-production modes from external destinations while retaining Cloudflare persistence @Tfe93cd50", () => {
     for (const ctx of [
       { isPreview: true, mode: "production" },
       { isPreview: false, mode: "preview" },
@@ -61,7 +61,7 @@ describe("cloudflare.config observability", () => {
     }
   });
 
-  it("evaluates the worker factory cleanly for production and preview contexts", () => {
+  it("evaluates the worker factory cleanly for production and preview contexts @T28d25ffe", () => {
     const workerFactory = cloudflareConfig.worker;
     expect(typeof workerFactory).toBe("function");
     if (typeof workerFactory !== "function") {

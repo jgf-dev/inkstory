@@ -1,5 +1,8 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { POST as generateRoute } from "../src/app/api/ai/generate/route";
+import { POST as inspectRoute } from "../src/app/api/context/assemble/route";
+import * as credentials from "../src/lib/ai/credentials";
 import {
   DEFAULT_AI_MODEL,
   MAX_OUTPUT_TOKENS,
@@ -7,19 +10,16 @@ import {
   generateText,
   isAiConfigured,
 } from "../src/lib/ai/generate";
-import { POST as inspectRoute } from "../src/app/api/context/assemble/route";
-import type { ContextInspection } from "../src/lib/codex/context-inspection";
-import { POST as generateRoute } from "../src/app/api/ai/generate/route";
-import * as codexService from "../src/lib/codex/service";
-import * as writingService from "../src/lib/writing/service";
-import { CodexError } from "../src/lib/codex/errors";
+import { ProviderError, createProvider, type LlmProvider } from "../src/lib/ai/providers";
 import * as entitlements from "../src/lib/billing/entitlements";
 import { PLANS } from "../src/lib/billing/plans";
+import type { ContextInspection } from "../src/lib/codex/context-inspection";
+import { CodexError } from "../src/lib/codex/errors";
+import * as codexService from "../src/lib/codex/service";
 import * as tokenBudgeter from "../src/lib/codex/token-budgeter";
 import * as prompts from "../src/lib/prompts";
-import * as credentials from "../src/lib/ai/credentials";
-import { createProvider, ProviderError, type LlmProvider } from "../src/lib/ai/providers";
 import { renderDefaultScenePrompt } from "../src/lib/prompts";
+import * as writingService from "../src/lib/writing/service";
 
 const mockGetUser = vi.fn();
 vi.mock("../src/lib/supabase/server", () => ({
@@ -65,7 +65,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
         "<codex_context>\n<story_bible>\n<entity type='CHARACTER'>Mara</entity>\n</story_bible>\n</codex_context>",
     };
 
-    it("embeds the codex prompt in the system message with POV/tense directives", () => {
+    it("embeds the codex prompt in the system message with POV/tense directives @Tff1028b5", () => {
       const messages = buildSceneMessages(base);
       expect(messages).toHaveLength(2);
       expect(messages[0].role).toBe("system");
@@ -79,7 +79,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(messages[1].content).toContain("Mara reached the quay.");
     });
 
-    it("trims overlong prose from the tail", () => {
+    it("trims overlong prose from the tail @Tf0d836b5", () => {
       const long = "a".repeat(12_000);
       const messages = buildSceneMessages({ ...base, sceneContent: long, maxContentChars: 8000 });
       expect(messages[1].content).toContain("earlier text omitted");
@@ -87,7 +87,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(messages[1].content).toContain("a".repeat(8000));
     });
 
-    it("includes the beat text for beat_expansion mode", () => {
+    it("includes the beat text for beat_expansion mode @T520dd8dd", () => {
       const messages = buildSceneMessages({
         ...base,
         mode: "beat_expansion",
@@ -99,7 +99,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
   });
 
   describe("generateText (gateway client)", () => {
-    it("throws 503 AI_NOT_CONFIGURED when no key is set", async () => {
+    it("throws 503 AI_NOT_CONFIGURED when no key is set @T36a31c2a", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "");
       expect(isAiConfigured()).toBe(false);
       await expect(
@@ -110,7 +110,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       });
     });
 
-    it("posts to the OpenAI-compatible gateway endpoint and parses the completion", async () => {
+    it("posts to the OpenAI-compatible gateway endpoint and parses the completion @Tff25e260", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
       const fetchMock = vi
         .fn()
@@ -133,7 +133,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(init.headers.Authorization).toBe("Bearer test-key");
     });
 
-    it("maps gateway errors to 502", async () => {
+    it("maps gateway errors to 502 @Tb9ad7672", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
       vi.stubGlobal(
         "fetch",
@@ -147,7 +147,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       });
     });
 
-    it("maps empty completions to AI_INVALID_RESPONSE", async () => {
+    it("maps empty completions to AI_INVALID_RESPONSE @Tdae87ba2", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(fetchPayload({ choices: [] })));
       await expect(
@@ -157,7 +157,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       });
     });
 
-    it("validates maxTokens options if provided", async () => {
+    it("validates maxTokens options if provided @T2b66200c", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
       await expect(
         generateText({ messages: [{ role: "user", content: "hi" }], maxTokens: 0 }),
@@ -256,13 +256,13 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       });
     }
 
-    it("returns 401 when unauthenticated", async () => {
+    it("returns 401 when unauthenticated @T898927e5", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
       const res = await generateRoute(makeRequest({ sceneId, mode: "continuation" }));
       expect(res.status).toBe(401);
     });
 
-    it("validates the body", async () => {
+    it("validates the body @T96793a4c", async () => {
       for (const nonObject of [null, []]) {
         const res = await generateRoute(makeRequest(nonObject));
         expect(res.status).toBe(400);
@@ -285,7 +285,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       }
     });
 
-    it("returns 404 when the scene is missing", async () => {
+    it("returns 404 when the scene is missing @T31b2e959", async () => {
       vi.spyOn(writingService, "getSceneForEditor").mockRejectedValueOnce(
         new CodexError("Scene not found", "NOT_FOUND", 404),
       );
@@ -293,7 +293,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(res.status).toBe(404);
     });
 
-    it("blocks excluded scenes", async () => {
+    it("blocks excluded scenes @Tc2c64956", async () => {
       vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce({
         ...editorScene,
         excludeFromAi: true,
@@ -304,7 +304,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(json.code).toBe("SCENE_EXCLUDED_FROM_AI");
     });
 
-    it("responds 503 with the assembled prompt when the gateway is not configured", async () => {
+    it("responds 503 with the assembled prompt when the gateway is not configured @Tefcce9cb", async () => {
       vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
       vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
         entries: [],
@@ -320,7 +320,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(json.prompt.user).toContain("Mara reached the quay.");
     });
 
-    it("generates via the gateway when configured, using client content overrides", async () => {
+    it("generates via the gateway when configured, using client content overrides @T6fae9b99", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
       vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
       vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
@@ -349,7 +349,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(gatewayBody.messages[1].content).toContain("Unsaved fresh prose.");
     });
 
-    it("forwards a valid custom maxTokens to the gateway", async () => {
+    it("forwards a valid custom maxTokens to the gateway @T9542ab84", async () => {
       vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
       vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
       vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
@@ -369,8 +369,8 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(gatewayBody.max_tokens).toBe(500);
     });
 
-    it("Context Inspector matches Generate's post-budget XML for Free and Pro", async () => {
-      for (const limits of [PLANS.FREE, PLANS.PRO]) {
+    it("Context Inspector matches Generate's post-budget XML for Free, Pro, and Studio", async () => {
+      for (const limits of [PLANS.FREE, PLANS.PRO, PLANS.STUDIO]) {
         vi.mocked(entitlements.getEntitlements).mockResolvedValue(limits);
         vi.spyOn(writingService, "getSceneForEditor").mockResolvedValue(editorScene);
         vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValue({
@@ -418,7 +418,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       }
     });
 
-    it("rejects malformed credential/model selections before resolving secrets", async () => {
+    it("rejects malformed credential/model selections before resolving secrets @T9e8a2530", async () => {
       const resolve = vi.spyOn(credentials, "createProviderFromCredential");
       for (const extra of [
         { credentialId: null },
@@ -571,7 +571,7 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       },
     );
 
-    it("does not resolve a credential for unauthenticated or excluded scenes", async () => {
+    it("does not resolve a credential for unauthenticated or excluded scenes @T0c893cc8", async () => {
       const resolve = prepareByok();
       const input = { sceneId, mode: "continuation", credentialId: "saved", model: "m" };
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
@@ -585,29 +585,32 @@ describe("AI generation (scene continuation / beat expansion)", () => {
       expect(credentials.getCredential).not.toHaveBeenCalled();
     });
 
-    it("caps the prompt context at the user's tier token ceiling", async () => {
-      vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
-      vi.mocked(entitlements.getEntitlements).mockResolvedValueOnce(PLANS.PRO);
-      const budgetSpy = vi.spyOn(tokenBudgeter, "applyTokenBudget");
-      vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
-      vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
-        entries: [],
-        meta: {},
-      } as any);
-      vi.stubGlobal(
-        "fetch",
-        vi
-          .fn()
-          .mockResolvedValue(fetchPayload({ choices: [{ message: { content: "New prose." } }] })),
-      );
+    it.each(["FREE", "PRO", "STUDIO"] as const)(
+      "caps the prompt context at the %s tier token ceiling",
+      async (tier) => {
+        vi.stubEnv("AI_GATEWAY_API_KEY", "test-key");
+        vi.mocked(entitlements.getEntitlements).mockResolvedValueOnce(PLANS[tier]);
+        const budgetSpy = vi.spyOn(tokenBudgeter, "applyTokenBudget");
+        vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(editorScene);
+        vi.spyOn(codexService, "assembleCodexContextForScene").mockResolvedValueOnce({
+          entries: [],
+          meta: {},
+        } as any);
+        vi.stubGlobal(
+          "fetch",
+          vi
+            .fn()
+            .mockResolvedValue(fetchPayload({ choices: [{ message: { content: "New prose." } }] })),
+        );
 
-      const res = await generateRoute(makeRequest({ sceneId, mode: "continuation" }));
-      expect(res.status).toBe(200);
-      expect(entitlements.getEntitlements).toHaveBeenCalledWith("ai-user");
-      expect(budgetSpy).toHaveBeenCalledWith(expect.anything(), {
-        maxTokens: PLANS.PRO.maxContextTokens,
-      });
-      budgetSpy.mockRestore();
-    });
+        const res = await generateRoute(makeRequest({ sceneId, mode: "continuation" }));
+        expect(res.status).toBe(200);
+        expect(entitlements.getEntitlements).toHaveBeenCalledWith("ai-user");
+        expect(budgetSpy).toHaveBeenCalledWith(expect.anything(), {
+          maxTokens: PLANS[tier].maxContextTokens,
+        });
+        budgetSpy.mockRestore();
+      },
+    );
   });
 });

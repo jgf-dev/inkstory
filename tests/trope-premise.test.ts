@@ -54,8 +54,8 @@ function deps(overrides: Partial<PremiseDeps> = {}): PremiseDeps {
   };
 }
 
-describe("parsePremiseInput", () => {
-  it("resolves catalog tropes, drops repeats and normalizes the genre", () => {
+describe("parsePremiseInput @S8d3b5a51", () => {
+  it("resolves catalog tropes, drops repeats and normalizes the genre @Tee890721", () => {
     const parsed = parsePremiseInput({
       tropes: [" fake-dating ", "enemies-to-lovers", "fake-dating"],
       genre: " ROMANCE ",
@@ -63,7 +63,7 @@ describe("parsePremiseInput", () => {
     expect(parsed).toEqual({ ok: true, input: INPUT });
   });
 
-  it("defaults unknown genres to any", () => {
+  it("defaults unknown genres to any @T44f42cb3", () => {
     expect(parsePremiseInput({ tropes: ["fake-dating"], genre: "western" })).toMatchObject({
       ok: true,
       input: { genre: "any" },
@@ -96,15 +96,15 @@ describe("parsePremiseInput", () => {
     if (parsed.ok) expect(parsed.input.tropes).toHaveLength(MAX_COUNT);
   });
 
-  it("builds the combo from catalog names and descriptions only", () => {
+  it("builds the combo from catalog names and descriptions only @Tfd369326", () => {
     expect(COMBO).toEqual(
       INPUT.tropes.map(({ id, name, description }) => ({ id, name, description })),
     );
   });
 });
 
-describe("premise prompt and output", () => {
-  it("only sends catalog text and the genre to the model", () => {
+describe("premise prompt and output @Sb59f970b", () => {
+  it("only sends catalog text and the genre to the model @Td27b1ecd", () => {
     const [system, user] = buildPremiseMessages(INPUT);
     expect(system.role).toBe("system");
     expect(system.content).toMatch(/no lists.*prices, promises/i);
@@ -149,7 +149,7 @@ describe("premise prompt and output", () => {
     "March 40 miles before dawn.",
     "A generation ship carrying 1200 sleepers drifts off course.",
     "With 1500 soldiers closing in on the manor, two rivals unite.",
-  ])("allows ordinary fiction: %s", (text) => {
+  ])("allows ordinary fiction @Tdfe0d85f: %s", (text) => {
     expect(violatesCopyRules(text)).toBe(false);
   });
 
@@ -170,7 +170,7 @@ describe("premise prompt and output", () => {
     expect(parsePremiseContent(content)).toBe(expected);
   });
 
-  it("parses generic single-field content", () => {
+  it("parses generic single-field content @T01c0fc81", () => {
     const rules = { field: "x", minLength: 1, maxLength: 5 };
     expect(parseStringFieldContent('{"x":" ab  c "}', rules)).toBe("ab c");
     expect(parseStringFieldContent('{"x":"<b>"}', rules)).toBeNull();
@@ -178,8 +178,8 @@ describe("premise prompt and output", () => {
   });
 });
 
-describe("requestAiPremise", () => {
-  it("sends a short, schema-constrained free-model request with the key only in the header", async () => {
+describe("requestAiPremise @S4be47f80", () => {
+  it("sends a short, schema-constrained free-model request with the key only in the header @T32001070", async () => {
     const fetchImpl = mockFetch(async () => completion(JSON.stringify({ premise: AI_TEXT })));
     const outcome = await requestAiPremise(INPUT, {
       apiKey: SECRET,
@@ -204,7 +204,7 @@ describe("requestAiPremise", () => {
     expect(init?.body as string).not.toContain(SECRET);
   });
 
-  it("keeps a configured free model and omits the referer when unset", async () => {
+  it("keeps a configured free model and omits the referer when unset @T577c6d9f", async () => {
     const fetchImpl = mockFetch(async () => completion(JSON.stringify({ premise: AI_TEXT })));
     await requestAiPremise(INPUT, {
       apiKey: SECRET,
@@ -229,7 +229,7 @@ describe("requestAiPremise", () => {
     });
   });
 
-  it("reports network errors, timeouts and invalid output", async () => {
+  it("reports network errors, timeouts and invalid output @T10a28caa", async () => {
     const failing = mockFetch(async () => {
       throw new TypeError("network down");
     });
@@ -277,7 +277,7 @@ describe("requestAiPremise", () => {
     });
   });
 
-  it("uses the global fetch and default timeout when none are given", async () => {
+  it("uses the global fetch and default timeout when none are given @Td110faa1", async () => {
     const fetchImpl = mockFetch(async () =>
       Response.json({ choices: [{ message: { content: JSON.stringify({ premise: AI_TEXT }) } }] }),
     );
@@ -300,8 +300,8 @@ describe("requestAiPremise", () => {
   });
 });
 
-describe("getTropePremise", () => {
-  it("returns the AI premise with the combo when configured", async () => {
+describe("getTropePremise @Sed38f344", () => {
+  it("returns the AI premise with the combo when configured @Tf7026cc2", async () => {
     expect(await getTropePremise(INPUT, "1.1.1.1", deps())).toEqual({
       source: "ai",
       premise: AI_TEXT,
@@ -309,7 +309,7 @@ describe("getTropePremise", () => {
     });
   });
 
-  it("falls back silently without a key and never calls the provider", async () => {
+  it("falls back silently without a key and never calls the provider @Tc7e52506", async () => {
     const fetchImpl = mockFetch(async () => completion("{}"));
     const onFallback = vi.fn();
     for (const apiKey of [undefined, "", "   "]) {
@@ -339,7 +339,7 @@ describe("getTropePremise", () => {
     expect(onFallback).toHaveBeenCalledWith(reason);
   });
 
-  it("falls back on network errors and timeouts", async () => {
+  it("falls back on network errors and timeouts @Tde17293a", async () => {
     const onFallback = vi.fn();
     const failing = mockFetch(async () => {
       throw new Error("boom");
@@ -350,7 +350,7 @@ describe("getTropePremise", () => {
     expect(onFallback).toHaveBeenCalledWith("network");
   });
 
-  it("rate limits per IP, then falls back without calling the provider", async () => {
+  it("rate limits per IP, then falls back without calling the provider @T9084ccad", async () => {
     const fetchImpl = mockFetch(async () => completion(JSON.stringify({ premise: AI_TEXT })));
     const onFallback = vi.fn();
     const shared = deps({ fetch: fetchImpl, onFallback });
@@ -368,7 +368,7 @@ describe("getTropePremise", () => {
     expect((await getTropePremise(INPUT, "8.8.8.8", shared)).source).toBe("ai");
   });
 
-  it("enforces the hourly per-IP window", async () => {
+  it("enforces the hourly per-IP window @T7a1fa641", async () => {
     let now = 0;
     const shared = deps({ ...createToolAiLimiters(() => now) });
     let allowed = 0;
@@ -381,7 +381,7 @@ describe("getTropePremise", () => {
     expect(allowed).toBe(TOOL_AI_IP_WINDOWS[1].limit);
   });
 
-  it("applies the global per-isolate cap", async () => {
+  it("applies the global per-isolate cap @T00e7981e", async () => {
     const onFallback = vi.fn();
     const result = await getTropePremise(
       INPUT,
@@ -395,20 +395,20 @@ describe("getTropePremise", () => {
     expect(onFallback).toHaveBeenCalledWith("global_rate_limited");
   });
 
-  it("reads the client IP from Cloudflare first", () => {
+  it("reads the client IP from Cloudflare first @T4817a433", () => {
     expect(clientIpFrom(new Headers({ "cf-connecting-ip": "1.2.3.4" }))).toBe("1.2.3.4");
   });
 });
 
-describe("tool JSON request helpers", () => {
-  it("returns no-store error bodies", async () => {
+describe("tool JSON request helpers @S437a513f", () => {
+  it("returns no-store error bodies @Td4e39b8d", async () => {
     const res = toolErrorResponse("Nope", "CODE", 418);
     expect(res.status).toBe(418);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(await res.json()).toEqual({ error: "Nope", code: "CODE" });
   });
 
-  it("parses an empty body as invalid JSON", async () => {
+  it("parses an empty body as invalid JSON @T8cf64868", async () => {
     const result = await readLimitedJson(new Request("http://x.test", { method: "POST" }), 10);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.response.status).toBe(400);
@@ -437,7 +437,7 @@ describe("tool JSON request helpers", () => {
   });
 });
 
-describe("POST /api/tools/trope-premise", () => {
+describe("POST /api/tools/trope-premise @Sef3ced15", () => {
   const originalKey = process.env.TOOLS_OPENROUTER_API_KEY;
   const BODY = JSON.stringify({ tropes: TROPE_IDS, genre: "romance" });
 
@@ -464,7 +464,7 @@ describe("POST /api/tools/trope-premise", () => {
     else process.env.TOOLS_OPENROUTER_API_KEY = originalKey;
   });
 
-  it("returns the combo when no key is configured, without calling out or logging", async () => {
+  it("returns the combo when no key is configured, without calling out or logging @Taf81df70", async () => {
     delete process.env.TOOLS_OPENROUTER_API_KEY;
     const fetchSpy = mockFetch(async () => completion("{}"));
     vi.stubGlobal("fetch", fetchSpy);
@@ -476,7 +476,7 @@ describe("POST /api/tools/trope-premise", () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
-  it("uses the Worker secret and hides provider errors and the key", async () => {
+  it("uses the Worker secret and hides provider errors and the key @Tff00079c", async () => {
     process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
     const fetchSpy = mockFetch(async () => new Response(`bad key ${SECRET}`, { status: 401 }));
     vi.stubGlobal("fetch", fetchSpy);
@@ -495,7 +495,7 @@ describe("POST /api/tools/trope-premise", () => {
     expect(logged).not.toContain(SECRET);
   });
 
-  it("falls back to the combo when the free quota is exhausted", async () => {
+  it("falls back to the combo when the free quota is exhausted @T6428570d", async () => {
     process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
     vi.stubGlobal(
       "fetch",
@@ -506,7 +506,7 @@ describe("POST /api/tools/trope-premise", () => {
     expect(vi.mocked(console.warn).mock.calls.flat().join(" ")).toContain("quota");
   });
 
-  it("returns AI output from the provider", async () => {
+  it("returns AI output from the provider @Tfa0506ef", async () => {
     process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
     vi.stubGlobal(
       "fetch",
@@ -516,7 +516,7 @@ describe("POST /api/tools/trope-premise", () => {
     expect(await res.json()).toEqual({ source: "ai", premise: AI_TEXT, tropes: COMBO });
   });
 
-  it("rate limits each IP across requests", async () => {
+  it("rate limits each IP across requests @T48504418", async () => {
     process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
     const fetchSpy = mockFetch(async () => completion(JSON.stringify({ premise: AI_TEXT })));
     vi.stubGlobal("fetch", fetchSpy);
@@ -581,7 +581,7 @@ describe("POST /api/tools/trope-premise", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(TOOL_AI_IP_WINDOWS[0].limit);
   });
 
-  it("rejects invalid JSON, unknown tropes and oversized bodies", async () => {
+  it("rejects invalid JSON, unknown tropes and oversized bodies @T35965939", async () => {
     const bad = await post("{nope");
     expect(bad.status).toBe(400);
     expect(await bad.json()).toMatchObject({ code: "INVALID_JSON" });

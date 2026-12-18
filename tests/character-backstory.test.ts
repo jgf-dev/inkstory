@@ -51,8 +51,8 @@ function deps(overrides: Partial<BackstoryDeps> = {}): BackstoryDeps {
   };
 }
 
-describe("parseBackstoryInput", () => {
-  it("normalizes a valid request", () => {
+describe("parseBackstoryInput @Sa099aab6", () => {
+  it("normalizes a valid request @T790b5353", () => {
     expect(
       parseBackstoryInput({
         name: "  Jean-Luc   O'Neil ",
@@ -66,7 +66,7 @@ describe("parseBackstoryInput", () => {
     });
   });
 
-  it("keeps a flavor that belongs to the genre and defaults unknown fields", () => {
+  it("keeps a flavor that belongs to the genre and defaults unknown fields @T373e9391", () => {
     const parsed = parseBackstoryInput({ name: "Brokk", genre: "fantasy", flavor: "stout" });
     expect(parsed).toEqual({
       ok: true,
@@ -85,7 +85,7 @@ describe("parseBackstoryInput", () => {
     },
   );
 
-  it("checks names in linear time without odd separators", () => {
+  it("checks names in linear time without odd separators @T7f2eb417", () => {
     expect(isPlausibleName("Zoë Ångström")).toBe(true);
     expect(isPlausibleName("St. Clair")).toBe(true);
     expect(isPlausibleName("a--b")).toBe(false);
@@ -95,15 +95,15 @@ describe("parseBackstoryInput", () => {
   });
 });
 
-describe("templateBackstory", () => {
-  it("is deterministic and starts with the name", () => {
+describe("templateBackstory @S5c0e6d22", () => {
+  it("is deterministic and starts with the name @T9290a82b", () => {
     const first = templateBackstory(INPUT);
     expect(templateBackstory({ ...INPUT })).toBe(first);
     expect(first.startsWith("Aelira Starfall ")).toBe(true);
     expect(first.split(". ").length).toBeGreaterThanOrEqual(3);
   });
 
-  it("covers every genre without pricing, dates or promises", () => {
+  it("covers every genre without pricing, dates or promises @T6fa58d12", () => {
     for (const genre of ["fantasy", "sci-fi", "modern", "historical"] as const) {
       for (const name of ["Rook", "Mara Vey", "Tobias Hale", "Ines Duarte", "Kael"]) {
         const text = templateBackstory({ ...INPUT, genre, name });
@@ -113,8 +113,8 @@ describe("templateBackstory", () => {
   });
 });
 
-describe("createRateLimiter", () => {
-  it("enforces every window per key without burning longer windows on rejections", () => {
+describe("createRateLimiter @S38a68124", () => {
+  it("enforces every window per key without burning longer windows on rejections @T47ff43a2", () => {
     let now = 0;
     const limiter = createRateLimiter({
       windows: [
@@ -135,7 +135,7 @@ describe("createRateLimiter", () => {
     expect(limiter.consume("a")).toBe(true);
   });
 
-  it("evicts expired and then oldest keys past maxKeys", () => {
+  it("evicts expired and then oldest keys past maxKeys @Tf088e76c", () => {
     let now = 0;
     const limiter = createRateLimiter({
       windows: [{ limit: 1, windowMs: 100 }],
@@ -151,21 +151,21 @@ describe("createRateLimiter", () => {
     expect(limiter.consume("d")).toBe(false);
   });
 
-  it("uses Date.now by default", () => {
+  it("uses Date.now by default @Te85e655e", () => {
     const limiter = createRateLimiter({ windows: [{ limit: 1, windowMs: 60_000 }] });
     expect(limiter.consume("x")).toBe(true);
     expect(limiter.consume("x")).toBe(false);
   });
 
-  it("reads the client IP from Cloudflare, then x-forwarded-for", () => {
+  it("reads the client IP from Cloudflare, then x-forwarded-for @Tf5c4e25a", () => {
     expect(clientIpFrom(new Headers({ "cf-connecting-ip": " 1.2.3.4 " }))).toBe("1.2.3.4");
     expect(clientIpFrom(new Headers({ "x-forwarded-for": "5.6.7.8, 10.0.0.1" }))).toBe("5.6.7.8");
     expect(clientIpFrom(new Headers())).toBe("unknown");
   });
 });
 
-describe("OpenRouter request", () => {
-  it("only allows free models", () => {
+describe("OpenRouter request @S9f05ddba", () => {
+  it("only allows free models @Tf495b293", () => {
     expect(isFreeModel("openrouter/free")).toBe(true);
     expect(isFreeModel("meta-llama/llama-3.3-70b-instruct:free")).toBe(true);
     expect(isFreeModel("anthropic/claude-sonnet-4.6")).toBe(false);
@@ -174,7 +174,7 @@ describe("OpenRouter request", () => {
     expect(resolveFreeModel("openai/gpt-5")).toBe(DEFAULT_FREE_MODEL);
   });
 
-  it("builds a short, schema-constrained request with the key only in the header", async () => {
+  it("builds a short, schema-constrained request with the key only in the header @T66124c0a", async () => {
     const fetchImpl = mockFetch(async () => completion(JSON.stringify({ backstory: AI_TEXT })));
     const outcome = await requestAiBackstory(
       { ...INPUT, flavor: "lyrical" },
@@ -194,7 +194,7 @@ describe("OpenRouter request", () => {
     expect(body.messages[1].content).toContain("Genre: fantasy (Lyrical");
   });
 
-  it("omits the flavor label for any", () => {
+  it("omits the flavor label for any @Tc2726a2f", () => {
     expect(buildBackstoryMessages(INPUT)[1].content).toContain("Genre: fantasy\n");
   });
 
@@ -210,7 +210,7 @@ describe("OpenRouter request", () => {
     });
   });
 
-  it("reports network errors and timeouts", async () => {
+  it("reports network errors and timeouts @Tc9af0204", async () => {
     const failing = mockFetch(async () => {
       throw new TypeError("network down");
     });
@@ -230,7 +230,7 @@ describe("OpenRouter request", () => {
     ).toEqual({ ok: false, reason: "timeout" });
   });
 
-  it("rejects output that does not match the schema", async () => {
+  it("rejects output that does not match the schema @T818138b6", async () => {
     const fetchImpl = mockFetch(async () => completion("not json"));
     expect(await requestAiBackstory(INPUT, { apiKey: SECRET, fetch: fetchImpl })).toEqual({
       ok: false,
@@ -271,15 +271,15 @@ describe("OpenRouter request", () => {
   });
 });
 
-describe("getCharacterBackstory", () => {
-  it("returns AI output when configured", async () => {
+describe("getCharacterBackstory @Sa2939716", () => {
+  it("returns AI output when configured @Tb5a229ce", async () => {
     expect(await getCharacterBackstory(INPUT, "1.1.1.1", deps())).toEqual({
       backstory: AI_TEXT,
       source: "ai",
     });
   });
 
-  it("falls back silently without a key and never calls the provider", async () => {
+  it("falls back silently without a key and never calls the provider @Ta675192f", async () => {
     const fetchImpl = mockFetch(async () => completion("{}"));
     const onFallback = vi.fn();
     const result = await getCharacterBackstory(
@@ -307,7 +307,7 @@ describe("getCharacterBackstory", () => {
     expect(onFallback).toHaveBeenCalledWith(reason);
   });
 
-  it("rate limits per IP, then falls back without calling the provider", async () => {
+  it("rate limits per IP, then falls back without calling the provider @T46ca34e8", async () => {
     const fetchImpl = mockFetch(async () => completion(JSON.stringify({ backstory: AI_TEXT })));
     const shared = deps({ fetch: fetchImpl });
     const perMinute = BACKSTORY_IP_WINDOWS[0].limit;
@@ -320,7 +320,7 @@ describe("getCharacterBackstory", () => {
     expect((await getCharacterBackstory(INPUT, "8.8.8.8", shared)).source).toBe("ai");
   });
 
-  it("applies the global per-isolate cap", async () => {
+  it("applies the global per-isolate cap @T51d27ea3", async () => {
     const onFallback = vi.fn();
     const result = await getCharacterBackstory(
       INPUT,
@@ -335,7 +335,7 @@ describe("getCharacterBackstory", () => {
   });
 });
 
-describe("POST /api/tools/character-backstory", () => {
+describe("POST /api/tools/character-backstory @Sdeb4cdda", () => {
   const originalKey = process.env.TOOLS_OPENROUTER_API_KEY;
 
   function post(body: string, headers: Record<string, string> = {}) {
@@ -359,7 +359,7 @@ describe("POST /api/tools/character-backstory", () => {
     else process.env.TOOLS_OPENROUTER_API_KEY = originalKey;
   });
 
-  it("returns the template when no key is configured, without logging", async () => {
+  it("returns the template when no key is configured, without logging @T41cc8e2b", async () => {
     delete process.env.TOOLS_OPENROUTER_API_KEY;
     const fetchSpy = vi.fn<typeof fetch>();
     vi.stubGlobal("fetch", fetchSpy);
@@ -371,7 +371,7 @@ describe("POST /api/tools/character-backstory", () => {
     expect(console.warn).not.toHaveBeenCalled();
   });
 
-  it("uses the Worker secret and hides provider errors", async () => {
+  it("uses the Worker secret and hides provider errors @Ta22c4ff9", async () => {
     process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
     vi.stubGlobal(
       "fetch",
@@ -387,7 +387,7 @@ describe("POST /api/tools/character-backstory", () => {
     expect(logged).not.toContain(SECRET);
   });
 
-  it("returns AI output from the provider", async () => {
+  it("returns AI output from the provider @T960b8e50", async () => {
     process.env.TOOLS_OPENROUTER_API_KEY = SECRET;
     vi.stubGlobal(
       "fetch",
@@ -397,7 +397,7 @@ describe("POST /api/tools/character-backstory", () => {
     expect(await res.json()).toEqual({ backstory: AI_TEXT, source: "ai" });
   });
 
-  it("rejects invalid JSON, invalid names and oversized bodies", async () => {
+  it("rejects invalid JSON, invalid names and oversized bodies @T4919be75", async () => {
     expect((await post("{nope")).status).toBe(400);
     const invalid = await post(JSON.stringify({ name: "<script>" }));
     expect(invalid.status).toBe(400);

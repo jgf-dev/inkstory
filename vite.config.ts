@@ -1,10 +1,11 @@
-import { defineConfig } from "vite-plus";
-import vinext from "vinext";
-import path from "node:path";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { responseStoreAdapter } from "@vinext/cloudflare/cache/response-store-adapter";
 import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
+import path from "node:path";
+import vinext from "vinext";
+import { defineConfig } from "vite-plus";
 import { responseStoreServiceBinding } from "./cloudflare.config";
+import { SECURITY_HEADER_RULES } from "./src/lib/seo/security-headers";
 
 const DB_TEST_FILES = [
   "tests/ai-credentials-api.test.ts",
@@ -38,6 +39,11 @@ export default defineConfig(({ command }) => ({
         vinext({
           cache: responseStoreAdapter(),
           images: { optimizer: imagesOptimizer() },
+          nextConfig: {
+            headers() {
+              return SECURITY_HEADER_RULES;
+            },
+          },
         }),
         // Browser E2E uses vinext's Node dev runtime so Prisma can use its
         // long-lived local singleton instead of per-request Workers I/O.
@@ -84,6 +90,7 @@ export default defineConfig(({ command }) => ({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.d.ts", "src/lib/supabase/types.ts"],
     },
+    reporters: ["verbose", "@testomatio/reporter/vitest"],
   },
   staged: {
     "**/.agents/**": "",
@@ -97,10 +104,16 @@ export default defineConfig(({ command }) => ({
       ".agents/claude/homunculus/**",
       "prisma/contract.d.ts",
       "prisma/contract.json",
+      "graphify-out/**",
     ],
   },
   lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    jsPlugins: [
+      {
+        name: "vite-plus",
+        specifier: "vite-plus/oxlint-plugin",
+      },
+    ],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: ["dist/*", ".agents/*", "node_modules/*", "prisma/contract.d.ts"],

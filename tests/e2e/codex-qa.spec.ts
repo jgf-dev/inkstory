@@ -6,7 +6,7 @@ test.describe("Story Codex Live UI QA", () => {
     await authenticateAndSeedSample(context, page);
   });
 
-  test("loads codex dashboard and renders seeded entities", async ({ page }) => {
+  test("loads codex dashboard and renders seeded entities @T8b712b52", async ({ page }) => {
     await page.goto("/dashboard/codex");
 
     // Header validation
@@ -19,7 +19,7 @@ test.describe("Story Codex Live UI QA", () => {
     await expect(sidebar).toContainText("Kaelen Ashwright");
   });
 
-  test("filters entries using category pills and search input", async ({ page }) => {
+  test("filters entries using category pills and search input @Tbc40746f", async ({ page }) => {
     await page.goto("/dashboard/codex");
 
     const sidebar = page.getByTestId("codex-entry-list");
@@ -50,7 +50,9 @@ test.describe("Story Codex Live UI QA", () => {
     await expect(sidebar).toContainText("Mara Vance");
   });
 
-  test("creates a new codex entry via modal and selects it in the editor", async ({ page }) => {
+  test("creates a new codex entry via modal and selects it in the editor @T69ac1e07", async ({
+    page,
+  }) => {
     await page.goto("/dashboard/codex");
 
     // Open modal
@@ -77,7 +79,7 @@ test.describe("Story Codex Live UI QA", () => {
     await expect(editor.locator('input[type="text"]').first()).toHaveValue(uniqueName);
   });
 
-  test("inspects entry editor details and relations graph", async ({ page }) => {
+  test("inspects entry editor details and relations graph @Tca9e9657", async ({ page }) => {
     await page.goto("/dashboard/codex");
 
     // Select Mara Vance
@@ -91,7 +93,7 @@ test.describe("Story Codex Live UI QA", () => {
     await expect(editor).toContainText("Temporal Progressions");
   });
 
-  test("renders layout cleanly on mobile viewport", async ({ page }) => {
+  test("renders layout cleanly on mobile viewport @Tade95957", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/dashboard/codex");
 

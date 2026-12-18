@@ -2,6 +2,43 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [PR-260](https://github.com/jgf-dev/inkstory/pull/260) - 2026-12-17
+
+### Summary
+
+Added the Google Tag Manager (`GTM-5GXSJ933`) bootstrap script to the root layout, gated to production builds and production hostnames (`syncodex.xyz`, `www.syncodex.xyz`) so local, test, E2E, and preview deployments do not pollute analytics (`STO-1342` / `STO-1353`).
+
+### Added
+
+- `src/lib/analytics/shared.ts`: extracted `PRODUCTION_ANALYTICS_HOSTNAMES`, `AnalyticsEnvironmentConfig`, `isBrowserAnalyticsEnabled`, and `serializeForInlineScript` for shared use across browser analytics providers.
+- `src/lib/analytics/google-tag-manager.ts`: added `buildGoogleTagManagerInitScript` to validate `GTM-*` container IDs, suppress injection outside production builds or under `NEXT_PUBLIC_E2E="true"`, and gate client-side `gtm.js` loading to `PRODUCTION_ANALYTICS_HOSTNAMES`.
+- `tests/google-tag-manager.test.ts`: added unit tests covering environment gating, container ID validation, production-hostname execution (`dataLayer` + `gtm.js` + `head` fallback + pre-existing `dataLayer` preservation), and preview/local no-op behavior.
+
+### Changed
+
+- `src/lib/analytics/betterstack.ts`: reused `isBrowserAnalyticsEnabled`, `PRODUCTION_ANALYTICS_HOSTNAMES`, and `serializeForInlineScript` from `src/lib/analytics/shared.ts` (re-exporting `PRODUCTION_ANALYTICS_HOSTNAMES` for compatibility).
+- `src/app/layout.tsx`: injected conditional `<script id="gtm-init">` in `<head>` from `NEXT_PUBLIC_GTM_ID` (omitting the `<noscript>` iframe because the synchronous root layout cannot safely verify the request hostname across shared production/preview workers).
+- `cloudflare.config.ts`, `.env.example`, and `playwright.config.ts`: bound `NEXT_PUBLIC_GTM_ID` (`GTM-5GXSJ933`) in Cloudflare Worker config, documented optional `NEXT_PUBLIC_GTM_ID`, and explicitly blanked it in the isolated Playwright E2E web server.
+- `tests/pages.test.ts`: extended `RootLayout` tests to verify GTM omission in test/E2E runs and rendering in production without a `<noscript>` fallback.
+
+## [PR-257](https://github.com/jgf-dev/inkstory/pull/257) - 2026-12-08
+
+### Summary
+
+Fixed remaining SEO audit issues for `syncodex.xyz` (STO-1354): added global HSTS security headers, added `/llms.txt`, marked `/login` and `/signup` `noindex, follow` with helpful product context and removed them from `sitemap.xml`, and added crawlable internal links from `/` to all public pages.
+
+### Added
+
+- `src/lib/seo/security-headers.ts`: defined `HSTS_HEADER_NAME`, `HSTS_HEADER_VALUE` (`max-age=31536000; includeSubDomains`), and `SECURITY_HEADER_RULES` applied across `/:path*` via `vinext` `nextConfig.headers()` in `vite.config.ts`.
+- `src/lib/seo/llms.ts` and `src/app/llms.txt/route.ts`: added a plain-text `/llms.txt` route (`200 OK`, `text/plain; charset=utf-8`) with canonical `syncodex.xyz` links and discovery references.
+
+### Changed
+
+- `src/proxy.ts`: excluded `/llms.txt` from session-refresh middleware alongside `/robots.txt` and `/sitemap.xml`.
+- `src/lib/seo/site.ts`, `src/app/login/page.tsx`, and `src/app/signup/page.tsx`: added `AUTH_PAGE_ROBOTS` (`{ index: false, follow: true }`), excluded `/login` and `/signup` from `PUBLIC_PAGES` / `sitemap.xml`, and added concise product context and public navigation links to both auth pages.
+- `src/app/page.tsx`: added a Free Writing Tools section and footer navigation linking to `/tools/character-name-generator`, `/tools/story-trope-generator`, `/waitlist`, and auth/dashboard routes.
+- `tests/seo-site.test.ts`, `tests/seo-canonical-metadata.test.ts`, and `tests/pages.test.ts`: expanded unit and render tests covering HSTS headers, `/llms.txt`, proxy exclusions, unique titles/descriptions, auth `noindex, follow`, sitemap hygiene, and homepage internal links.
+
 ## [PR-236](https://github.com/jgf-dev/inkstory/pull/236) - 2026-11-26
 
 ### Summary

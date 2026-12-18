@@ -729,7 +729,7 @@ export async function softDeleteComponent(userId: string, componentId: string): 
  */
 export async function resolvePromptForMode(
   userId: string,
-  mode: GenerationMode | string,
+  mode: GenerationMode,
   novelId: string | null,
 ): Promise<PromptDto> {
   await ensureSystemDefaultPrompts();

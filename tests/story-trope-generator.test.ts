@@ -58,8 +58,8 @@ function trope(id: string, overrides: Partial<Trope> = {}): Trope {
   };
 }
 
-describe("trope catalog", () => {
-  it("has unique ids, original short descriptions, valid tags and weights", () => {
+describe("trope catalog @Sedebe603", () => {
+  it("has unique ids, original short descriptions, valid tags and weights @T72c08b2b", () => {
     const seen = new Set<string>();
     expect(TROPE_CATALOG.tropes.length).toBeGreaterThanOrEqual(40);
     for (const entry of TROPE_CATALOG.tropes) {
@@ -75,7 +75,7 @@ describe("trope catalog", () => {
     }
   });
 
-  it("covers every category and genre", () => {
+  it("covers every category and genre @T043980cb", () => {
     for (const category of TROPE_CATEGORIES) {
       expect(TROPE_CATALOG.tropes.some((entry) => entry.category === category)).toBe(true);
     }
@@ -86,7 +86,7 @@ describe("trope catalog", () => {
     }
   });
 
-  it("lists exclusions between distinct, existing tropes", () => {
+  it("lists exclusions between distinct, existing tropes @T1a14806d", () => {
     expect(TROPE_CATALOG.exclusions.length).toBeGreaterThan(0);
     for (const [a, b] of TROPE_CATALOG.exclusions) {
       expect(a).not.toBe(b);
@@ -95,7 +95,7 @@ describe("trope catalog", () => {
     }
   });
 
-  it("indexes exclusions in both directions", () => {
+  it("indexes exclusions in both directions @T1b34272e", () => {
     const index = buildExclusionIndex(TROPE_CATALOG);
     expect(areExcluded("cozy-low-stakes", "grimdark", index)).toBe(true);
     expect(areExcluded("grimdark", "cozy-low-stakes")).toBe(true);
@@ -104,8 +104,8 @@ describe("trope catalog", () => {
   });
 });
 
-describe("generateTropes", () => {
-  it("returns the same combo for the same seed, filters, count and locks", () => {
+describe("generateTropes @Sd5520a13", () => {
+  it("returns the same combo for the same seed, filters, count and locks @Tfc4a0c3f", () => {
     const options = {
       seed: "story",
       genre: "fantasy",
@@ -118,13 +118,13 @@ describe("generateTropes", () => {
     expect(rngKey({ ...base, count: 99 })).toBe(rngKey({ ...base, count: MAX_COUNT }));
   });
 
-  it("changes the combo when the seed or filters change", () => {
+  it("changes the combo when the seed or filters change @T5617216f", () => {
     const first = ids();
     expect(SEEDS.some((seed) => ids({ seed }).join() !== first.join())).toBe(true);
     expect(ids({ genre: "horror" }).join()).not.toBe(first.join());
   });
 
-  it("never repeats a trope or emits a blocked pair, across filters and seeds", () => {
+  it("never repeats a trope or emits a blocked pair, across filters and seeds @T3614744a", () => {
     for (const genre of GENRE_FILTERS) {
       for (const category of CATEGORY_FILTERS) {
         for (const seed of SEEDS.slice(0, 8)) {
@@ -136,7 +136,7 @@ describe("generateTropes", () => {
     }
   });
 
-  it("respects genre and category filters for unlocked picks", () => {
+  it("respects genre and category filters for unlocked picks @T9accdf91", () => {
     for (const seed of SEEDS) {
       for (const entry of generateTropes({ ...base, seed, genre: "horror", count: MAX_COUNT })) {
         expect(entry.trope.genres.length === 0 || entry.trope.genres.includes("horror")).toBe(true);
@@ -147,7 +147,7 @@ describe("generateTropes", () => {
     }
   });
 
-  it("weights common tropes above rare ones", () => {
+  it("weights common tropes above rare ones @T334cd1ff", () => {
     const counts = new Map<string, number>();
     for (let i = 0; i < 400; i += 1) {
       for (const id of ids({ seed: `w${i}`, category: "romance", count: 1 })) {
@@ -159,7 +159,7 @@ describe("generateTropes", () => {
     );
   });
 
-  it("keeps locked tropes first across rerolls, even outside the filters", () => {
+  it("keeps locked tropes first across rerolls, even outside the filters @T13ba646a", () => {
     for (const seed of SEEDS) {
       const combo = generateTropes({
         ...base,
@@ -180,19 +180,19 @@ describe("generateTropes", () => {
     }
   });
 
-  it("keeps the other picks stable when a shown trope is locked", () => {
+  it("keeps the other picks stable when a shown trope is locked @Tf1411e3b", () => {
     const shown = ids({ seed: "stable", count: 5 });
     const locked = ids({ seed: "stable", count: 5, locked: [shown[2]] });
     expect(locked[0]).toBe(shown[2]);
     expect(new Set(locked)).toEqual(new Set(shown));
   });
 
-  it("grows the combo to fit more locks than the count", () => {
+  it("grows the combo to fit more locks than the count @Tb17c405b", () => {
     const locked = ["heist", "quest", "slow-burn"];
     expect(ids({ count: 2, locked })).toEqual(locked);
   });
 
-  it("clamps the count", () => {
+  it("clamps the count @T7d87e054", () => {
     expect(clampCount(0)).toBe(1);
     expect(clampCount(100)).toBe(MAX_COUNT);
     expect(clampCount(3.7)).toBe(3);
@@ -200,7 +200,7 @@ describe("generateTropes", () => {
     expect(ids({ count: 100 })).toHaveLength(MAX_COUNT);
   });
 
-  it("fills from a tiny pool and stops when compatible tropes run out", () => {
+  it("fills from a tiny pool and stops when compatible tropes run out @Td86dc4e4", () => {
     const catalog: TropeCatalog = {
       tropes: [
         trope("a", { weight: 100 }),
@@ -218,7 +218,7 @@ describe("generateTropes", () => {
     expect(ids({ count: 2, category: "romance", locked: ["d"] }, catalog)).toEqual(["d"]);
   });
 
-  it("falls back to a deterministic scan when random draws keep clashing", () => {
+  it("falls back to a deterministic scan when random draws keep clashing @T8b3648ab", () => {
     const catalog: TropeCatalog = {
       tropes: [trope("heavy", { weight: 1_000_000 }), trope("light", { weight: 0.000001 })],
       exclusions: [],
@@ -227,8 +227,8 @@ describe("generateTropes", () => {
   });
 });
 
-describe("locks", () => {
-  it("drops unknown, repeated and contradictory locks and caps the total", () => {
+describe("locks @S1958a2a5", () => {
+  it("drops unknown, repeated and contradictory locks and caps the total @Tc2e15fde", () => {
     expect(
       resolveLocks(["nope", "heist", "heist", "cozy-low-stakes", "grimdark"]).map((t) => t.id),
     ).toEqual(["heist", "cozy-low-stakes"]);
@@ -236,12 +236,12 @@ describe("locks", () => {
     expect(resolveLocks(many)).toHaveLength(MAX_COUNT);
   });
 
-  it("toggles a lock on and off", () => {
+  it("toggles a lock on and off @Tdc900bab", () => {
     expect(toggleLock(["a"], "b")).toEqual(["a", "b"]);
     expect(toggleLock(["a", "b"], "a")).toEqual(["b"]);
   });
 
-  it("parses comma-separated and repeated lock params", () => {
+  it("parses comma-separated and repeated lock params @T5139294a", () => {
     expect(parseLockedIds(["heist, Quest", "", "slow-burn", "bad id"])).toEqual([
       "heist",
       "quest",
@@ -250,8 +250,8 @@ describe("locks", () => {
   });
 });
 
-describe("query params", () => {
-  it("parses valid params from a record or URLSearchParams", () => {
+describe("query params @S52645efb", () => {
+  it("parses valid params from a record or URLSearchParams @T895b8294", () => {
     const expected = {
       seed: "abc-1",
       genre: "sci-fi",
@@ -275,7 +275,7 @@ describe("query params", () => {
     ).toEqual(expected);
   });
 
-  it("falls back to defaults for missing or invalid values", () => {
+  it("falls back to defaults for missing or invalid values @T0654b6aa", () => {
     const defaults = { seed: null, genre: ANY, category: ANY, count: DEFAULT_COUNT, locked: [] };
     expect(parseTropeGeneratorParams(undefined)).toEqual(defaults);
     expect(parseTropeGeneratorParams({})).toEqual(defaults);
@@ -292,7 +292,7 @@ describe("query params", () => {
     expect(parseTropeGeneratorParams({ count: "99" }).count).toBe(MAX_COUNT);
   });
 
-  it("builds shareable hrefs that round-trip through the parser", () => {
+  it("builds shareable hrefs that round-trip through the parser @T4ac6dbfe", () => {
     expect(
       buildTropeGeneratorHref("abc", { genre: ANY, category: ANY, count: DEFAULT_COUNT }, []),
     ).toBe(`${TROPE_GENERATOR_PATH}?seed=abc`);

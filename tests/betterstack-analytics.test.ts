@@ -1,11 +1,12 @@
+import vm from "node:vm";
 import { describe, expect, it } from "vite-plus/test";
 import {
   buildBetterStackInitScript,
   PRODUCTION_ANALYTICS_HOSTNAMES,
 } from "../src/lib/analytics/betterstack";
 
-describe("buildBetterStackInitScript", () => {
-  it("returns null outside production builds", () => {
+describe("buildBetterStackInitScript @Sb02ec721", () => {
+  it("returns null outside production builds @T142a428f", () => {
     expect(
       buildBetterStackInitScript({
         token: "TKXW6BinG9JpyjaRroQaZvnM",
@@ -28,7 +29,7 @@ describe("buildBetterStackInitScript", () => {
     ).toBeNull();
   });
 
-  it("returns null in E2E mode even when NODE_ENV is production", () => {
+  it("returns null in E2E mode even when NODE_ENV is production @Tdb922c46", () => {
     expect(
       buildBetterStackInitScript({
         token: "TKXW6BinG9JpyjaRroQaZvnM",
@@ -38,7 +39,7 @@ describe("buildBetterStackInitScript", () => {
     ).toBeNull();
   });
 
-  it("returns null when token is missing, blank, or contains unsafe characters", () => {
+  it("returns null when token is missing, blank, or contains unsafe characters @T73cf292d", () => {
     expect(buildBetterStackInitScript({ nodeEnv: "production" })).toBeNull();
     expect(buildBetterStackInitScript({ token: "   ", nodeEnv: "production" })).toBeNull();
     expect(
@@ -55,13 +56,14 @@ describe("buildBetterStackInitScript", () => {
     ).toBeNull();
   });
 
-  it("builds a valid async bootstrap snippet with hostname-based environment fallback", () => {
+  it("builds a valid async bootstrap snippet with hostname-based environment fallback @T24ea7da5", () => {
     const script = buildBetterStackInitScript({
       token: "  TKXW6BinG9JpyjaRroQaZvnM  ",
       nodeEnv: "production",
     });
 
     expect(script).not.toBeNull();
+    if (!script) throw new Error("Expected script");
     expect(script).toContain("https://betterstack.net/b.js?t=");
     expect(script).toContain('"TKXW6BinG9JpyjaRroQaZvnM"');
     for (const host of PRODUCTION_ANALYTICS_HOSTNAMES) {
@@ -70,36 +72,34 @@ describe("buildBetterStackInitScript", () => {
 
     // Verify the generated bootstrap executes cleanly and resolves hostnames as expected.
     const resolveEnvironmentForHost = (hostname: string): string => {
-      const calls: unknown[][] = [];
       const appended: Array<{ src: string; async: number; crossOrigin: string }> = [];
-      const win: Record<string, unknown> = {};
-      const doc = {
-        head: {
-          appendChild: (node: { src: string; async: number; crossOrigin: string }) => {
-            appended.push(node);
+      const sandbox: Record<string, unknown> = {
+        document: {
+          head: {
+            appendChild: (node: { src: string; async: number; crossOrigin: string }) => {
+              appended.push(node);
+            },
           },
+          createElement: () => ({ src: "", async: 0, crossOrigin: "" }),
         },
-        createElement: () => ({ src: "", async: 0, crossOrigin: "" }),
+        location: { hostname },
       };
+      sandbox.window = sandbox;
 
-      const run = new Function(
-        "window",
-        "document",
-        "location",
-        "betterstack",
-        `${script}; return window.betterstack.q;`,
-      );
-      const queued = run(win, doc, { hostname }, (...args: unknown[]) => calls.push(args)) as
-        | unknown[][]
-        | undefined;
+      vm.runInNewContext(script, sandbox);
+      const queued = (sandbox.betterstack as { q?: unknown[][] } | undefined)?.q;
 
       expect(appended).toHaveLength(1);
       expect(appended[0]?.src).toBe("https://betterstack.net/b.js?t=TKXW6BinG9JpyjaRroQaZvnM");
       expect(appended[0]?.async).toBe(1);
       expect(appended[0]?.crossOrigin).toBe("anonymous");
 
-      const initCall = calls.find((c) => c[0] === "init") ?? queued?.find((c) => c[0] === "init");
-      return (initCall?.[1] as { environment: string }).environment;
+      const initCall = queued?.find((c) => c[0] === "init");
+      const initArgs = initCall?.[1] as { environment?: string } | undefined;
+      if (!initArgs?.environment) {
+        throw new Error(`Expected betterstack init call for host ${hostname}`);
+      }
+      return initArgs.environment;
     };
 
     expect(resolveEnvironmentForHost("syncodex.xyz")).toBe("production");
@@ -110,7 +110,7 @@ describe("buildBetterStackInitScript", () => {
     expect(resolveEnvironmentForHost("127.0.0.1")).toBe("development");
   });
 
-  it("uses an explicit environment override and escapes HTML/script breakout sequences", () => {
+  it("uses an explicit environment override and escapes HTML/script breakout sequences @Tec42ea40", () => {
     const script = buildBetterStackInitScript({
       token: "TKXW6BinG9JpyjaRroQaZvnM",
       environment: "staging</script><!--\u2028\u2029tail",

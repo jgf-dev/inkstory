@@ -24,13 +24,13 @@ function post(path: string, body: unknown, headers: Record<string, string> = {})
   });
 }
 
-describe("Character card interchange routes (STO-1263)", () => {
+describe("Character card interchange routes (STO-1263) @S41ff45b0", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     mockGetUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
 
-  it("returns 401 when unauthenticated", async () => {
+  it("returns 401 when unauthenticated @T3706f6f3", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     for (const [route, path] of [
       [previewRoute, "preview"],
@@ -42,7 +42,7 @@ describe("Character card interchange routes (STO-1263)", () => {
     }
   });
 
-  it("previews a card without writing and maps codec errors to 422", async () => {
+  it("previews a card without writing and maps codec errors to 422 @Tde6fe8e7", async () => {
     const content = JSON.stringify({ spec: "chara_card_v2", data: { name: "Wren" } });
     const res = await previewRoute(post("preview", { encoding: "json", content }));
     expect(res.status).toBe(200);
@@ -52,7 +52,7 @@ describe("Character card interchange routes (STO-1263)", () => {
     expect(bad.status).toBe(422);
   });
 
-  it("allows PNG-sized bodies but still enforces a cap", async () => {
+  it("allows PNG-sized bodies but still enforces a cap @T35dfb6a6", async () => {
     expect(CARD_MAX_BODY_BYTES).toBeGreaterThan(8 * 1024 * 1024);
     const tooLarge = await previewRoute(
       post("preview", { content: "x" }, { "content-length": String(CARD_MAX_BODY_BYTES + 1) }),
@@ -60,7 +60,7 @@ describe("Character card interchange routes (STO-1263)", () => {
     expect(tooLarge.status).toBe(413);
   });
 
-  it("passes import options through and returns 201", async () => {
+  it("passes import options through and returns 201 @Tdd9e3896", async () => {
     const result = {
       groupId: "g",
       character: { id: "c", name: "W" },
@@ -98,7 +98,7 @@ describe("Character card interchange routes (STO-1263)", () => {
     );
   });
 
-  it("surfaces service errors with their status", async () => {
+  it("surfaces service errors with their status @Te521c113", async () => {
     vi.spyOn(cards, "importCharacterCard").mockRejectedValue(
       new CodexError("Plan limit reached", "QUOTA_EXCEEDED", 402),
     );
@@ -106,7 +106,7 @@ describe("Character card interchange routes (STO-1263)", () => {
     expect(res.status).toBe(402);
   });
 
-  it("exports one entry", async () => {
+  it("exports one entry @Tb1732c24", async () => {
     const spy = vi.spyOn(cards, "exportCharacterCard").mockResolvedValue({
       filename: "wren.png",
       card: {},
