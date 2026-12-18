@@ -82,5 +82,4 @@ worker-startup.cpuprofile
 # Added by code-review-graph
 .code-review-graph/
 
-graphify_out/**/.graph*
-graphify_out/**/cache
+graphify-out/
