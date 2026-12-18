@@ -50,8 +50,8 @@ function expectError(fn: () => unknown, code: string, status: number, message?: 
   if (message) expect((caught as Error).message).toMatch(message);
 }
 
-describe("portable prompt components (STO-1275)", () => {
-  it("exports component data only — no ids, owner, timestamps", () => {
+describe("portable prompt components (STO-1275) @S60bd65cf", () => {
+  it("exports component data only — no ids, owner, timestamps @T2fdadc3e", () => {
     const exported = toPortableEnvelope(dto);
     expect(exported).toEqual({
       format: "inkstory.prompt-component",
@@ -71,13 +71,13 @@ describe("portable prompt components (STO-1275)", () => {
     expect(json).not.toContain("ownerId");
   });
 
-  it("exports legacy components with a null contract", () => {
+  it("exports legacy components with a null contract @T21041e0c", () => {
     const exported = toPortableEnvelope({ ...dto, contract: null, description: null });
     expect(exported.component.contract).toBeNull();
     expect(exported.component.description).toBeNull();
   });
 
-  it("round-trips declared semantics and attribution", () => {
+  it("round-trips declared semantics and attribution @Tacdd14a2", () => {
     const text = JSON.stringify(toPortableEnvelope(dto));
     const parsed = parsePortableText(text);
     expect(parsed).toEqual({
@@ -90,7 +90,7 @@ describe("portable prompt components (STO-1275)", () => {
     expect(JSON.stringify(toPortableEnvelope({ ...parsed }))).toBe(text);
   });
 
-  it("defaults role to SYSTEM and description/contract to null", () => {
+  it("defaults role to SYSTEM and description/contract to null @T634abbf8", () => {
     expect(parsePortableEnvelope(envelope({ name: "  Plain  ", body: "Hi" }))).toEqual({
       name: "Plain",
       description: null,
@@ -121,7 +121,7 @@ describe("portable prompt components (STO-1275)", () => {
     expectError(() => parsePortableEnvelope(raw), "INVALID_PORTABLE", 422, message);
   });
 
-  it("rejects unknown envelope major versions with a precise error", () => {
+  it("rejects unknown envelope major versions with a precise error @T8a142e19", () => {
     expectError(
       () => parsePortableEnvelope({ ...envelope({ name: "x", body: "y" }), formatVersion: 2 }),
       "UNSUPPORTED_VERSION",
@@ -130,7 +130,7 @@ describe("portable prompt components (STO-1275)", () => {
     );
   });
 
-  it("rejects contracts smuggling URLs, secrets or unknown capabilities", () => {
+  it("rejects contracts smuggling URLs, secrets or unknown capabilities @Tff186150", () => {
     expectError(
       () =>
         parsePortableEnvelope(
@@ -168,7 +168,7 @@ describe("portable prompt components (STO-1275)", () => {
     );
   });
 
-  it("enforces the whole-file size cap and surfaces JSON syntax errors", () => {
+  it("enforces the whole-file size cap and surfaces JSON syntax errors @T9c81d248", () => {
     const huge = JSON.stringify(
       envelope({ name: "x", body: "y".repeat(PORTABLE_COMPONENT_MAX_BYTES) }),
     );
@@ -176,7 +176,7 @@ describe("portable prompt components (STO-1275)", () => {
     expect(() => parsePortableText("{not json")).toThrow(SyntaxError);
   });
 
-  it("classifies body tokens", () => {
+  it("classifies body tokens @T1555f56f", () => {
     expect(
       classifyBodyTokens("{{scene.title}} {{craft.selection}} {{custom.var}} {{scene.title}}"),
     ).toEqual({
@@ -186,7 +186,7 @@ describe("portable prompt components (STO-1275)", () => {
     });
   });
 
-  it("previews features and warnings without persisting", () => {
+  it("previews features and warnings without persisting @T57cca840", () => {
     const parsed = parsePortableEnvelope(
       envelope({
         name: "Preview me",
@@ -226,7 +226,7 @@ describe("portable prompt components (STO-1275)", () => {
     ]);
   });
 
-  it("previews a legacy component without a contract", () => {
+  it("previews a legacy component without a contract @Tc385be47", () => {
     const preview = previewPortableComponent(
       parsePortableEnvelope(envelope({ name: "Legacy", body: "{{novel.title}}" })),
     );

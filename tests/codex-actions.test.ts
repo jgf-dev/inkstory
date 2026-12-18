@@ -30,7 +30,7 @@ vi.mock("../src/lib/supabase/server", () => ({
   }),
 }));
 
-describe("Codex Server Actions", () => {
+describe("Codex Server Actions @Sb4cc52f8", () => {
   const userId = "test-action-user-1";
 
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe("Codex Server Actions", () => {
     });
   });
 
-  it("returns 401 when user is unauthenticated", async () => {
+  it("returns 401 when user is unauthenticated @T659db824", async () => {
     mockGetUser.mockResolvedValueOnce({ data: { user: null } });
 
     const result = await createCodexEntryAction({ name: "Ghost Entry" });
@@ -51,7 +51,7 @@ describe("Codex Server Actions", () => {
     }
   });
 
-  it("handles CodexError gracefully and returns error payload", async () => {
+  it("handles CodexError gracefully and returns error payload @T4b1a1f98", async () => {
     vi.spyOn(codexService, "createCodexEntry").mockRejectedValueOnce(
       new CodexError("Scoping validation failed", "SCOPING_ERROR", 422),
     );
@@ -65,7 +65,7 @@ describe("Codex Server Actions", () => {
     }
   });
 
-  it("handles unexpected runtime errors", async () => {
+  it("handles unexpected runtime errors @T7eea2bbc", async () => {
     vi.spyOn(codexService, "createCodexEntry").mockRejectedValueOnce(
       new Error("Database connection dropped"),
     );
@@ -79,7 +79,7 @@ describe("Codex Server Actions", () => {
     }
   });
 
-  it("delegates createCodexEntryAction successfully", async () => {
+  it("delegates createCodexEntryAction successfully @Tbf33935d", async () => {
     const mockEntry = { id: "entry-1", name: "Valid Entry" } as any;
     vi.spyOn(codexService, "createCodexEntry").mockResolvedValueOnce(mockEntry);
 
@@ -88,7 +88,7 @@ describe("Codex Server Actions", () => {
     expect(result.data).toEqual(mockEntry);
   });
 
-  it("delegates getCodexEntryAction, update, and delete actions", async () => {
+  it("delegates getCodexEntryAction, update, and delete actions @Te4530ad7", async () => {
     const mockEntry = { id: "entry-1", name: "Fetched" } as any;
     vi.spyOn(codexService, "getCodexEntry").mockResolvedValueOnce(mockEntry);
     vi.spyOn(codexService, "updateCodexEntry").mockResolvedValueOnce({
@@ -114,7 +114,7 @@ describe("Codex Server Actions", () => {
     expect(delRes.data?.deleted).toBe("soft");
   });
 
-  it("delegates listCodexEntriesForNovelAction and listCodexEntriesForSeriesAction", async () => {
+  it("delegates listCodexEntriesForNovelAction and listCodexEntriesForSeriesAction @T84367128", async () => {
     const mockEntries = [{ id: "entry-1", name: "Novel Entry" }] as any;
     vi.spyOn(codexService, "listCodexEntriesForNovel").mockResolvedValueOnce(mockEntries);
     vi.spyOn(codexService, "listCodexEntriesForSeries").mockResolvedValueOnce(mockEntries);
@@ -128,7 +128,7 @@ describe("Codex Server Actions", () => {
     expect(seriesList.data).toEqual(mockEntries);
   });
 
-  it("delegates alias and tag actions", async () => {
+  it("delegates alias and tag actions @T756961ce", async () => {
     vi.spyOn(codexService, "createCodexAlias").mockResolvedValueOnce({
       id: "alias-1",
       name: "Alias",
@@ -160,7 +160,7 @@ describe("Codex Server Actions", () => {
     expect(tagDel.success).toBe(true);
   });
 
-  it("delegates relation and progression actions", async () => {
+  it("delegates relation and progression actions @Tedb48a23", async () => {
     vi.spyOn(codexService, "createCodexRelation").mockResolvedValueOnce({
       id: "rel-1",
       relationType: "FRIEND",
@@ -214,7 +214,7 @@ describe("Codex Server Actions", () => {
     expect(progDel.success).toBe(true);
   });
 
-  it("delegates detectMentionsAction with novelId or sceneId", async () => {
+  it("delegates detectMentionsAction with novelId or sceneId @T81332975", async () => {
     vi.spyOn(codexService, "scanMentionsInNovel").mockResolvedValueOnce({
       matchedEntryIds: ["e-1"],
       matches: [],
@@ -240,7 +240,7 @@ describe("Codex Server Actions", () => {
     expect(invalidResult.success).toBe(false);
   });
 
-  it("serializes non-plain data via toPlainObject on success payloads", async () => {
+  it("serializes non-plain data via toPlainObject on success payloads @T1c9bbeb9", async () => {
     const createdAt = new Date("2026-01-15T12:00:00.000Z");
     vi.spyOn(codexService, "createCodexEntry").mockResolvedValueOnce({
       id: "entry-plain",

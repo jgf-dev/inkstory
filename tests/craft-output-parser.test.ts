@@ -20,7 +20,7 @@ function malformedError(fn: () => unknown): AiError {
   throw new Error("expected a malformed-output error");
 }
 
-describe("PR Lens review: fences and emphasised commentary", () => {
+describe("PR Lens review: fences and emphasised commentary @S470acabf", () => {
   it.each([
     "**Note:** I kept the dialogue unchanged.",
     "__Note__: I kept the dialogue unchanged.",
@@ -34,7 +34,7 @@ describe("PR Lens review: fences and emphasised commentary", () => {
     ).toBe("She gripped the rail.");
   });
 
-  it("drops commentary inside a wrapping fence without leaking the opening fence", () => {
+  it("drops commentary inside a wrapping fence without leaking the opening fence @Tbf19ce89", () => {
     expect(
       parseDiagnosisAndProse(
         "DIAGNOSIS:\nTold.\nREWRITE:\n```\nShe gripped the rail.\n\nNote: kept the dialogue.\n```",
@@ -42,7 +42,7 @@ describe("PR Lens review: fences and emphasised commentary", () => {
     ).toBe("She gripped the rail.");
   });
 
-  it("drops commentary after a closed fence", () => {
+  it("drops commentary after a closed fence @T1f5b13d5", () => {
     expect(
       parseDiagnosisAndProse(
         "DIAGNOSIS:\nTold.\nREWRITE:\n```\nShe gripped the rail.\n\nThe gull cried.\n```\n\nLet me know if you'd like changes.",
@@ -50,7 +50,7 @@ describe("PR Lens review: fences and emphasised commentary", () => {
     ).toBe("She gripped the rail.\n\nThe gull cried.");
   });
 
-  it("keeps first-person prose that is merely emphasised", () => {
+  it("keeps first-person prose that is merely emphasised @T39fb68e3", () => {
     expect(
       parseDiagnosisAndProse(
         "DIAGNOSIS:\nTold.\nREWRITE:\nShe left.\n\n**I hope she never comes back.**",
@@ -59,7 +59,7 @@ describe("PR Lens review: fences and emphasised commentary", () => {
   });
 });
 
-describe("trailing commentary after REWRITE:", () => {
+describe("trailing commentary after REWRITE: @Sba1bb277", () => {
   it.each([
     "Let me know if you'd like changes.",
     "Feel free to adjust the pacing.",
@@ -82,7 +82,7 @@ describe("trailing commentary after REWRITE:", () => {
     ).toEqual({ diagnosis: "- told", text: "Her heel tapped the planks." });
   });
 
-  it("drops several commentary paragraphs and the separator before them", () => {
+  it("drops several commentary paragraphs and the separator before them @T720d8474", () => {
     expect(
       parseDiagnosisAndProse(
         "DIAGNOSIS:\n- told\nREWRITE:\nHer heel tapped.\n\nThe gull cried.\n\n---\n\nNote: kept order.\n\nLet me know!",
@@ -91,7 +91,7 @@ describe("trailing commentary after REWRITE:", () => {
     expect(stripTrailingCommentary("Shown.\n***\n\nHope this helps.")).toBe("Shown.");
   });
 
-  it("drops commentary after a fenced rewrite and inside a whole-reply fence", () => {
+  it("drops commentary after a fenced rewrite and inside a whole-reply fence @Tb1ba3ede", () => {
     expect(
       parseDiagnosisAndProse("DIAGNOSIS:\n- told\nREWRITE:\n```\nShown.\n```\n\nLet me know.").text,
     ).toBe("Shown.");
@@ -105,7 +105,7 @@ describe("trailing commentary after REWRITE:", () => {
     ).toBe("Shown.");
   });
 
-  it("keeps fiction that merely sounds conversational", () => {
+  it("keeps fiction that merely sounds conversational @T7c7f4f41", () => {
     const prose = [
       "Her heel tapped the planks.",
       "I hope she never comes back.",
@@ -117,7 +117,7 @@ describe("trailing commentary after REWRITE:", () => {
     expect(parseDiagnosisAndProse(`DIAGNOSIS:\n- told\nREWRITE:\n${prose}`).text).toBe(prose);
   });
 
-  it("never strips the only paragraph and leaves text without commentary as is", () => {
+  it("never strips the only paragraph and leaves text without commentary as is @Tba4c1688", () => {
     expect(stripTrailingCommentary("Let me know when you're home, she wrote.")).toBe(
       "Let me know when you're home, she wrote.",
     );
@@ -128,8 +128,8 @@ describe("trailing commentary after REWRITE:", () => {
   });
 });
 
-describe("line-start marker collisions", () => {
-  it("prefers the upper-case headers over a wrapped 'Rewrite:' diagnosis line", () => {
+describe("line-start marker collisions @Sae6af145", () => {
+  it("prefers the upper-case headers over a wrapped 'Rewrite:' diagnosis line @Te8740e51", () => {
     expect(
       parseDiagnosisAndProse(
         'DIAGNOSIS:\n- "nervous" names the emotion; a better\nRewrite: would show her hands.\nREWRITE:\nHer knuckles whitened.',
@@ -140,7 +140,7 @@ describe("line-start marker collisions", () => {
     });
   });
 
-  it("prefers the upper-case headers over prose that starts with 'Diagnosis:'", () => {
+  it("prefers the upper-case headers over prose that starts with 'Diagnosis:' @T812f21ea", () => {
     expect(
       parseDiagnosisAndProse(
         "**DIAGNOSIS:**\n- told\n## REWRITE:\nThe doctor's chart read:\nDiagnosis: exhaustion.\nShe laughed.",
@@ -151,7 +151,7 @@ describe("line-start marker collisions", () => {
     });
   });
 
-  it("falls back to case-insensitive headers when the model does not shout", () => {
+  it("falls back to case-insensitive headers when the model does not shout @T2c22415d", () => {
     expect(parseDiagnosisAndProse("Diagnosis:\n- told\nRewrite:\nShown.")).toEqual({
       diagnosis: "- told",
       text: "Shown.",
@@ -163,25 +163,25 @@ describe("line-start marker collisions", () => {
     });
   });
 
-  it("still rejects ambiguous output in both passes", () => {
+  it("still rejects ambiguous output in both passes @T358f9052", () => {
     malformedError(() =>
       parseDiagnosisAndProse("DIAGNOSIS:\n- a\nREWRITE:\nb\nREWRITE:\nc\nDiagnosis: d"),
     );
   });
 });
 
-describe("duplicate DIAGNOSIS: sections", () => {
-  it("rejects two upper-case diagnosis sections", () => {
+describe("duplicate DIAGNOSIS: sections @Sdc442d64", () => {
+  it("rejects two upper-case diagnosis sections @Taddbae02", () => {
     malformedError(() => parseDiagnosisAndProse("DIAGNOSIS:\n- a\nDIAGNOSIS:\n- b\nREWRITE:\nc"));
   });
 
-  it("rejects two diagnosis sections that differ only in case", () => {
+  it("rejects two diagnosis sections that differ only in case @T11381289", () => {
     malformedError(() => parseDiagnosisAndProse("Diagnosis:\n- a\ndiagnosis:\n- b\nRewrite:\nc"));
   });
 });
 
-describe("malformed-output messaging", () => {
-  it("is generic by default so any diagnosis_and_prose tool can use it", () => {
+describe("malformed-output messaging @S75ff2d7b", () => {
+  it("is generic by default so any diagnosis_and_prose tool can use it @T611c9672", () => {
     const err = malformedError(() =>
       shapeCraftResult(
         { mode: "diagnosis_and_prose", suggestedAction: "replace_selection" },
@@ -194,7 +194,7 @@ describe("malformed-output messaging", () => {
     expect(err.message).not.toContain("Show Don't Tell");
   });
 
-  it("names the tool when one is supplied", () => {
+  it("names the tool when one is supplied @Te4fbdba4", () => {
     const messages = [
       malformedError(() => parseDiagnosisAndProse("x".repeat(60_001), "Critique")),
       malformedError(() => parseDiagnosisAndProse("REWRITE:\nb\nDIAGNOSIS:\na", "Critique")),

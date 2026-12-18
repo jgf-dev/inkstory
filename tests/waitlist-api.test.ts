@@ -27,7 +27,7 @@ async function rowsFor(email: string) {
   return db.orm.public.WaitlistSignup.where({ email }).all();
 }
 
-describe("waitlist signups", { timeout: 20_000 }, () => {
+describe("waitlist signups @S9ffe1b70", { timeout: 20_000 }, () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -38,7 +38,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     }
   });
 
-  it("stores a normalized signup with source and referrer", async () => {
+  it("stores a normalized signup with source and referrer @Tbfa0c90c", async () => {
     const res = await post(
       JSON.stringify({ email: `  ${emailFor("NEW").toUpperCase()} `, source: "Newsletter" }),
       { referer: "https://syncodex.xyz/" },
@@ -57,7 +57,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(rows[0].createdAt).toBeDefined();
   });
 
-  it("drops same-origin /waitlist self-referrers and prefers client-provided external referrer", async () => {
+  it("drops same-origin /waitlist self-referrers and prefers client-provided external referrer @Tf42d3be9", async () => {
     const selfRes = await post(JSON.stringify({ email: emailFor("selfref") }), {
       referer: "http://localhost:3000/waitlist?source=x",
     });
@@ -75,7 +75,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect((await rowsFor(emailFor("extref")))[0].referrer).toBe("https://news.ycombinator.com/");
   });
 
-  it("answers a duplicate exactly like a new signup and keeps one row", async () => {
+  it("answers a duplicate exactly like a new signup and keeps one row @T6483d0ad", async () => {
     const first = await post(JSON.stringify({ email: emailFor("dup") }));
     const second = await post(JSON.stringify({ email: emailFor("DUP").toUpperCase() }));
 
@@ -84,7 +84,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(await rowsFor(emailFor("dup"))).toHaveLength(1);
   });
 
-  it("tolerates concurrent signups for the same email", async () => {
+  it("tolerates concurrent signups for the same email @Tc52f39bb", async () => {
     const responses = await Promise.all(
       Array.from({ length: 5 }, () => post(JSON.stringify({ email: emailFor("race") }))),
     );
@@ -92,13 +92,13 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(await rowsFor(emailFor("race"))).toHaveLength(1);
   });
 
-  it("reports from the service whether a row was inserted", async () => {
+  it("reports from the service whether a row was inserted @T4a7beaf6", async () => {
     const signup = { email: emailFor("svc"), source: null, referrer: null };
     await expect(addWaitlistSignup(signup)).resolves.toBe(true);
     await expect(addWaitlistSignup(signup)).resolves.toBe(false);
   });
 
-  it("returns success for a filled honeypot without storing anything", async () => {
+  it("returns success for a filled honeypot without storing anything @T19179172", async () => {
     const spy = vi.spyOn(waitlistService, "addWaitlistSignup");
     const email = emailFor("honeypot");
     const res = await post(JSON.stringify({ email, [WAITLIST_HONEYPOT_FIELD]: "http://spam" }));
@@ -109,31 +109,31 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(await rowsFor(email)).toHaveLength(0);
   });
 
-  it("rejects an invalid email with 400", async () => {
+  it("rejects an invalid email with 400 @T5786cf78", async () => {
     const res = await post(JSON.stringify({ email: "not-an-email" }));
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
-  it("rejects emails containing NUL bytes with 400 instead of 500", async () => {
+  it("rejects emails containing NUL bytes with 400 instead of 500 @T7d26d723", async () => {
     const res = await post(JSON.stringify({ email: "a\u0000b@example.com" }));
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
-  it("rejects malformed JSON with 400 INVALID_JSON", async () => {
+  it("rejects malformed JSON with 400 INVALID_JSON @T5d35adf8", async () => {
     const res = await post("{not json");
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code: "INVALID_JSON" });
   });
 
-  it("rejects an oversized body with 413", async () => {
+  it("rejects an oversized body with 413 @Tc9308872", async () => {
     const res = await post(JSON.stringify({ email: "a".repeat(WAITLIST_BODY_MAX_LENGTH) }));
     expect(res.status).toBe(413);
     expect(await res.json()).toMatchObject({ code: "PAYLOAD_TOO_LARGE" });
   });
 
-  it("rejects a declared Content-Length over the cap before reading the body", async () => {
+  it("rejects a declared Content-Length over the cap before reading the body @T535e605e", async () => {
     const res = await post(JSON.stringify({ email: emailFor("declared") }), {
       "content-length": String(WAITLIST_BODY_MAX_LENGTH + 1),
     });
@@ -142,7 +142,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(await rowsFor(emailFor("declared"))).toHaveLength(0);
   });
 
-  it("stops reading a streamed body without Content-Length once it passes the cap", async () => {
+  it("stops reading a streamed body without Content-Length once it passes the cap @Tbc1a049d", async () => {
     const chunk = new TextEncoder().encode("a".repeat(1024));
     let pulls = 0;
     const stream = new ReadableStream<Uint8Array>({
@@ -164,7 +164,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(pulls).toBeLessThan(20);
   });
 
-  it("returns 400 INVALID_REQUEST when the request body stream errors", async () => {
+  it("returns 400 INVALID_REQUEST when the request body stream errors @T2236ada9", async () => {
     const stream = new ReadableStream<Uint8Array>({
       pull(controller) {
         controller.error(new Error("client aborted"));
@@ -182,7 +182,7 @@ describe("waitlist signups", { timeout: 20_000 }, () => {
     expect(await res.json()).toMatchObject({ code: "INVALID_REQUEST" });
   });
 
-  it("returns a generic 500 when storage fails", async () => {
+  it("returns a generic 500 when storage fails @Ta72bde99", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(waitlistService, "addWaitlistSignup").mockRejectedValue(new Error("db down"));
     const res = await post(JSON.stringify({ email: emailFor("broken") }));

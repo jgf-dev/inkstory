@@ -20,7 +20,6 @@ next-env.d.ts
 # lockfiles
 *package-lock.json
 
-
 # InsForge & AI agent skills
 .insforge
 .agent
@@ -78,3 +77,4 @@ worker-startup.cpuprofile
 # Added by code-review-graph
 .code-review-graph/
 .graphify-out/
+graphify-out/

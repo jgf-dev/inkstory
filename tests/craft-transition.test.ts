@@ -54,8 +54,8 @@ function sceneBindings() {
   });
 }
 
-describe("Transition tool (STO-1271)", () => {
-  it("is a valid built-in component within the tool policy ceiling", () => {
+describe("Transition tool (STO-1271) @Sd6bd2ca6", () => {
+  it("is a valid built-in component within the tool policy ceiling @T9bf03e01", () => {
     expect(isCraftToolId("transition")).toBe(true);
     expect(validatePromptContract(transitionTool.contract)).toEqual(transitionTool.contract);
     for (const slice of transitionTool.contract.contextSlices) {
@@ -77,7 +77,7 @@ describe("Transition tool (STO-1271)", () => {
     expect(contractReadsSlice(transitionTool.contract, "scene.summary")).toBe(false);
   });
 
-  it("reuses the Describe system prompt and slice policy", () => {
+  it("reuses the Describe system prompt and slice policy @Tdb4efccd", () => {
     expect(transitionTool.parts[0].body).toBe(describeTool.parts[0].body);
     expect(transitionTool.allowedContextSlices).toEqual(describeTool.allowedContextSlices);
     expect(transitionTool.contract.contextSlices).toEqual(
@@ -85,14 +85,14 @@ describe("Transition tool (STO-1271)", () => {
     );
   });
 
-  it("exposes its defaults in the DTO", () => {
+  it("exposes its defaults in the DTO @Tfe534d8b", () => {
     const dto = toCraftToolDto(transitionTool);
     expect(dto).toMatchObject({ id: "transition", name: "Transition" });
     expect(dto.defaults["craft.target_words"]).toBe(TRANSITION_DEFAULT_TARGET_WORDS);
     expect(dto).not.toHaveProperty("parts");
   });
 
-  it("fills defaults and maps the length target to a token budget", () => {
+  it("fills defaults and maps the length target to a token budget @T4b9f7970", () => {
     expect(
       applyCraftDefaults(transitionTool, {
         "craft.before_passage": "a",
@@ -108,7 +108,7 @@ describe("Transition tool (STO-1271)", () => {
     expect(maxTokensForTargetWords(TRANSITION_DEFAULT_TARGET_WORDS)).toBe(300);
   });
 
-  it("validates inputs before spend", () => {
+  it("validates inputs before spend @T1a5f22f9", () => {
     expect(() => resolveToolInputs(transitionTool, {})).toThrow(
       expect.objectContaining({ code: "MISSING_INPUT", status: 422 }),
     );
@@ -134,7 +134,7 @@ describe("Transition tool (STO-1271)", () => {
     ).toThrow(expect.objectContaining({ code: "VALIDATION_FAILED", status: 422 }));
   });
 
-  it("renders both passages, the length target and story context", () => {
+  it("renders both passages, the length target and story context @T986b04ef", () => {
     const inputs = resolveToolInputs(transitionTool, {
       "craft.before_passage": BEFORE,
       "craft.after_passage": `${AFTER} {{scene.title}}`,
@@ -161,7 +161,7 @@ describe("Transition tool (STO-1271)", () => {
     expect(user).not.toContain("Mara waits for the boat.");
   });
 
-  it("drives Codex retrieval from the selection or the joined passages", () => {
+  it("drives Codex retrieval from the selection or the joined passages @Tc2f147ab", () => {
     expect(retrievalText({ "craft.selection": "sel", "craft.before_passage": "a" })).toBe("sel");
     expect(retrievalText({ "craft.before_passage": "a", "craft.after_passage": "b" })).toBe(
       "a\n\nb",
@@ -189,11 +189,11 @@ function chatFetch() {
   );
 }
 
-describe("POST /api/craft/transition", () => {
+describe("POST /api/craft/transition @S533fe016", () => {
   beforeEach(() => primeCraftRoute({ getUser, assemble, getScene }));
   afterEach(resetCraftRoute);
 
-  it("422 MISSING_INPUT when the after passage is missing, before any scene lookup", async () => {
+  it("422 MISSING_INPUT when the after passage is missing, before any scene lookup @T59defa05", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft({ sceneId: "scene", inputs: { "craft.before_passage": BEFORE } });
@@ -205,7 +205,7 @@ describe("POST /api/craft/transition", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("422 MISSING_INPUT when the before passage is missing", async () => {
+  it("422 MISSING_INPUT when the before passage is missing @Tc0cab1d0", async () => {
     const res = await craft({ sceneId: "scene", inputs: { "craft.after_passage": AFTER } });
     expect(res.status).toBe(422);
     const json = await res.json<any>();
@@ -214,7 +214,7 @@ describe("POST /api/craft/transition", () => {
     expect(getScene).not.toHaveBeenCalled();
   });
 
-  it("dryRun renders both passages with the default length target", async () => {
+  it("dryRun renders both passages with the default length target @Tdeb6145b", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft({
@@ -238,7 +238,7 @@ describe("POST /api/craft/transition", () => {
     );
   });
 
-  it("returns the bridge prose from the platform provider", async () => {
+  it("returns the bridge prose from the platform provider @Tb7f7ffce", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft({

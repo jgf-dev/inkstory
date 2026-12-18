@@ -29,21 +29,21 @@ describe("RelationEngine (STO-1154)", () => {
       }),
     ];
 
-    it("maps outgoing neighbors only", () => {
+    it("maps outgoing neighbors only @Te6cccac4", () => {
       const adj = RelationEngine.buildAdjacency(edges, "outgoing");
       expect(adj.get("a")?.map((h) => h.neighborId)).toEqual(["b"]);
       expect(adj.get("b")?.map((h) => h.neighborId)).toEqual(["c"]);
       expect(adj.get("c")).toBeUndefined();
     });
 
-    it("maps incoming neighbors only", () => {
+    it("maps incoming neighbors only @T04306bbe", () => {
       const adj = RelationEngine.buildAdjacency(edges, "incoming");
       expect(adj.get("b")?.map((h) => h.neighborId)).toEqual(["a"]);
       expect(adj.get("c")?.map((h) => h.neighborId)).toEqual(["b"]);
       expect(adj.get("a")).toBeUndefined();
     });
 
-    it("maps both directions and skips self-edges", () => {
+    it("maps both directions and skips self-edges @T1fb949d3", () => {
       const withSelf = [
         ...edges,
         edge({
@@ -73,7 +73,7 @@ describe("RelationEngine (STO-1154)", () => {
       edge({ id: "r4", sourceEntryId: "d", targetEntryId: "e", relationType: "TO" }),
     ];
 
-    it("always includes the seed at depth 0", () => {
+    it("always includes the seed at depth 0 @Td2c5d8d7", () => {
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "a",
         edges: chain,
@@ -91,7 +91,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.truncatedByDepth).toBe(true);
     });
 
-    it("defaults maxDepth to 2", () => {
+    it("defaults maxDepth to 2 @T79bf88fe", () => {
       expect(RelationEngine.DEFAULT_MAX_DEPTH).toBe(2);
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "a",
@@ -106,7 +106,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.entryIds).not.toContain("e");
     });
 
-    it("respects an explicit deeper maxDepth", () => {
+    it("respects an explicit deeper maxDepth @Tf6071c41", () => {
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "a",
         edges: chain,
@@ -117,7 +117,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.truncatedByDepth).toBe(true);
     });
 
-    it("expands the full chain when depth is sufficient", () => {
+    it("expands the full chain when depth is sufficient @Te2090b8f", () => {
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "a",
         edges: chain,
@@ -129,7 +129,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.includedRelationIds).toEqual(["r1", "r2", "r3", "r4"]);
     });
 
-    it("returns only the seed when there are no edges", () => {
+    it("returns only the seed when there are no edges @Tc02ff3c9", () => {
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "solo",
         edges: [],
@@ -140,7 +140,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.truncatedByDepth).toBe(false);
     });
 
-    it("returns empty result for empty seed id", () => {
+    it("returns empty result for empty seed id @T6f316723", () => {
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "",
         edges: chain,
@@ -150,7 +150,7 @@ describe("RelationEngine (STO-1154)", () => {
   });
 
   describe("expandFromSeed – no duplicates", () => {
-    it("does not duplicate entries reached via multiple paths (diamond)", () => {
+    it("does not duplicate entries reached via multiple paths (diamond) @Teefd87b8", () => {
       //     a
       //    / \
       //   b   c
@@ -176,7 +176,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.skippedCycles.some((s) => s.toEntryId === "d")).toBe(true);
     });
 
-    it("relatedEntryIds excludes the seed and stays unique", () => {
+    it("relatedEntryIds excludes the seed and stays unique @Tdc00d59a", () => {
       const edges: RelationEdge[] = [
         edge({ id: "1", sourceEntryId: "seed", targetEntryId: "x", relationType: "KNOWS" }),
         edge({ id: "2", sourceEntryId: "seed", targetEntryId: "y", relationType: "KNOWS" }),
@@ -194,7 +194,7 @@ describe("RelationEngine (STO-1154)", () => {
   });
 
   describe("expandFromSeed – cycle detection", () => {
-    it("does not infinite-loop on a two-node cycle", () => {
+    it("does not infinite-loop on a two-node cycle @T0f2a0c12", () => {
       const cycle: RelationEdge[] = [
         edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "RIVAL" }),
         edge({ id: "ba", sourceEntryId: "b", targetEntryId: "a", relationType: "RIVAL" }),
@@ -213,7 +213,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(RelationEngine.hasCycleFromSeed("a", cycle, "outgoing")).toBe(true);
     });
 
-    it("handles a three-node circular graph without duplicates", () => {
+    it("handles a three-node circular graph without duplicates @T8c0c3a24", () => {
       const triangle: RelationEdge[] = [
         edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "TO" }),
         edge({ id: "bc", sourceEntryId: "b", targetEntryId: "c", relationType: "TO" }),
@@ -233,7 +233,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(RelationEngine.hasCycleFromSeed("a", triangle, "outgoing")).toBe(true);
     });
 
-    it("detects cycles when walking both directions on a single directed edge", () => {
+    it("detects cycles when walking both directions on a single directed edge @T2fa38224", () => {
       // a -> b walked as both outgoing and incoming creates an immediate 2-cycle in the walk graph
       const single: RelationEdge[] = [
         edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "OWNS" }),
@@ -251,7 +251,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.skippedCycles.some((s) => s.toEntryId === "a")).toBe(true);
     });
 
-    it("reports no cycle for a pure DAG under outgoing traversal", () => {
+    it("reports no cycle for a pure DAG under outgoing traversal @T0c9665b4", () => {
       const dag: RelationEdge[] = [
         edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "TO" }),
         edge({ id: "bc", sourceEntryId: "b", targetEntryId: "c", relationType: "TO" }),
@@ -261,7 +261,7 @@ describe("RelationEngine (STO-1154)", () => {
   });
 
   describe("expandFromSeed – deep graphs and truncation", () => {
-    it("truncates a deep linear graph at the depth limit", () => {
+    it("truncates a deep linear graph at the depth limit @T4a60492a", () => {
       const deep: RelationEdge[] = [];
       for (let i = 0; i < 20; i += 1) {
         deep.push(
@@ -287,7 +287,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.entries.every((e) => e.depth <= 3)).toBe(true);
     });
 
-    it("does not mark truncation when the frontier has no further neighbors", () => {
+    it("does not mark truncation when the frontier has no further neighbors @Tfd46550e", () => {
       const short: RelationEdge[] = [
         edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "TO" }),
       ];
@@ -303,7 +303,7 @@ describe("RelationEngine (STO-1154)", () => {
   });
 
   describe("expandFromSeed – both-direction context pull", () => {
-    it("pulls related entries that point at the seed (incoming)", () => {
+    it("pulls related entries that point at the seed (incoming) @T48bb2089", () => {
       const edges: RelationEdge[] = [
         edge({
           id: "mentor",
@@ -335,7 +335,7 @@ describe("RelationEngine (STO-1154)", () => {
   });
 
   describe("edge cases for full branch coverage", () => {
-    it("sorts same-relation both-direction hops by traversedAs", () => {
+    it("sorts same-relation both-direction hops by traversedAs @Td69572a2", () => {
       const edges = [
         edge({ id: "same", sourceEntryId: "a", targetEntryId: "b", relationType: "LINK" }),
       ];
@@ -347,7 +347,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(fromB.map((h) => h.traversedAs)).toEqual(["incoming"]);
     });
 
-    it("returns empty when maxDepth is negative", () => {
+    it("returns empty when maxDepth is negative @Tbe7d8bec", () => {
       const result = RelationEngine.expandFromSeed({
         seedEntryId: "a",
         edges: [edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "TO" })],
@@ -357,7 +357,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(result.maxDepth).toBe(-1);
     });
 
-    it("hasCycleFromSeed returns false for empty seed and for already-finished DAG nodes", () => {
+    it("hasCycleFromSeed returns false for empty seed and for already-finished DAG nodes @Td12c09d8", () => {
       expect(RelationEngine.hasCycleFromSeed("", [])).toBe(false);
       const dag = [
         edge({ id: "ab", sourceEntryId: "a", targetEntryId: "b", relationType: "TO" }),
@@ -368,7 +368,7 @@ describe("RelationEngine (STO-1154)", () => {
       expect(RelationEngine.hasCycleFromSeed("a", dag, "outgoing")).toBe(false);
     });
 
-    it("stable-sorts adjacency when two edges share an id (defensive)", () => {
+    it("stable-sorts adjacency when two edges share an id (defensive) @T060cb9f0", () => {
       // Force the traversedAs localeCompare tie-break by building manually-equivalent ids
       // through both directions appearing under the same from-node is not possible for one
       // directed edge; use two edges with identical ids targeting different neighbors... wait,

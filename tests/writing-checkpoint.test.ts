@@ -36,7 +36,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import { checkpointScene } from "@/lib/writing/service";
 
-describe("checkpointScene", () => {
+describe("checkpointScene @Sc97dcbb2", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -66,7 +66,7 @@ describe("checkpointScene", () => {
     });
   });
 
-  it("returns the MANUAL revision it created even if a newer AUTOSAVE exists", async () => {
+  it("returns the MANUAL revision it created even if a newer AUTOSAVE exists @T61bc5438", async () => {
     const manualTimestamp = Temporal.PlainDateTime.from("2026-11-15T15:00:00");
     const autosaveTimestamp = Temporal.PlainDateTime.from("2026-11-15T15:00:01");
 

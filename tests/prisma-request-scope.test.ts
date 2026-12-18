@@ -60,14 +60,14 @@ afterEach(() => {
   globalForPrisma.db = undefined;
 });
 
-describe("isWorkersRuntime", () => {
-  it("detects the Cloudflare Workers user agent", async () => {
+describe("isWorkersRuntime @S5668972e", () => {
+  it("detects the Cloudflare Workers user agent @T8b1ff757", async () => {
     const { isWorkersRuntime } = await loadPrismaModule();
     vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
     expect(isWorkersRuntime()).toBe(true);
   });
 
-  it("is false for Node and when navigator is missing", async () => {
+  it("is false for Node and when navigator is missing @Tfdd76e50", async () => {
     const { isWorkersRuntime } = await loadPrismaModule();
     vi.stubGlobal("navigator", { userAgent: "Node.js/24" });
     expect(isWorkersRuntime()).toBe(false);
@@ -76,8 +76,8 @@ describe("isWorkersRuntime", () => {
   });
 });
 
-describe("db outside Workers", () => {
-  it("keeps one module singleton across calls and request scopes", async () => {
+describe("db outside Workers @Se43dd90b", () => {
+  it("keeps one module singleton across calls and request scopes @T4fcdb5fb", async () => {
     const { db, getDbClient, prisma } = await loadPrismaModule();
     const first = getDbClient();
     const inScope = inRequest(createRequestContext(), () => getDbClient());
@@ -90,7 +90,7 @@ describe("db outside Workers", () => {
     expect(prisma).toBe(db);
   });
 
-  it("reuses a client already stored on globalThis", async () => {
+  it("reuses a client already stored on globalThis @T99ed9b33", async () => {
     const { getDbClient } = await loadPrismaModule();
     const existing = { orm: { public: {} } };
     globalForPrisma.db = existing;
@@ -99,7 +99,7 @@ describe("db outside Workers", () => {
     expect(postgres).not.toHaveBeenCalled();
   });
 
-  it("does not store the singleton on globalThis in production", async () => {
+  it("does not store the singleton on globalThis in production @T0dcebbbb", async () => {
     vi.stubEnv("NODE_ENV", "production");
     const { getDbClient } = await loadPrismaModule();
 
@@ -109,12 +109,12 @@ describe("db outside Workers", () => {
   });
 });
 
-describe("db on Workers", () => {
+describe("db on Workers @Sd4f59090", () => {
   beforeEach(() => {
     vi.stubGlobal("navigator", { userAgent: "Cloudflare-Workers" });
   });
 
-  it("gives two request scopes different clients", async () => {
+  it("gives two request scopes different clients @T236be578", async () => {
     const { getDbClient } = await loadPrismaModule();
     const a = inRequest(createRequestContext(), () => getDbClient());
     const b = inRequest(createRequestContext(), () => getDbClient());
@@ -123,7 +123,7 @@ describe("db on Workers", () => {
     expect(postgres).toHaveBeenCalledTimes(2);
   });
 
-  it("reuses one client within a request scope, through the db proxy too", async () => {
+  it("reuses one client within a request scope, through the db proxy too @Tc50960a7", async () => {
     const { db, getDbClient } = await loadPrismaModule();
     const ctx = createRequestContext();
 
@@ -134,7 +134,7 @@ describe("db on Workers", () => {
     expect(postgres).toHaveBeenCalledTimes(1);
   });
 
-  it("binds proxied functions to the request's client", async () => {
+  it("binds proxied functions to the request's client @Te9bbc2d6", async () => {
     const { db, getDbClient } = await loadPrismaModule();
     const ctx = createRequestContext();
 
@@ -146,7 +146,7 @@ describe("db on Workers", () => {
     expect(outcome).toEqual({ self: client, result: "done" });
   });
 
-  it("forwards `in` checks and property writes to the request's client", async () => {
+  it("forwards `in` checks and property writes to the request's client @Ta8cd35df", async () => {
     const { db, getDbClient } = await loadPrismaModule();
     const ctx = createRequestContext();
 
@@ -158,7 +158,7 @@ describe("db on Workers", () => {
     });
   });
 
-  it("closes the request's client only once the response has finished", async () => {
+  it("closes the request's client only once the response has finished @Ta3f75ff6", async () => {
     const { getDbClient } = await loadPrismaModule();
     const ctx = createRequestContext();
     const client = asFake(inRequest(ctx, () => getDbClient()));
@@ -170,7 +170,7 @@ describe("db on Workers", () => {
     expect(client.close).toHaveBeenCalledTimes(1);
   });
 
-  it("warns and still returns a client when close cannot be scheduled", async () => {
+  it("warns and still returns a client when close cannot be scheduled @T1e0c1e8b", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { getDbClient } = await loadPrismaModule();
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { COPY_BUTTON_CLASS, ResultActions } from "@/app/_components/tools/ResultActions";
 import { useCopyFeedback } from "@/app/_components/tools/useCopyFeedback";
+import type { GenreFilter } from "@/lib/tools/story-tropes/types";
 
 export interface TropeResultItem {
   id: string;
@@ -29,7 +30,7 @@ export const PREMISE_ENDPOINT = "/api/tools/trope-premise";
 
 export interface PremiseContext {
   /** Current genre filter, or `any`. */
-  genre: string;
+  genre: GenreFilter;
 }
 
 type ComboEntry = Pick<TropeResultItem, "id" | "name" | "description">;
@@ -192,21 +193,6 @@ export function TropeResults({
       <p className="text-ink-500 mt-3 text-sm">
         Lock the tropes you like, then generate more to reroll the rest.
       </p>
-      {hydrated && premise && tropes.length > 0 ? (
-        <button
-          type="button"
-          className={`${COPY_BUTTON_CLASS} mt-3 disabled:cursor-not-allowed disabled:opacity-50`}
-          disabled={premiseState.status === "loading"}
-          title={
-            premiseState.status === "loading"
-              ? "Waiting for the current premise to finish"
-              : "AI mode: write a short premise that combines this combo"
-          }
-          onClick={() => void writePremise(premise)}
-        >
-          Write a premise (AI)
-        </button>
-      ) : null}
       <PremisePanel state={premiseState} />
       <ResultActions
         allText={tropes.length > 0 ? tropes.map(formatTrope).join("\n") : null}
@@ -214,6 +200,23 @@ export function TropeResults({
         moreHref={moreHref}
         moreLabel="Generate more"
         feedback={feedback}
+        extraAction={
+          hydrated && premise && tropes.length > 0 ? (
+            <button
+              type="button"
+              className={`${COPY_BUTTON_CLASS} disabled:cursor-not-allowed disabled:opacity-50`}
+              disabled={premiseState.status === "loading"}
+              title={
+                premiseState.status === "loading"
+                  ? "Waiting for the current premise to finish"
+                  : "AI mode: write a short premise that combines this combo"
+              }
+              onClick={() => void writePremise(premise)}
+            >
+              Write a premise (AI)
+            </button>
+          ) : null
+        }
       />
     </section>
   );

@@ -3,6 +3,7 @@
  * (enforced even without Content-Length) and uniform no-store error bodies.
  */
 import { readBodyWithLimit } from "@/lib/import/body";
+import { ImportError } from "@/lib/import/types";
 
 export function toolErrorResponse(error: string, code: string, status: number): Response {
   return Response.json({ error, code }, { status, headers: { "cache-control": "no-store" } });
@@ -23,8 +24,12 @@ export async function readLimitedJson(request: Request, maxBytes: number): Promi
   let text: string;
   try {
     text = new TextDecoder().decode(await readBodyWithLimit(request.body, maxBytes));
-  } catch {
-    return tooLarge();
+  } catch (err) {
+    if (err instanceof ImportError && err.status === 413) return tooLarge();
+    return {
+      ok: false,
+      response: toolErrorResponse("Could not read request body.", "INVALID_BODY", 400),
+    };
   }
   try {
     return { ok: true, body: JSON.parse(text) };

@@ -53,7 +53,7 @@ const sceneInput: ScenePromptBindingInput = {
   codexPrompt: "<codex_context>\n<story_bible></story_bible>\n</codex_context>",
 };
 
-describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 }, () => {
+describe("prompt component contracts — service (STO-1275) @S36088a9f", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const otherUserId = crypto.randomUUID();
@@ -82,7 +82,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     return rows.length;
   }
 
-  it("keeps legacy rows null and renders SYSTEM_DEFAULT byte-for-byte as before", async () => {
+  it("keeps legacy rows null and renders SYSTEM_DEFAULT byte-for-byte as before @T26a96765", async () => {
     const seeded = await db.orm.public.PromptComponent.where({
       id: "sys-prompt-continuation-system",
     }).first();
@@ -100,7 +100,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     expect(system?.contract).toBeNull();
   });
 
-  it("creates components with a validated canonical contract (or null)", async () => {
+  it("creates components with a validated canonical contract (or null) @Tac4cea86", async () => {
     const legacy = await createComponent(userId, { name: "Legacy", body: "Body" });
     expect(legacy.contract).toBeNull();
 
@@ -122,7 +122,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     expect(listed.find((c) => c.id === withContract.id)?.contract).toEqual(canonicalContract);
   });
 
-  it("rejects invalid, oversize and unknown-version contracts before persistence", async () => {
+  it("rejects invalid, oversize and unknown-version contracts before persistence @Td0972786", async () => {
     const before = await ownedComponentCount(userId);
     await expect(
       createComponent(userId, {
@@ -147,7 +147,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     expect(await ownedComponentCount(userId)).toBe(before);
   });
 
-  it("updates: undefined keeps, object replaces, null clears, invalid rejects", async () => {
+  it("updates: undefined keeps, object replaces, null clears, invalid rejects @Tff1c78ca", async () => {
     const created = await createComponent(userId, {
       name: "Updatable",
       body: "{{craft.selection}}",
@@ -183,7 +183,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     expect(cleared.contract).toBeNull();
   });
 
-  it("rejects other-user, soft-deleted and owner-null components", async () => {
+  it("rejects other-user, soft-deleted and owner-null components @Tc5f77019", async () => {
     const theirs = await createComponent(otherUserId, {
       name: "Theirs",
       body: "x",
@@ -214,7 +214,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     ).rejects.toMatchObject({ code: "READ_ONLY", status: 403 });
   });
 
-  it("duplicate copies the contract and moves ownership to the duplicating user", async () => {
+  it("duplicate copies the contract and moves ownership to the duplicating user @T3f3d22fd", async () => {
     const now = Temporal.Now.plainDateTimeISO();
     // Owner-null (system-library) component carrying a contract with attribution.
     await db.orm.public.PromptComponent.create({
@@ -252,7 +252,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     await softDeletePrompt(userId, prompt.id);
   });
 
-  it("duplicate rejects a copied component whose stored contract no longer validates", async () => {
+  it("duplicate rejects a copied component whose stored contract no longer validates @Tffd09cd5", async () => {
     const tamperedId = `${systemComponentId}-tampered`;
     await db.orm.public.PromptComponent.create({
       id: tamperedId,
@@ -279,7 +279,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     }
   });
 
-  it("a contract never changes how an existing prompt renders", async () => {
+  it("a contract never changes how an existing prompt renders @Tea88e73a", async () => {
     const body = "Continue {{novel.title}} {{craft.selection}}";
     const legacy = await createComponent(userId, { name: "L", body, role: "USER" });
     const contracted = await createComponent(userId, {
@@ -310,7 +310,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     expect(r2.unknownTokens).toEqual(r1.unknownTokens);
   });
 
-  it("exports own and system components as data-only envelopes", async () => {
+  it("exports own and system components as data-only envelopes @T49d8c554", async () => {
     const created = await createComponent(userId, {
       name: "Exportable",
       description: "desc",
@@ -339,7 +339,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     expect(system.component.role).toBe("SYSTEM");
   });
 
-  it("refuses to export a stored contract that no longer validates", async () => {
+  it("refuses to export a stored contract that no longer validates @Tf351ab6e", async () => {
     const created = await createComponent(userId, { name: "Tampered", body: "x" });
     await db.orm.public.PromptComponent.where({ id: created.id }).update({
       contract: { schemaVersion: 9 } as any,
@@ -351,7 +351,7 @@ describe("prompt component contracts — service (STO-1275)", { timeout: 30_000 
     });
   });
 
-  it("imports as a NEW user-owned component and never overwrites", async () => {
+  it("imports as a NEW user-owned component and never overwrites @T629cfe02", async () => {
     const original = await createComponent(userId, {
       name: "Round trip",
       body: "Describe {{craft.selection}}",
