@@ -88,10 +88,10 @@ function* allFilterCombos() {
         for (const trope of TROPE_FILTERS) yield { pairing, heat, genre, trope };
 }
 
-describe("adult prompt catalog content rules", () => {
+describe("adult prompt catalog content rules @Sad57e8f5", () => {
   const { fragments } = PROMPT_CATALOG;
 
-  it("has unique ids, valid tags and positive weights", () => {
+  it("has unique ids, valid tags and positive weights @Taaedece0", () => {
     expect(new Set(fragments.map((f) => f.id)).size).toBe(fragments.length);
     for (const f of fragments) {
       expect(f.id).toMatch(/^[a-z0-9-]+$/);
@@ -105,7 +105,7 @@ describe("adult prompt catalog content rules", () => {
     }
   });
 
-  it("covers every slot, and each pairing has exactly-one-pairing fragments", () => {
+  it("covers every slot, and each pairing has exactly-one-pairing fragments @Tb4468331", () => {
     for (const slot of PROMPT_SLOTS) {
       expect(fragments.filter((f) => f.slot === slot).length).toBeGreaterThanOrEqual(5);
     }
@@ -117,19 +117,19 @@ describe("adult prompt catalog content rules", () => {
     }
   });
 
-  it("states two adult ages in every pairing fragment", () => {
+  it("states two adult ages in every pairing fragment @T757e59ed", () => {
     for (const f of fragments.filter((entry) => entry.slot === "pairing")) {
       expect(statesTwoAdultAges(f.text), f.id).toBe(true);
     }
   });
 
-  it("has no minors, non-consent or explicit wording in any fragment", () => {
+  it("has no minors, non-consent or explicit wording in any fragment @T6faf2671", () => {
     for (const f of fragments) {
       expect(findViolations(`${f.id} ${f.text}`), f.id).toEqual([]);
     }
   });
 
-  it("gives every trope at least one genre-neutral setup", () => {
+  it("gives every trope at least one genre-neutral setup @T20ca2f6d", () => {
     for (const trope of PROMPT_TROPES) {
       expect(
         fragments.some(
@@ -141,7 +141,7 @@ describe("adult prompt catalog content rules", () => {
   });
 });
 
-describe("content guards", () => {
+describe("content guards @S7b51ac4b", () => {
   it.each([
     "a teenager on holiday",
     "two eighteen-year-old seniors",
@@ -175,7 +175,7 @@ describe("content guards", () => {
     expect(findViolations(text).some((v) => v.rule === "non-consent")).toBe(true);
   });
 
-  it("flags explicit vocabulary and lets forced proximity through", () => {
+  it("flags explicit vocabulary and lets forced proximity through @T368e19e8", () => {
     expect(findViolations("an nsfw smut scene").map((v) => v.rule)).toContain("explicit");
     expect(findViolations("a forced proximity romance between adults in their thirties")).toEqual(
       [],
@@ -186,15 +186,15 @@ describe("content guards", () => {
     expect(EXPLICIT_PATTERNS.length).toBeGreaterThan(0);
   });
 
-  it("requires two adult ages", () => {
+  it("requires two adult ages @T1e4193b5", () => {
     expect(statesTwoAdultAges("a baker in her thirties and a chef in his forties")).toBe(true);
     expect(statesTwoAdultAges("a baker in her thirties and a chef")).toBe(false);
     expect(statesTwoAdultAges("a baker and a chef")).toBe(false);
   });
 });
 
-describe("generatePrompt", () => {
-  it("is deterministic for the same seed, filters and locks", () => {
+describe("generatePrompt @S6c7b5e54", () => {
+  it("is deterministic for the same seed, filters and locks @T0b597590", () => {
     const options = {
       ...base,
       pairing: "ff" as const,
@@ -205,12 +205,12 @@ describe("generatePrompt", () => {
     expect(generatePrompt(options).text).toBe(generatePrompt({ ...options }).text);
   });
 
-  it("varies with the seed", () => {
+  it("varies with the seed @T51b5bcea", () => {
     const texts = new Set(SEEDS.map((seed) => generatePrompt({ ...base, seed }).text));
     expect(texts.size).toBeGreaterThan(SEEDS.length / 2);
   });
 
-  it("fills every slot with distinct, filter-respecting fragments for every filter combo", () => {
+  it("fills every slot with distinct, filter-respecting fragments for every filter combo @T34a9bf34", () => {
     for (const filters of allFilterCombos()) {
       for (const seed of SEEDS.slice(0, 2)) {
         const prompt = generatePrompt({ ...base, ...filters, seed });
@@ -229,7 +229,7 @@ describe("generatePrompt", () => {
     }
   });
 
-  it("respects the genre filter wherever the catalog has a match", () => {
+  it("respects the genre filter wherever the catalog has a match @Tdc630bad", () => {
     for (const genre of PROMPT_GENRES) {
       for (const seed of SEEDS) {
         const prompt = generatePrompt({ ...base, genre, seed });
@@ -240,7 +240,7 @@ describe("generatePrompt", () => {
     }
   });
 
-  it("keeps locked fragments across rerolls and leaves other slots on their own stream", () => {
+  it("keeps locked fragments across rerolls and leaves other slots on their own stream @T319bd239", () => {
     const first = generatePrompt(base);
     const settingId = slotIds(first, "setting")[0];
     const toneId = slotIds(first, "tone")[0];
@@ -255,7 +255,7 @@ describe("generatePrompt", () => {
     }
   });
 
-  it("locks one tension tag and draws a different one beside it", () => {
+  it("locks one tension tag and draws a different one beside it @Te8ac9ff2", () => {
     for (const seed of SEEDS) {
       const prompt = generatePrompt({ ...base, seed, locked: ["banter"] });
       const tension = slotIds(prompt, "tension");
@@ -265,7 +265,7 @@ describe("generatePrompt", () => {
     }
   });
 
-  it("keeps the other unlocked tension tag unchanged when locking one on the same seed", () => {
+  it("keeps the other unlocked tension tag unchanged when locking one on the same seed @Tca5b6fd4", () => {
     for (const seed of SEEDS) {
       const unlocked = generatePrompt({ ...base, seed });
       const [firstId, secondId] = slotIds(unlocked, "tension");
@@ -276,7 +276,7 @@ describe("generatePrompt", () => {
     }
   });
 
-  it("keeps a locked fragment even when it is outside the genre or trope filter", () => {
+  it("keeps a locked fragment even when it is outside the genre or trope filter @Tcf640c47", () => {
     const prompt = generatePrompt({
       ...base,
       genre: "historical",
@@ -287,7 +287,7 @@ describe("generatePrompt", () => {
     expect(slotIds(prompt, "setup")).toEqual(["storm-one-bed"]);
   });
 
-  it("relaxes genre before trope, and both before giving up", () => {
+  it("relaxes genre before trope, and both before giving up @T2b22f192", () => {
     const catalog: PromptCatalog = {
       fragments: [
         fragment("a", { slot: "setup", genres: ["fantasy"], tropes: ["rivals"] }),
@@ -304,7 +304,7 @@ describe("generatePrompt", () => {
     ).toEqual(["a", "b"]);
   });
 
-  it("returns empty slots and a still-valid prompt for an empty catalog", () => {
+  it("returns empty slots and a still-valid prompt for an empty catalog @T43ce478e", () => {
     const prompt = generatePrompt(base, { fragments: [] });
     expect(prompt.slots.every((s) => s.fragments.length === 0)).toBe(true);
     expect(prompt.text).toBe(
@@ -312,7 +312,7 @@ describe("generatePrompt", () => {
     );
   });
 
-  it("boosts fragments written for the chosen genre", () => {
+  it("boosts fragments written for the chosen genre @T230f451e", () => {
     const f = fragment("x", { genres: ["fantasy"], weight: 2 });
     expect(fragmentWeight(f, "fantasy")).toBe(2 * GENRE_MATCH_BOOST);
     expect(fragmentWeight(f, ANY)).toBe(2);
@@ -320,8 +320,8 @@ describe("generatePrompt", () => {
   });
 });
 
-describe("assemblePrompt", () => {
-  it("labels each part and names the genre", () => {
+describe("assemblePrompt @Sc63ae7b5", () => {
+  it("labels each part and names the genre @Te5579ed4", () => {
     const text = assemblePrompt(
       [
         {
@@ -344,8 +344,8 @@ describe("assemblePrompt", () => {
   });
 });
 
-describe("locks", () => {
-  it("drops unknown, repeated, over-capacity and hard-filter-breaking locks", () => {
+describe("locks @S499e5124", () => {
+  it("drops unknown, repeated, over-capacity and hard-filter-breaking locks @T8c315334", () => {
     expect(
       resolveLocks(["nope", "banter", "banter", "dare", "praise", "storm-one-bed", "dare"], {
         pairing: ANY,
@@ -362,18 +362,18 @@ describe("locks", () => {
     ).toEqual(["closed-door"]);
   });
 
-  it("finds fragments by id", () => {
+  it("finds fragments by id @Td0aaedce", () => {
     expect(findFragment("banter")?.slot).toBe("tension");
     expect(findFragment("missing")).toBeUndefined();
   });
 
-  it("caps total locks at the number of slot positions", () => {
+  it("caps total locks at the number of slot positions @T1655a851", () => {
     expect(MAX_LOCKS).toBe(6);
   });
 });
 
-describe("params", () => {
-  it("parses filters, seed and locks and falls back on junk", () => {
+describe("params @S83f3542e", () => {
+  it("parses filters, seed and locks and falls back on junk @T0e8d27bf", () => {
     expect(
       parsePromptGeneratorParams({
         seed: "Abc-1",
@@ -403,21 +403,21 @@ describe("params", () => {
     expect(parsePromptGeneratorParams(undefined).seed).toBeNull();
   });
 
-  it("reads URLSearchParams with repeated locks", () => {
+  it("reads URLSearchParams with repeated locks @T1b38f765", () => {
     const parsed = parsePromptGeneratorParams(
       new URLSearchParams("seed=x&pairing=ff&lock=banter&lock=dare"),
     );
     expect(parsed).toMatchObject({ seed: "x", pairing: "ff", locked: ["banter", "dare"] });
   });
 
-  it("trims empty lock entries", () => {
+  it("trims empty lock entries @Tf851776a", () => {
     expect(parseLockedIds([" banter , ,DARE"], { pairing: ANY, heat: ANY })).toEqual([
       "banter",
       "dare",
     ]);
   });
 
-  it("builds shareable hrefs that round-trip", () => {
+  it("builds shareable hrefs that round-trip @T0cf028a1", () => {
     expect(buildPromptGeneratorHref("abc", base, [])).toBe(`${PROMPT_GENERATOR_PATH}?seed=abc`);
     const filters = {
       pairing: "mf",
@@ -433,7 +433,7 @@ describe("params", () => {
     expect(parsed).toEqual({ seed: "abc", ...filters, locked: ["banter", "closed-door"] });
   });
 
-  it("toggles locks and keys the rng per slot", () => {
+  it("toggles locks and keys the rng per slot @T2037cf69", () => {
     expect(toggleLock(["a"], "b")).toEqual(["a", "b"]);
     expect(toggleLock(["a", "b"], "a")).toEqual(["b"]);
     expect(rngKey(base, "tone")).toBe("seed-1|any|any|any|any|tone");

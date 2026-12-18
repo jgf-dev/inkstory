@@ -62,6 +62,7 @@
     "@prisma/cli": "8.0.0-rc.34",
     "@prisma/cli-engine": "0.10.0",
     "@testing-library/react": "16.3.3",
+    "@testomatio/reporter": "^2.30.0",
     "@types/node": "^26.6.5",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
@@ -80,7 +81,7 @@
     "typescript": "7.0.2",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
     "vite-plus": "1.9.0",
-    "vitest": "^5.1.2"
+    "vitest": "5.1.2"
   },
   "overrides": {
     "@hono/node-server": "1.19.10",

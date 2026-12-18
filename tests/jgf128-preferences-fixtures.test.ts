@@ -14,7 +14,7 @@ import {
 } from "../src/lib/ui/preferences";
 import { nextFixtureBeat, STAGE_FIXTURE_BEATS } from "../src/lib/stage/fixtures";
 
-describe("UI preferences (JGF-128)", () => {
+describe("UI preferences (JGF-128) @Sf5dcbf9b", () => {
   const originalLocalStorage = window.localStorage;
 
   afterEach(() => {
@@ -29,7 +29,7 @@ describe("UI preferences (JGF-128)", () => {
     vi.restoreAllMocks();
   });
 
-  it("reads and applies theme, prose font, and workspace mode", () => {
+  it("reads and applies theme, prose font, and workspace mode @Tf1f8617f", () => {
     expect(readStoredTheme()).toBeNull();
     expect(readProseFont()).toBe("serif");
     expect(readWorkspaceMode()).toBe("architect");
@@ -59,7 +59,7 @@ describe("UI preferences (JGF-128)", () => {
     expect(readWorkspaceMode()).toBe("architect");
   });
 
-  it("ignores invalid stored values and survives localStorage throwing", () => {
+  it("ignores invalid stored values and survives localStorage throwing @Ta767ea56", () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, "neon");
     window.localStorage.setItem(WORKSPACE_MODE_STORAGE_KEY, "chaos");
     expect(readStoredTheme()).toBeNull();
@@ -86,14 +86,14 @@ describe("UI preferences (JGF-128)", () => {
     persistWorkspaceMode("writer");
   });
 
-  it("embeds the storage keys in the pre-paint bootstrap script", () => {
+  it("embeds the storage keys in the pre-paint bootstrap script @T7064ea6e", () => {
     expect(PREFERENCES_BOOTSTRAP_SCRIPT).toContain(THEME_STORAGE_KEY);
     expect(PREFERENCES_BOOTSTRAP_SCRIPT).toContain(PROSE_FONT_STORAGE_KEY);
   });
 });
 
-describe("stage fixtures (JGF-128)", () => {
-  it("cycles fixture beats in order and wraps", () => {
+describe("stage fixtures (JGF-128) @S34ba3d35", () => {
+  it("cycles fixture beats in order and wraps @T1dbdd56b", () => {
     expect(nextFixtureBeat(null).id).toBe(STAGE_FIXTURE_BEATS[0].id);
     expect(nextFixtureBeat("unknown").id).toBe(STAGE_FIXTURE_BEATS[0].id);
     expect(nextFixtureBeat(STAGE_FIXTURE_BEATS[0].id).id).toBe(STAGE_FIXTURE_BEATS[1].id);

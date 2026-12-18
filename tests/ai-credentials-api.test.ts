@@ -17,7 +17,7 @@ vi.mock("../src/lib/supabase/server", () => ({
   }),
 }));
 
-describe("BYOK credentials API (STO-1178)", { timeout: 20_000 }, () => {
+describe("BYOK credentials API (STO-1178) @Se373a362", { timeout: 20_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const prevKey = process.env.BYOK_ENCRYPTION_KEY;
@@ -52,7 +52,7 @@ describe("BYOK credentials API (STO-1178)", { timeout: 20_000 }, () => {
     await db.orm.public.User.where({ id: userId }).delete();
   });
 
-  it("PUT/GET/LIST responses never include secret fields", async () => {
+  it("PUT/GET/LIST responses never include secret fields @Tb8b65219", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: userId, email: "a@b.c" } } });
 
     const apiKey = "sk-ant-secret-value-qw12";
@@ -86,7 +86,7 @@ describe("BYOK credentials API (STO-1178)", { timeout: 20_000 }, () => {
     assertNoSecretFields(await oneRes.json<any>());
   });
 
-  it("DELETE soft-deletes; subsequent GET is 404", async () => {
+  it("DELETE soft-deletes; subsequent GET is 404 @T3de5a661", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: userId, email: "a@b.c" } } });
 
     const putRes = await PUT(
@@ -110,7 +110,7 @@ describe("BYOK credentials API (STO-1178)", { timeout: 20_000 }, () => {
     expect(getRes.status).toBe(404);
   });
 
-  it("PATCH can rotate the key hint", async () => {
+  it("PATCH can rotate the key hint @T70a9715a", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: userId, email: "a@b.c" } } });
 
     const putRes = await PUT(
@@ -135,7 +135,7 @@ describe("BYOK credentials API (STO-1178)", { timeout: 20_000 }, () => {
     expect(JSON.stringify(body)).not.toContain("sk-new-key");
   });
 
-  it("returns 401 when unauthenticated", async () => {
+  it("returns 401 when unauthenticated @Tc7b8776e", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     const res = await listPutGet();
     expect(res.status).toBe(401);
@@ -170,7 +170,7 @@ describe("BYOK credentials API (STO-1178)", { timeout: 20_000 }, () => {
     expect(delRes.status).toBe(401);
   });
 
-  it("validates request bodies and returns 400 for bad input", async () => {
+  it("validates request bodies and returns 400 for bad input @T14cffd5c", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: userId, email: "a@b.c" } } });
 
     // Invalid provider

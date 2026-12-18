@@ -2,10 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 // vinext does not export its metadata renderers; import them directly so the
 // tests check the exact text/XML the framework serves.
 import { robotsToText, sitemapToXml } from "../node_modules/vinext/dist/server/metadata-routes.js";
+import { GET as getLlmsTxt } from "../src/app/llms.txt/route";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
-import { GET as getLlmsTxt } from "../src/app/llms.txt/route";
-import { config as proxyConfig } from "../src/proxy";
 import { buildLlmsTxt } from "../src/lib/seo/llms";
 import {
   HSTS_HEADER_NAME,
@@ -23,23 +22,24 @@ import {
   buildSitemap,
   publicPageSeo,
 } from "../src/lib/seo/site";
+import { PROMPT_GENERATOR_PATH } from "../src/lib/tools/adult-prompts/params";
 import { NAME_GENERATOR_PATH } from "../src/lib/tools/name-generator/params";
 import { TROPE_GENERATOR_PATH } from "../src/lib/tools/story-tropes/params";
-import { PROMPT_GENERATOR_PATH } from "../src/lib/tools/adult-prompts/params";
+import { config as proxyConfig } from "../src/proxy";
 
-describe("absoluteUrl", () => {
-  it("joins paths onto the canonical origin", () => {
+describe("absoluteUrl @S13e9fd1d", () => {
+  it("joins paths onto the canonical origin @Tf6ac3ead", () => {
     expect(absoluteUrl("/")).toBe("https://syncodex.xyz/");
     expect(absoluteUrl("/waitlist")).toBe("https://syncodex.xyz/waitlist");
   });
 
-  it("rejects relative paths", () => {
+  it("rejects relative paths @T032fb9b3", () => {
     expect(() => absoluteUrl("waitlist")).toThrow(/must start with/);
   });
 });
 
-describe("publicPageSeo", () => {
-  it("returns a path-only canonical and matching Open Graph URL", () => {
+describe("publicPageSeo @Sc3c69a6a", () => {
+  it("returns a path-only canonical and matching Open Graph URL @T24fdd618", () => {
     expect(publicPageSeo("/")).toEqual({
       alternates: { canonical: "https://syncodex.xyz/" },
       openGraph: { url: "https://syncodex.xyz/" },
@@ -50,7 +50,7 @@ describe("publicPageSeo", () => {
     });
   });
 
-  it("strips query strings and hashes so shareable filters stay out of the canonical", () => {
+  it("strips query strings and hashes so shareable filters stay out of the canonical @Tfd3f9d75", () => {
     expect(publicPageSeo("/tools/character-name-generator?genre=fantasy&seed=1")).toEqual(
       publicPageSeo("/tools/character-name-generator"),
     );
@@ -61,7 +61,7 @@ describe("publicPageSeo", () => {
     expect(publicPageSeo("/signup?ref=1#top").openGraph.url).not.toMatch(/[?#]/);
   });
 
-  it("rejects relative paths", () => {
+  it("rejects relative paths @T4e1a733f", () => {
     expect(() => publicPageSeo("waitlist")).toThrow(/must start with/);
   });
 });
@@ -76,8 +76,8 @@ describe("NOINDEX_ROBOTS and AUTH_PAGE_ROBOTS", () => {
   });
 });
 
-describe("robots.txt", () => {
-  it("allows the public site, blocks private prefixes and points at the sitemap", () => {
+describe("robots.txt @S7b44229d", () => {
+  it("allows the public site, blocks private prefixes and points at the sitemap @T48dacc8e", () => {
     const config = robots();
     expect(config.sitemap).toBe(SITEMAP_URL);
     expect(config.rules).toEqual([
@@ -93,7 +93,7 @@ describe("robots.txt", () => {
     expect(text).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
   });
 
-  it("never disallows a page listed in the sitemap", () => {
+  it("never disallows a page listed in the sitemap @T1e7092d2", () => {
     for (const page of PUBLIC_PAGES) {
       for (const prefix of DISALLOWED_PREFIXES) {
         expect(page.path.startsWith(prefix)).toBe(false);
@@ -124,14 +124,14 @@ describe("sitemap.xml", () => {
     }
   });
 
-  it("renders valid sitemap XML", () => {
+  it("renders valid sitemap XML @Tbdec241a", () => {
     const xml = sitemapToXml(sitemap());
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
     expect(xml).toContain("<loc>https://syncodex.xyz/tools/character-name-generator</loc>");
     expect(xml).toContain("<changefreq>weekly</changefreq>");
   });
 
-  it("builds entries from a custom page list", () => {
+  it("builds entries from a custom page list @T21c61a4a", () => {
     expect(buildSitemap([{ path: "/x", changeFrequency: "daily", priority: 0.5 }])).toEqual([
       { url: "https://syncodex.xyz/x", changeFrequency: "daily", priority: 0.5 },
     ]);

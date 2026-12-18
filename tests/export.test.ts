@@ -106,8 +106,8 @@ async function docxParagraphs(buf: Buffer): Promise<{ style: string | null; text
   }));
 }
 
-describe("parseExportOptions", () => {
-  it("applies defaults", () => {
+describe("parseExportOptions @S29293556", () => {
+  it("applies defaults @T415a2783", () => {
     expect(base).toEqual({
       format: "md",
       content: "prose",
@@ -121,7 +121,7 @@ describe("parseExportOptions", () => {
     });
   });
 
-  it("parses all flags and id lists", () => {
+  it("parses all flags and id lists @T10559c77", () => {
     const o = parseExportOptions(
       new URLSearchParams(
         "format=DOCX&content=both&actTitles=0&chapterTitles=no&sceneTitles=false&subtitles=yes&actIds=a1,a2&sceneIds=s1&sceneIds=s2&chapterIds=",
@@ -146,12 +146,12 @@ describe("parseExportOptions", () => {
   });
 });
 
-describe("selectExportTree", () => {
-  it("returns everything when nothing is selected", () => {
+describe("selectExportTree @Sdfca4499", () => {
+  it("returns everything when nothing is selected @T56ff81fc", () => {
     expect(selectExportTree(novel, base)).toBe(novel);
   });
 
-  it("selects by act, chapter or scene and drops empty branches", () => {
+  it("selects by act, chapter or scene and drops empty branches @T2bdf4244", () => {
     const byScene = selectExportTree(novel, { ...base, sceneIds: ["s2"] });
     expect(byScene.acts.map((a) => a.id)).toEqual(["a1"]);
     expect(byScene.acts[0].chapters[0].scenes.map((s) => s.id)).toEqual(["s2"]);
@@ -166,8 +166,8 @@ describe("selectExportTree", () => {
   });
 });
 
-describe("renderMarkdown", () => {
-  it("renders headings, subtitles and prose by default", () => {
+describe("renderMarkdown @Sa010a10a", () => {
+  it("renders headings, subtitles and prose by default @Ta4463bf2", () => {
     const md = renderMarkdown(novel, base);
     expect(md).toContain("# The Glass Tide\n\n_A Novel_");
     expect(md).toContain("## Act One");
@@ -178,7 +178,7 @@ describe("renderMarkdown", () => {
     expect(md).not.toContain("> Mira arrives.");
   });
 
-  it("renders summaries only or both", () => {
+  it("renders summaries only or both @Tb0e097c6", () => {
     const summaries = renderMarkdown(novel, { ...base, content: "summary" });
     expect(summaries).toContain("> Mira arrives.");
     expect(summaries).not.toContain("ferry");
@@ -187,7 +187,7 @@ describe("renderMarkdown", () => {
     expect(both).toContain("> Mira arrives.\n\nMira stepped off the ferry.");
   });
 
-  it("omits act titles and subtitles, and uses scene breaks without scene titles", () => {
+  it("omits act titles and subtitles, and uses scene breaks without scene titles @Ta05507a1", () => {
     const md = renderMarkdown(
       {
         ...novel,
@@ -222,13 +222,13 @@ describe("renderMarkdown", () => {
     expect(md.split(SCENE_BREAK)).toHaveLength(2);
   });
 
-  it("does not put a scene break right under an act or chapter heading", () => {
+  it("does not put a scene break right under an act or chapter heading @T95b5ab70", () => {
     const md = renderMarkdown(novel, { ...base, includeSceneTitles: false });
     expect(md.split(SCENE_BREAK)).toHaveLength(2);
     expect(md).not.toContain(`### Storm\n\n${SCENE_BREAK}`);
   });
 
-  it("resets scene breaks per chapter when chapter titles are shown", () => {
+  it("resets scene breaks per chapter when chapter titles are shown @Td2557658", () => {
     const md = renderMarkdown(twoChapters, untitledScenes);
     expect(md.split(SCENE_BREAK)).toHaveLength(3);
     expect(md).not.toContain(`### Chapter One\n\n${SCENE_BREAK}`);
@@ -238,13 +238,13 @@ describe("renderMarkdown", () => {
     expect(md).toContain("Prose 0.1.\n\n### Chapter Two\n\nProse 1.0.");
   });
 
-  it("keeps scene breaks across chapters when no headings separate them", () => {
+  it("keeps scene breaks across chapters when no headings separate them @T272e9d8e", () => {
     const md = renderMarkdown(twoChapters, { ...untitledScenes, includeChapterTitles: false });
     expect(md.split(SCENE_BREAK)).toHaveLength(4);
     expect(md).toContain(`Prose 0.1.\n\n${SCENE_BREAK}\n\nProse 1.0.`);
   });
 
-  it("round-trips through parseExportedMarkdown", () => {
+  it("round-trips through parseExportedMarkdown @T1ff37642", () => {
     const parsed = parseExportedMarkdown(renderMarkdown(novel, { ...base, content: "both" }));
     expect(parsed.title).toBe("The Glass Tide");
     expect(parsed.scenes).toEqual([
@@ -277,8 +277,8 @@ describe("renderMarkdown", () => {
   });
 });
 
-describe("renderDocx", () => {
-  it("produces a valid DOCX (zip) containing the text", async () => {
+describe("renderDocx @Seefd8926", () => {
+  it("produces a valid DOCX (zip) containing the text @T17fceb25", async () => {
     const buf = await renderDocx(novel, { ...base, content: "both" });
     expect(buf.subarray(0, 2).toString()).toBe("PK");
     const plain = await renderDocx(novel, {
@@ -294,7 +294,7 @@ describe("renderDocx", () => {
     expect(texts).toContain("Mira arrives.");
   });
 
-  it("writes summaries in Word's Quote style, prose in Normal", async () => {
+  it("writes summaries in Word's Quote style, prose in Normal @T40872ff9", async () => {
     const buf = await renderDocx(novel, { ...base, content: "both" });
     const paras = await docxParagraphs(buf);
     expect(paras.find((p) => p.text === "Mira arrives.")?.style).toBe("Quote");
@@ -307,7 +307,7 @@ describe("renderDocx", () => {
     expect(quote).not.toContain("<w:i/>");
   });
 
-  it("puts scene breaks between scenes, never right under a chapter heading", async () => {
+  it("puts scene breaks between scenes, never right under a chapter heading @Tbcfb86ca", async () => {
     const paras = await docxParagraphs(await renderDocx(twoChapters, untitledScenes));
     expect(paras.map((p) => p.text)).toEqual([
       "Two Chapters",
@@ -329,8 +329,8 @@ describe("renderDocx", () => {
   });
 });
 
-describe("renderExport / exportFilename", () => {
-  it("names files and sets content types", async () => {
+describe("renderExport / exportFilename @S4c7040e6", () => {
+  it("names files and sets content types @T3555cf10", async () => {
     expect(exportFilename("The Glass Tide!", "md")).toBe("the-glass-tide.md");
     expect(exportFilename("???", "docx")).toBe("manuscript.docx");
     const md = await renderExport(novel, base);
@@ -341,8 +341,8 @@ describe("renderExport / exportFilename", () => {
   });
 });
 
-describe("loadNovelForExport batching and ordering", () => {
-  it("batches queries using .in(ids) and sorts by position then createdAt", async () => {
+describe("loadNovelForExport batching and ordering @S7bf7158b", () => {
+  it("batches queries using .in(ids) and sorts by position then createdAt @T4b40fca1", async () => {
     const novelSpy = vi.spyOn(db.orm.public.Novel, "where").mockReturnValue({
       first: vi.fn().mockResolvedValue({
         id: "nov-1",
@@ -464,7 +464,7 @@ describe("loadNovelForExport batching and ordering", () => {
     }
   });
 
-  it("byPositionThenCreated tie-breaks identical positions by createdAt and id", () => {
+  it("byPositionThenCreated tie-breaks identical positions by createdAt and id @Tea5cc92c", () => {
     const older = { id: "b", position: 1, createdAt: "2026-01-01T00:00:00Z" };
     const newer = { id: "a", position: 1, createdAt: "2026-01-02T00:00:00Z" };
     const sameTimeA = { id: "a", position: 1, createdAt: "2026-01-01T00:00:00Z" };
@@ -474,7 +474,7 @@ describe("loadNovelForExport batching and ordering", () => {
   });
 });
 
-describe("export service + route (database)", { timeout: 20_000 }, () => {
+describe("export service + route (database) @S40e22414", { timeout: 20_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const otherUserId = crypto.randomUUID();
@@ -581,7 +581,7 @@ describe("export service + route (database)", { timeout: 20_000 }, () => {
       params: Promise.resolve({ id }),
     });
 
-  it("exports the novel in reading order, skipping deleted rows", async () => {
+  it("exports the novel in reading order, skipping deleted rows @Te094f030", async () => {
     const file = await exportNovel(userId, novelId, base);
     const md = file.body as string;
     expect(md.indexOf("First Act")).toBeLessThan(md.indexOf("Second Act"));
@@ -589,7 +589,7 @@ describe("export service + route (database)", { timeout: 20_000 }, () => {
     expect(md).not.toContain("Deleted");
   });
 
-  it("returns Markdown from the route", async () => {
+  it("returns Markdown from the route @T251022be", async () => {
     const res = await call(novelId, "?format=md&actIds=" + act2);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Disposition")).toBe('attachment; filename="export-test.md"');
@@ -598,7 +598,7 @@ describe("export service + route (database)", { timeout: 20_000 }, () => {
     expect(text).not.toContain("First scene.");
   });
 
-  it("returns DOCX from the route", async () => {
+  it("returns DOCX from the route @T9346cb94", async () => {
     const res = await call(novelId, "?format=docx&content=both");
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toMatch(/wordprocessingml/);
@@ -606,13 +606,13 @@ describe("export service + route (database)", { timeout: 20_000 }, () => {
     expect(String.fromCharCode(bytes[0], bytes[1])).toBe("PK");
   });
 
-  it("returns 401 and 400", async () => {
+  it("returns 401 and 400 @Tab048591", async () => {
     mockGetUser.mockResolvedValueOnce({ data: { user: null } });
     expect((await call(novelId)).status).toBe(401);
     expect((await call(novelId, "?format=pdf")).status).toBe(400);
   });
 
-  it("returns 404 (not 403) for another user's book", async () => {
+  it("returns 404 (not 403) for another user's book @T1d57d4d1", async () => {
     mockGetUser.mockResolvedValueOnce({ data: { user: { id: otherUserId } } });
     const res = await call(novelId);
     expect(res.status).toBe(404);
@@ -623,12 +623,12 @@ describe("export service + route (database)", { timeout: 20_000 }, () => {
     });
   });
 
-  it("returns 404 for a deleted or missing book", async () => {
+  it("returns 404 for a deleted or missing book @T5b74483c", async () => {
     expect((await call(deletedNovelId)).status).toBe(404);
     expect((await call(`missing-${runId}`)).status).toBe(404);
   });
 
-  it("returns 500 on unexpected errors", async () => {
+  it("returns 500 on unexpected errors @T5d16f14e", async () => {
     mockGetUser.mockRejectedValueOnce(new Error("boom"));
     expect((await call(novelId)).status).toBe(500);
   });

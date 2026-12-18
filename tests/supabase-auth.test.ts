@@ -3,7 +3,7 @@ import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { syncAuthUser } from "../src/lib/supabase/auth";
 import { db } from "../src/lib/prisma";
 
-describe("syncAuthUser", () => {
+describe("syncAuthUser @S8492eeeb", () => {
   const testUserId = "99999999-9999-9999-9999-999999999999";
 
   afterAll(async () => {
@@ -14,7 +14,7 @@ describe("syncAuthUser", () => {
     }
   });
 
-  it("throws an error when user has no email", async () => {
+  it("throws an error when user has no email @Tab1a585a", async () => {
     const invalidUser = {
       id: testUserId,
       user_metadata: {},
@@ -28,7 +28,7 @@ describe("syncAuthUser", () => {
     );
   });
 
-  it("extracts full_name and avatar_url from user_metadata and upserts into database", async () => {
+  it("extracts full_name and avatar_url from user_metadata and upserts into database @Tdfbd8a95", async () => {
     const userWithFullName = {
       id: testUserId,
       email: "sync-test-1@inkstory.local",
@@ -51,7 +51,7 @@ describe("syncAuthUser", () => {
     expect(storedUser?.avatarUrl).toBe("https://inkstory.local/avatars/arthur.png");
   });
 
-  it("falls back to metadata name and picture when full_name and avatar_url are omitted", async () => {
+  it("falls back to metadata name and picture when full_name and avatar_url are omitted @T349d020f", async () => {
     const userWithFallback = {
       id: testUserId,
       email: "sync-test-2@inkstory.local",
@@ -72,7 +72,7 @@ describe("syncAuthUser", () => {
     expect(storedUser?.avatarUrl).toBe("https://inkstory.local/avatars/guinevere.png");
   });
 
-  it("falls back to null when neither name nor avatar metadata is provided", async () => {
+  it("falls back to null when neither name nor avatar metadata is provided @T7a41f800", async () => {
     const minimalUser = {
       id: testUserId,
       email: "sync-test-minimal@inkstory.local",

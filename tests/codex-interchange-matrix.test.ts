@@ -113,8 +113,8 @@ function cardSource(extra: object, overrides: Partial<CardExportSource> = {}): C
   };
 }
 
-describe("STO-1261 interchange variant matrix", () => {
-  it("exposes the EL-approved v1 support and deferral contract", () => {
+describe("STO-1261 interchange variant matrix @Se2abdf34", () => {
+  it("exposes the EL-approved v1 support and deferral contract @T4b0a68bd", () => {
     const document = getInterchangeMatrix();
     expect(document.schemaVersion).toBe(1);
     expect(document.policy).toEqual(V1_INTERCHANGE_POLICY);
@@ -163,7 +163,7 @@ describe("STO-1261 interchange variant matrix", () => {
     });
   });
 
-  it("does not claim an overlay when no embedded book entry is still live", () => {
+  it("does not claim an overlay when no embedded book entry is still live @T07057051", () => {
     const parsed = parseCharacterCard({ encoding: "json", content: cardJson });
     const book = (parsed.originalCard.data as InterchangeObject)
       .character_book as InterchangeObject;
@@ -174,7 +174,7 @@ describe("STO-1261 interchange variant matrix", () => {
     expect(codes.every((code) => code === "EMBEDDED_BOOK_ENTRY_MISSING")).toBe(true);
   });
 
-  it("overlays Codex edits onto a preserved character_book and keeps missing entries", () => {
+  it("overlays Codex edits onto a preserved character_book and keeps missing entries @T481ad36b", () => {
     const parsed = parseCharacterCard({ encoding: "json", content: cardJson });
     const book = (parsed.originalCard.data as InterchangeObject)
       .character_book as InterchangeObject;
@@ -208,7 +208,7 @@ describe("STO-1261 interchange variant matrix", () => {
     });
   });
 
-  it("serializeCharacterCard overlays supplied book entries and warns when they are omitted", () => {
+  it("serializeCharacterCard overlays supplied book entries and warns when they are omitted @T282f17fb", () => {
     const withoutSources = serializeCharacterCard(cardSource({}));
     expect(withoutSources.warnings.map((w) => w.code)).toEqual(["EMBEDDED_BOOK_FROM_IMPORT"]);
     expect(

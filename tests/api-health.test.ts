@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 import { GET, dynamic } from "../src/app/api/health/route";
 
-describe("GET /api/health", () => {
-  it("exports dynamic configuration as force-dynamic", () => {
+describe("GET /api/health @Sa5fb6eaf", () => {
+  it("exports dynamic configuration as force-dynamic @T2a2f90a1", () => {
     expect(dynamic).toBe("force-dynamic");
   });
 
-  it("returns a 200 Response with expected JSON payload", async () => {
+  it("returns a 200 Response with expected JSON payload @T0e6e93f1", async () => {
     const response = GET();
 
     expect(response).toBeInstanceOf(Response);
@@ -23,7 +23,7 @@ describe("GET /api/health", () => {
     expect(Number.isNaN(parsedDate.getTime())).toBe(false);
   });
 
-  it("falls back to 0.1.0 if npm_package_version is unset", async () => {
+  it("falls back to 0.1.0 if npm_package_version is unset @Tc3248490", async () => {
     const originalVersion = process.env.npm_package_version;
     delete process.env.npm_package_version;
 

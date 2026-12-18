@@ -15,7 +15,7 @@ import {
 
 describe("CodexEditorSections Subcomponents", () => {
   describe("CodexAliasItem & CodexAliasesSection", () => {
-    it("renders alias item and delete button", () => {
+    it("renders alias item and delete button @T58ba1e9e", () => {
       const onDelete = vi.fn();
       const html = renderToStaticMarkup(
         React.createElement(CodexAliasItem, {
@@ -28,7 +28,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain("×");
     });
 
-    it("renders empty state when no aliases are provided", () => {
+    it("renders empty state when no aliases are provided @T68199df7", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexAliasesSection, {
           aliases: [],
@@ -43,7 +43,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain("New alias name...");
     });
 
-    it("renders aliases list when provided", () => {
+    it("renders aliases list when provided @Tfa7200b1", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexAliasesSection, {
           aliases: [
@@ -63,7 +63,7 @@ describe("CodexEditorSections Subcomponents", () => {
   });
 
   describe("CodexTagItem & CodexTagsSection", () => {
-    it("renders tag item", () => {
+    it("renders tag item @T940c1a22", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexTagItem, {
           tag: { id: "t1", name: "Protagonist" },
@@ -74,7 +74,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain('aria-label="Remove tag Protagonist"');
     });
 
-    it("renders empty tags state", () => {
+    it("renders empty tags state @Tbcec8d47", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexTagsSection, {
           tags: [],
@@ -88,7 +88,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain("No tags added yet.");
     });
 
-    it("renders tags list when provided", () => {
+    it("renders tags list when provided @Tacc0a7e9", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexTagsSection, {
           tags: [{ id: "t1", name: "Main Tag" }],
@@ -104,7 +104,7 @@ describe("CodexEditorSections Subcomponents", () => {
   });
 
   describe("CodexRelationsSection & Cards", () => {
-    it("renders source relation card fallback targetEntryId when targetEntry is missing", () => {
+    it("renders source relation card fallback targetEntryId when targetEntry is missing @Tb1fe9662", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexSourceRelationCard, {
           relation: {
@@ -120,7 +120,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain("A close friendship");
     });
 
-    it("renders target relation card with fallback sourceEntryId", () => {
+    it("renders target relation card with fallback sourceEntryId @T9cc04686", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexTargetRelationCard, {
           relation: {
@@ -134,7 +134,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain("← entry-88");
     });
 
-    it("renders empty relations message when no relations are passed", () => {
+    it("renders empty relations message when no relations are passed @T6e7beee6", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexRelationsSection, {
           sourceRelations: [],
@@ -146,7 +146,7 @@ describe("CodexEditorSections Subcomponents", () => {
   });
 
   describe("CodexProgressionsSection & Card", () => {
-    it("renders progression card mode and description", () => {
+    it("renders progression card mode and description @Tb1ddf5ec", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexProgressionCard, {
           progression: {
@@ -160,7 +160,7 @@ describe("CodexEditorSections Subcomponents", () => {
       expect(html).toContain("Gained magical sword in chapter 2");
     });
 
-    it("renders empty progressions message", () => {
+    it("renders empty progressions message @T640decdc", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexProgressionsSection, {
           progressions: [],

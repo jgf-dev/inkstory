@@ -7,8 +7,8 @@ import {
   tidyInterpolatedText,
 } from "../src/lib/prompts";
 
-describe("prompt interpolate (STO-1158)", () => {
-  it("substitutes closed-catalog tokens", () => {
+describe("prompt interpolate (STO-1158) @S6eb14ce4", () => {
+  it("substitutes closed-catalog tokens @T2c4c3044", () => {
     const result = interpolate("Hello {{novel.title}} / {{scene.title}}", {
       "novel.title": "Storm",
       "scene.title": "Quay",
@@ -18,25 +18,25 @@ describe("prompt interpolate (STO-1158)", () => {
     expect(result.unknownTokens).toEqual([]);
   });
 
-  it("leaves unknown tokens in place and reports them", () => {
+  it("leaves unknown tokens in place and reports them @T89875025", () => {
     const result = interpolate("X {{custom.var}} Y", { "novel.title": "A" });
     expect(result.text).toContain("{{custom.var}}");
     expect(result.unknownTokens).toEqual(["custom.var"]);
   });
 
-  it("treats undefined bindings as unresolved (keeps raw token)", () => {
+  it("treats undefined bindings as unresolved (keeps raw token) @T4ec2cc61", () => {
     const result = interpolate("{{scene.summary}}", {});
     expect(result.text).toBe("{{scene.summary}}");
     expect(result.unresolved).toContain("scene.summary");
   });
 
-  it("allows empty-string bindings (optional sections)", () => {
+  it("allows empty-string bindings (optional sections) @Td884931e", () => {
     const result = interpolate("Beat:{{beat.text}}:end", { "beat.text": "" });
     expect(result.text).toBe("Beat::end");
     expect(result.unresolved).toEqual([]);
   });
 
-  it("tidy removes empty beat/summary/prose blocks", () => {
+  it("tidy removes empty beat/summary/prose blocks @T5af057be", () => {
     const raw = [
       "Intro",
       "",
@@ -52,7 +52,7 @@ describe("prompt interpolate (STO-1158)", () => {
   });
 });
 
-describe("renderDefaultScenePrompt parity with historical prompts", () => {
+describe("renderDefaultScenePrompt parity with historical prompts @S7659a605", () => {
   const base = {
     mode: "continuation" as const,
     novelTitle: "Storm Tide",
@@ -67,7 +67,7 @@ describe("renderDefaultScenePrompt parity with historical prompts", () => {
       "<codex_context>\n<story_bible>\n<entity type='CHARACTER'>Mara</entity>\n</story_bible>\n</codex_context>",
   };
 
-  it("embeds codex + pov/tense in system message", () => {
+  it("embeds codex + pov/tense in system message @Tb40afe45", () => {
     const { messages } = renderDefaultScenePrompt(base);
     expect(messages).toHaveLength(2);
     expect(messages[0].role).toBe("system");
@@ -78,7 +78,7 @@ describe("renderDefaultScenePrompt parity with historical prompts", () => {
     expect(messages[1].content).not.toContain("Beat to realize");
   });
 
-  it("includes beat text for beat_expansion", () => {
+  it("includes beat text for beat_expansion @T10e96913", () => {
     const { messages, joined } = renderDefaultScenePrompt({
       ...base,
       mode: "beat_expansion",
@@ -90,7 +90,7 @@ describe("renderDefaultScenePrompt parity with historical prompts", () => {
     expect(joined).toContain("--- user ---");
   });
 
-  it("truncates overlong prose from the tail", () => {
+  it("truncates overlong prose from the tail @Te9d1f061", () => {
     const long = "a".repeat(12_000);
     const { messages } = renderDefaultScenePrompt({
       ...base,
@@ -101,14 +101,14 @@ describe("renderDefaultScenePrompt parity with historical prompts", () => {
     expect(messages[1].content).toContain("a".repeat(8000));
   });
 
-  it("buildSceneBindings covers the frozen catalog", () => {
+  it("buildSceneBindings covers the frozen catalog @T82444151", () => {
     const bindings = buildSceneBindings(base);
     expect(bindings["novel.title"]).toBe("Storm Tide");
     expect(bindings["scene.pov"]).toBe("third person limited");
     expect(bindings.mode).toBe("continuation");
   });
 
-  it("renderPrompt concatenates adjacent same-role parts", () => {
+  it("renderPrompt concatenates adjacent same-role parts @Tb76dccaa", () => {
     const rendered = renderPrompt(
       [
         { role: "system", body: "A {{novel.title}}" },
@@ -123,13 +123,13 @@ describe("renderDefaultScenePrompt parity with historical prompts", () => {
     expect(rendered.messages[1].content).toBe("C");
   });
 
-  it("treats null bindings as unresolved", () => {
+  it("treats null bindings as unresolved @T70d3d494", () => {
     const result = interpolate("{{scene.summary}}", { "scene.summary": null as any });
     expect(result.text).toBe("{{scene.summary}}");
     expect(result.unresolved).toContain("scene.summary");
   });
 
-  it("checks catalog tokens and emptyBindings", async () => {
+  it("checks catalog tokens and emptyBindings @Tee45dcb2", async () => {
     const { isPromptVariableToken, emptyBindings } = await import("../src/lib/prompts/catalog");
     expect(isPromptVariableToken("novel.title")).toBe(true);
     expect(isPromptVariableToken("invalid.token")).toBe(false);

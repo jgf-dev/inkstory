@@ -38,7 +38,7 @@ describe("ProgressionEngine (STO-1153)", () => {
   ]);
 
   describe("reading order comparison", () => {
-    it("orders by act, then chapter, then scene position", () => {
+    it("orders by act, then chapter, then scene position @T550e35a1", () => {
       expect(ProgressionEngine.compareReadingOrder(s1, s2)).toBeLessThan(0);
       expect(ProgressionEngine.compareReadingOrder(s2, s3)).toBeLessThan(0);
       expect(ProgressionEngine.compareReadingOrder(s3, s4)).toBeLessThan(0);
@@ -47,7 +47,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(ProgressionEngine.isAtOrBefore(s4, s2)).toBe(false);
     });
 
-    it("breaks ties by sceneId when act, chapter, and scene positions are equal", () => {
+    it("breaks ties by sceneId when act, chapter, and scene positions are equal @T206eaabc", () => {
       const left = scene("scene-b", 0, 0, 0);
       const right = scene("scene-a", 0, 0, 0);
       expect(ProgressionEngine.compareReadingOrder(left, right)).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       }),
     ];
 
-    it("at scene 1 includes only progressions from scenes <= scene 1", () => {
+    it("at scene 1 includes only progressions from scenes <= scene 1 @T04de1a08", () => {
       const result = ProgressionEngine.resolveAtScene({
         baseDescription: "Base",
         currentScene: s1,
@@ -95,7 +95,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.description).toBe("Base\nFrom scene 1");
     });
 
-    it("at scene 2 includes scenes 1-2 and excludes later scenes", () => {
+    it("at scene 2 includes scenes 1-2 and excludes later scenes @Tf83cd299", () => {
       const result = ProgressionEngine.resolveAtScene({
         baseDescription: "Base",
         currentScene: s2,
@@ -109,13 +109,13 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.appliedProgressionIds).not.toContain("p-s4");
     });
 
-    it("excludes progressions from later scenes even when listed first", () => {
+    it("excludes progressions from later scenes even when listed first @T300e1a77", () => {
       const shuffled = [progressions[3], progressions[2], progressions[0], progressions[1]];
       const filtered = ProgressionEngine.filterAndSortForScene(s2, sceneOrderById, shuffled);
       expect(filtered.map((p) => p.id)).toEqual(["p-s1", "p-s2"]);
     });
 
-    it("skips progressions whose scene is missing from the reading-order map", () => {
+    it("skips progressions whose scene is missing from the reading-order map @T9525c9af", () => {
       const withOrphan = [
         ...progressions,
         progression({
@@ -131,7 +131,7 @@ describe("ProgressionEngine (STO-1153)", () => {
   });
 
   describe("addition vs replacement modes", () => {
-    it("ADDITION appends to the base description", () => {
+    it("ADDITION appends to the base description @T596a44c9", () => {
       const result = ProgressionEngine.applyProgressions("Base bio", [
         progression({
           id: "a1",
@@ -143,7 +143,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.description).toBe("Base bio\nLearned swordcraft");
     });
 
-    it("REPLACEMENT replaces the base description", () => {
+    it("REPLACEMENT replaces the base description @T2330add7", () => {
       const result = ProgressionEngine.applyProgressions("Base bio", [
         progression({
           id: "r1",
@@ -155,7 +155,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.description).toBe("Now a wanted fugitive");
     });
 
-    it("does not append a newline when an ADDITION fragment is empty", () => {
+    it("does not append a newline when an ADDITION fragment is empty @T91084319", () => {
       const result = ProgressionEngine.applyProgressions("Base bio", [
         progression({
           id: "empty",
@@ -168,7 +168,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.appliedProgressionIds).toEqual(["empty"]);
     });
 
-    it("REPLACEMENT with an empty description clears the text", () => {
+    it("REPLACEMENT with an empty description clears the text @Td1964210", () => {
       const result = ProgressionEngine.applyProgressions("Base bio", [
         progression({
           id: "wipe",
@@ -181,7 +181,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.appliedProgressionIds).toEqual(["wipe"]);
     });
 
-    it("coalesces a nullish base description before applying additions", () => {
+    it("coalesces a nullish base description before applying additions @T202158ab", () => {
       const result = ProgressionEngine.applyProgressions(null as unknown as string, [
         progression({
           id: "a1",
@@ -193,7 +193,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.description).toBe("Only this");
     });
 
-    it("replacement after additions discards prior text; later additions append again", () => {
+    it("replacement after additions discards prior text; later additions append again @T8302d75d", () => {
       const result = ProgressionEngine.resolveAtScene({
         baseDescription: "Quiet archivist",
         currentScene: s3,
@@ -226,7 +226,7 @@ describe("ProgressionEngine (STO-1153)", () => {
   });
 
   describe("multiple progressions chronological order", () => {
-    it("applies same-scene progressions by position ascending", () => {
+    it("applies same-scene progressions by position ascending @Td276a056", () => {
       const result = ProgressionEngine.resolveAtScene({
         baseDescription: "Base",
         currentScene: s1,
@@ -260,7 +260,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.description).toBe("Base\nFirst\nMiddle\nSecond");
     });
 
-    it("orders across scenes by reading order before position", () => {
+    it("orders across scenes by reading order before position @Td5882c10", () => {
       const result = ProgressionEngine.resolveAtScene({
         baseDescription: "",
         currentScene: s3,
@@ -294,7 +294,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(result.description).toBe("A\nB\nC");
     });
 
-    it("uses stable id tie-break when position is equal", () => {
+    it("uses stable id tie-break when position is equal @T3daab9ec", () => {
       const filtered = ProgressionEngine.filterAndSortForScene(s1, sceneOrderById, [
         progression({
           id: "z-id",
@@ -315,7 +315,7 @@ describe("ProgressionEngine (STO-1153)", () => {
     });
   });
   describe("buildSceneOrderMap", () => {
-    it("indexes rows by sceneId", () => {
+    it("indexes rows by sceneId @T824731f8", () => {
       const map = ProgressionEngine.buildSceneOrderMap([s1, s2, s3]);
       expect(map.size).toBe(3);
       expect(map.get("scene-1")).toEqual(s1);
@@ -323,7 +323,7 @@ describe("ProgressionEngine (STO-1153)", () => {
       expect(map.get("missing")).toBeUndefined();
     });
 
-    it("last row wins when the same sceneId appears twice", () => {
+    it("last row wins when the same sceneId appears twice @Tfbe6558f", () => {
       const first = scene("scene-1", 0, 0, 0);
       const second = scene("scene-1", 9, 9, 9);
       const map = ProgressionEngine.buildSceneOrderMap([first, second]);
