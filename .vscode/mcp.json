@@ -3,7 +3,7 @@
     "code-review-graph": {
       "command": "uv",
       "args": ["run", "code-review-graph", "serve"],
-      "cwd": "/mnt/1tb-nvme/gitext/web/inkstory",
+      "cwd": "${workspaceFolder}",
       "type": "stdio"
     }
   }

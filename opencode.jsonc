@@ -7,8 +7,6 @@
         "run",
         "code-review-graph",
         "serve",
-        "--repo",
-        "/mnt/1tb-nvme/gitext/web/inkstory",
       ],
     },
   },
