@@ -17,7 +17,7 @@ import {
 import { plainTextFromDoc } from "../src/lib/writing/tiptap";
 import { countWords } from "../src/lib/writing/word-count";
 
-describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, () => {
+describe("Writing Service (outline, scenes, attachments) @S35ace4a4", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const otherUserId = crypto.randomUUID();
@@ -76,7 +76,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     }
   });
 
-  it("creates act → chapter → scene with defaults and positions", async () => {
+  it("creates act → chapter → scene with defaults and positions @T9b37e2b8", async () => {
     const act = await createOutlineNode(userId, novelId, { kind: "act" });
     expect(act.kind).toBe("act");
     expect((act.node as { title: string }).title).toBe("New Act");
@@ -99,7 +99,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     expect(sceneRow.content).toBe("");
   });
 
-  it("rejects invalid outline creates", async () => {
+  it("rejects invalid outline creates @Tc2e23af4", async () => {
     await expect(createOutlineNode(userId, novelId, { kind: "chapter" })).rejects.toThrow(
       /Chapters require an act id/,
     );
@@ -111,7 +111,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     );
   });
 
-  it("returns a nested outline with word-count totals", async () => {
+  it("returns a nested outline with word-count totals @T834c70bb", async () => {
     // Give the scene some content through updateScene (also covers word count).
     const updated = await updateScene(userId, sceneId, {
       content: "Mara climbed the rigging while the storm rolled in.",
@@ -127,7 +127,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     expect(outline.acts[0].chapters[0].scenes[0].wordCount).toBe(updated.wordCount);
   });
 
-  it("renames and moves outline nodes with sibling swaps", async () => {
+  it("renames and moves outline nodes with sibling swaps @T081ef34f", async () => {
     await renameOutlineNode(userId, novelId, { kind: "act", id: actId, title: "Act I" });
     const renamed = await createOutlineNode(userId, novelId, { kind: "act", title: "Act II" });
     const secondActId = (renamed.node as { id: string }).id;
@@ -157,7 +157,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     await moveOutlineNode(userId, novelId, { kind: "act", id: secondActId, direction: "down" });
   });
 
-  it("moves an outline node to an absolute sibling index in one step", async () => {
+  it("moves an outline node to an absolute sibling index in one step @T3590bb1c", async () => {
     const third = await createOutlineNode(userId, novelId, { kind: "act", title: "Act III" });
     const thirdId = (third.node as { id: string }).id;
 
@@ -211,7 +211,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     }
   });
 
-  it("computes act positions per novel, not across novels", async () => {
+  it("computes act positions per novel, not across novels @T5178e602", async () => {
     const ts = await now();
     const novelA = `ws-pos-a-${runId}`;
     const novelB = `ws-pos-b-${runId}`;
@@ -234,7 +234,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     expect((b0.node as { position: number }).position).toBe(0);
   });
 
-  it("orders equal-position siblings by createdAt then id in reads and moves", async () => {
+  it("orders equal-position siblings by createdAt then id in reads and moves @T0d535651", async () => {
     const tieNovel = `ws-tie-${runId}`;
     const base = await now();
     await db.orm.public.Novel.create({
@@ -272,7 +272,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     expect(outline.acts.map((a) => a.position)).toEqual([0, 1, 2]);
   });
 
-  it("rename/move rejects nodes outside the novel", async () => {
+  it("rename/move rejects nodes outside the novel @Tc7579025", async () => {
     await expect(
       renameOutlineNode(userId, novelId, { kind: "act", id: "nope", title: "X" }),
     ).rejects.toThrow(/not found in this novel/);
@@ -281,7 +281,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     ).rejects.toThrow(/do not have access/);
   });
 
-  it("loads the editor scene with breadcrumbs", async () => {
+  it("loads the editor scene with breadcrumbs @Tbc59e684", async () => {
     const editor = await getSceneForEditor(userId, sceneId);
     expect(editor.novelId).toBe(novelId);
     expect(editor.chapterTitle).toBe("Chapter One");
@@ -293,7 +293,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     await expect(getSceneForEditor(otherUserId, sceneId)).rejects.toThrow(/do not have access/);
   });
 
-  it("updates scene metadata with validation", async () => {
+  it("updates scene metadata with validation @T76c0ac74", async () => {
     const updated = await updateScene(userId, sceneId, {
       pov: "FIRST",
       tense: "PRESENT",
@@ -317,7 +317,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     );
   });
 
-  it("dual-writes contentDoc and creates revision snapshots", async () => {
+  it("dual-writes contentDoc and creates revision snapshots @T9239c2d1", async () => {
     const doc = {
       type: "doc",
       content: [
@@ -359,7 +359,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     expect(plainTextFromDoc(plain.contentDoc)).toBe("Plain overwrite after rich.");
   });
 
-  it("loads a single revision detail", async () => {
+  it("loads a single revision detail @Tbea55c89", async () => {
     const revisions = await listSceneRevisions(userId, sceneId, 5);
     expect(revisions.length).toBeGreaterThan(0);
     const detail = await getSceneRevision(userId, sceneId, revisions[0].id);
@@ -368,7 +368,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     await expect(getSceneRevision(userId, sceneId, "no-such")).rejects.toThrow(/not found/);
   });
 
-  it("restores a revision after snapshotting the live scene", async () => {
+  it("restores a revision after snapshotting the live scene @T781cad61", async () => {
     // Ensure at least one content revision exists to restore.
     const before = await updateScene(userId, sceneId, {
       content: "Version A alpha",
@@ -397,7 +397,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     await expect(restoreSceneRevision(userId, sceneId, "missing-rev")).rejects.toThrow(/not found/);
   });
 
-  it("checkpoints the stored scene as a MANUAL revision without changing it", async () => {
+  it("checkpoints the stored scene as a MANUAL revision without changing it @Tcbd0a481", async () => {
     const live = await updateScene(userId, sceneId, { content: "Checkpoint me" });
     const revision = await checkpointScene(userId, sceneId);
     expect(revision.reason).toBe("MANUAL");
@@ -409,7 +409,7 @@ describe("Writing Service (outline, scenes, attachments)", { timeout: 30_000 }, 
     await expect(checkpointScene(otherUserId, sceneId)).rejects.toThrow(/do not have access/);
   });
 
-  it("soft-deletes scenes, cascading chapters and acts", async () => {
+  it("soft-deletes scenes, cascading chapters and acts @Teb2f9b9c", async () => {
     const scene = await createOutlineNode(userId, novelId, { kind: "scene", parentId: chapterId });
     const extraSceneId = (scene.node as { id: string }).id;
 

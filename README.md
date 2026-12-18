@@ -115,7 +115,24 @@ bun run deploy                  # deploy primary app via vinext-cloudflare
 bun run cf-typegen              # regenerate .cloudflare/types
 ```
 
-Store all secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`) as Cloudflare Worker secrets — never in plaintext `cloudflare.config.ts` bindings or `NEXT_PUBLIC_*` variables.
+Store all secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`, `TOOLS_OPENROUTER_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`) as Cloudflare Worker secrets — never in plaintext `cloudflare.config.ts` bindings or `NEXT_PUBLIC_*` variables.
+
+### Observability targets & mode overrides
+
+`cloudflare.config.ts` configures Cloudflare Workers Observability with query-string redaction (`redactQueryString: true`, preventing Supabase auth `code`/`token_hash` and search queries from leaking into logs or traces), invocation logs (`invocationLogs: true`), Workers Issues (`issues.enabled: true`), and 20% trace head sampling (`traces.headSamplingRate: 0.2`).
+
+Telemetry routing switches automatically based on the Cloudflare build context (`isPreview` and `mode`):
+
+- **Production** (`!isPreview` with `mode` unset or `"production"`): disables Cloudflare-managed log/trace persistence (`persist: false`) and exports exclusively to the account-level Cloudflare Observability OTLP destinations below.
+- **Preview & non-production modes** (`isPreview: true` or `--mode` set to `preview`/`development`/etc.): clears external `destinations` (`[]`) and enables `persist: true` so preview telemetry stays inspectable in the Cloudflare dashboard without polluting production sinks.
+
+Required account-level Cloudflare Observability Destinations (provisioned under **Workers & Pages → Observability → Destinations** before deploying production):
+
+| Destination slug | Signal | Target    |
+| ---------------- | ------ | --------- |
+| `newr`           | Logs   | New Relic |
+| `sentry`         | Logs   | Sentry    |
+| `sentry-traces`  | Traces | Sentry    |
 
 ## Project layout
 
@@ -128,7 +145,9 @@ prisma/
 ├── contract.json / contract.d.ts # Emitted contract artifacts
 └── seed.ts                       # Demo fixtures + SYSTEM_DEFAULT prompts
 scripts/
-└── test-db.ts                    # Disposable Postgres 17 + Prisma update + Vitest runner
+├── prepare-test-database.ts      # Shared .env.test + loopback guard + disposable Postgres 17 bootstrap
+├── test-db.ts                    # Disposable Postgres 17 + Prisma update + Vitest runner
+└── test-e2e.ts                   # Isolated test DB + seed + Playwright live-browser runner
 src/
 ├── proxy.ts                      # Supabase session refresh boundary (not middleware.ts)
 ├── app/
@@ -265,7 +284,7 @@ bun run test:e2e:ui       # live browser suite, interactive Playwright UI
 bun run test:e2e -- --grep "Story Codex"  # filter specs with any Playwright CLI option
 ```
 
-The E2E runner loads **only** `.env.test`, starts or reuses the disposable local Postgres, applies the Prisma contract, seeds fixtures, and starts a dedicated app server on `localhost:3100`. It never reuses the normal dev server on port 3000 or inherits its database credentials. Authenticated specs use fresh user identities through the non-production `e2e-user` auth shim (`NEXT_PUBLIC_E2E=true`). The suite runs in vinext's Node dev runtime so local Postgres uses its singleton client; production Cloudflare configuration is unchanged.
+The E2E runner loads **only** `.env.test`, starts or reuses the disposable local Postgres, applies the Prisma contract, seeds fixtures, and starts a dedicated app server on `localhost:3100`. It never reuses the normal dev server on port 3000 or inherits local database credentials or external API secrets. Authenticated specs use fresh user identities through the non-production `e2e-user` auth shim (`NEXT_PUBLIC_E2E=true`). The suite runs in vinext's Node dev runtime so local Postgres uses its singleton client; production Cloudflare configuration is unchanged.
 
 Playwright always uses its version-matched bundled Chromium, avoiding broken system-Chrome installations. Failure screenshots, traces, and the HTML report are written to `test-results/` and `playwright-report/`. The CI `e2e` job runs the same command with Postgres 17 and uploads those artifacts on failure.
 

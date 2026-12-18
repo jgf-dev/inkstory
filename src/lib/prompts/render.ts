@@ -8,7 +8,7 @@ import type { PromptPart, RenderedPrompt, ScenePromptBindingInput } from "./type
  * Builds closed-catalog bindings from scene generation inputs.
  * Truncates scene prose the same way historical buildSceneMessages did.
  */
-export function buildSceneBindings(input: ScenePromptBindingInput): PromptBindings {
+export function buildSceneBindings(input: ScenePromptBindingInput<string>): PromptBindings {
   const maxChars = input.maxContentChars ?? DEFAULT_MAX_CONTENT_CHARS;
   const prose =
     input.sceneContent.length > maxChars

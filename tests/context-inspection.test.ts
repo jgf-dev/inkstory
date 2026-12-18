@@ -41,8 +41,8 @@ function context(entries: AssembledContextEntry[]): AssembledContext {
   };
 }
 
-describe("request-time post-budget inspection telemetry", () => {
-  it("accounts for all sources using formatted, resolved entries, with wrapper separate", () => {
+describe("request-time post-budget inspection telemetry @Sc5adfdb2", () => {
+  it("accounts for all sources using formatted, resolved entries, with wrapper separate @T5082c41b", () => {
     const input = context([
       entry("m", "manual"),
       entry("a", "always"),
@@ -78,7 +78,7 @@ describe("request-time post-budget inspection telemetry", () => {
     expect(result.inspection.formattedContext).toContain("&amp; &lt;friend&gt; 漢字");
   });
 
-  it("measures precisely the post-budget blocks Generate formats, never dropped or pre-truncation text", () => {
+  it("measures precisely the post-budget blocks Generate formats, never dropped or pre-truncation text @T1472c0f1", () => {
     const input = context([
       entry("huge", "always", "Long description. ".repeat(2000)),
       entry("dropped", "relation"),
@@ -100,7 +100,7 @@ describe("request-time post-budget inspection telemetry", () => {
     );
   });
 
-  it("keeps zero source counts and wrapper overhead for empty contexts and too-small budgets", () => {
+  it("keeps zero source counts and wrapper overhead for empty contexts and too-small budgets @T4ab98306", () => {
     for (const input of [context([]), context([entry("a", "always")])]) {
       const { inspection } = inspectAssembledContext(input, 0);
       expect(inspection.context.entries).toEqual([]);

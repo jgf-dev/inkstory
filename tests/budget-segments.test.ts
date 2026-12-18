@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { computeTokenBudgetBar, formatBudgetSummary } from "../src/lib/codex/budget-segments";
 
-describe("token budget bar segment math (JGF-128)", () => {
-  it("lays out segments as true proportions of the budget with the buffer as remainder", () => {
+describe("token budget bar segment math (JGF-128) @S07298be6", () => {
+  it("lays out segments as true proportions of the budget with the buffer as remainder @Tf61b70d2", () => {
     const model = computeTokenBudgetBar(
       [
         { id: "seed", tokens: 1000 },
@@ -24,7 +24,7 @@ describe("token budget bar segment math (JGF-128)", () => {
     expect(total).toBeCloseTo(100);
   });
 
-  it("handles an empty budget as 100% buffer", () => {
+  it("handles an empty budget as 100% buffer @T162efd55", () => {
     const model = computeTokenBudgetBar(
       [
         { id: "seed", tokens: 0 },
@@ -39,7 +39,7 @@ describe("token budget bar segment math (JGF-128)", () => {
     expect(model.segments.every((s) => s.pct === 0)).toBe(true);
   });
 
-  it("caps the bar at 100% with a destructive overflow band when over budget", () => {
+  it("caps the bar at 100% with a destructive overflow band when over budget @T3f2ab9e9", () => {
     // 8000 demanded against a 4000 budget: overflow share = 50% of the bar.
     const model = computeTokenBudgetBar(
       [
@@ -64,21 +64,21 @@ describe("token budget bar segment math (JGF-128)", () => {
     expect(total).toBeCloseTo(100);
   });
 
-  it("treats exactly-at-budget as full but not over budget", () => {
+  it("treats exactly-at-budget as full but not over budget @T3ea526a3", () => {
     const model = computeTokenBudgetBar([{ id: "seed", tokens: 4000 }], 4000);
     expect(model.overBudget).toBe(false);
     expect(model.usedPct).toBe(100);
     expect(model.bufferPct).toBe(0);
   });
 
-  it("sanitizes negative/NaN input and defaults the budget to 4000", () => {
+  it("sanitizes negative/NaN input and defaults the budget to 4000 @T50f1c142", () => {
     const model = computeTokenBudgetBar([{ id: "seed", tokens: Number.NaN }], Number.NaN);
     expect(model.maxTokens).toBe(4000);
     expect(model.usedTokens).toBe(0);
     expect(model.bufferPct).toBe(100);
   });
 
-  it("formats the summary label", () => {
+  it("formats the summary label @T032073fe", () => {
     const model = computeTokenBudgetBar([{ id: "seed", tokens: 1234 }], 4000);
     expect(formatBudgetSummary(model)).toBe("1,234 / 4,000 tokens");
   });

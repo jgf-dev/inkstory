@@ -20,20 +20,20 @@ const outline = {
   totals: { acts: 2, chapters: 2, scenes: 2, words: 0 },
 } as NovelOutline;
 
-describe("isSceneUnderNode", () => {
-  it("matches the scene itself", () => {
+describe("isSceneUnderNode @Sc0e4fecb", () => {
+  it("matches the scene itself @T5e35f9ae", () => {
     expect(isSceneUnderNode(outline, "scene", "s1", "s1")).toBe(true);
     expect(isSceneUnderNode(outline, "scene", "s2", "s1")).toBe(false);
   });
-  it("matches scenes under a deleted chapter", () => {
+  it("matches scenes under a deleted chapter @Td743fb01", () => {
     expect(isSceneUnderNode(outline, "chapter", "c1", "s1")).toBe(true);
     expect(isSceneUnderNode(outline, "chapter", "c2", "s1")).toBe(false);
   });
-  it("matches scenes under a deleted act", () => {
+  it("matches scenes under a deleted act @T4b69b8bb", () => {
     expect(isSceneUnderNode(outline, "act", "a1", "s2")).toBe(true);
     expect(isSceneUnderNode(outline, "act", "a2", "s2")).toBe(false);
   });
-  it("returns false for scenes missing from the outline", () => {
+  it("returns false for scenes missing from the outline @T45debcb2", () => {
     expect(isSceneUnderNode(outline, "act", "a1", "ghost")).toBe(false);
   });
 });

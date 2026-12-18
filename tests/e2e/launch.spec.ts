@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { advanceOnboardingToBookStep, authenticateAsNewUser, launchUser } from "./helpers";
+import {
+  advanceOnboardingToBookStep,
+  authenticateAndSeedSample,
+  authenticateAsNewUser,
+  launchUser,
+} from "./helpers";
 
 /**
  * Launch QA (audit phase 5): public landing page → authenticated onboarding →
@@ -11,7 +16,7 @@ import { advanceOnboardingToBookStep, authenticateAsNewUser, launchUser } from "
  * so quota state never leaks between specs.
  */
 test.describe("Launch flow", () => {
-  test("landing page renders hero, features, pricing, and FAQ for anonymous visitors", async ({
+  test("landing page renders hero, features, pricing, and FAQ for anonymous visitors @T65d6ca31", async ({
     page,
   }) => {
     await page.goto("/");
@@ -39,7 +44,7 @@ test.describe("Launch flow", () => {
     await expect(faq).toContainText("What exactly is the Codex?");
   });
 
-  test("authenticated: onboarding wizard seeds a sample bible and links into codex", async ({
+  test("authenticated: onboarding wizard seeds a sample bible and links into codex @T5d8d5a0b", async ({
     context,
     page,
   }) => {
@@ -66,7 +71,7 @@ test.describe("Launch flow", () => {
     await expect(page.getByTestId("codex-entry-list")).toContainText("Mara Vance");
   });
 
-  test("authenticated: novel creation via dashboard modal refreshes the list", async ({
+  test("authenticated: novel creation via dashboard modal refreshes the list @T3ea1bbe3", async ({
     context,
     page,
   }) => {
@@ -90,19 +95,12 @@ test.describe("Launch flow", () => {
     await expect(wizard).toBeHidden();
   });
 
-  test("authenticated: codex linking — create entry and open the relation editor", async ({
+  test("authenticated: codex linking — create entry and open the relation editor @T1448504c", async ({
     context,
     page,
   }) => {
-    const user = launchUser(randomUUID());
-    await authenticateAsNewUser(context, user.id, user.email);
-
     // Book-scoped entries need a novel: seed the sample bible via onboarding.
-    await page.goto("/dashboard");
-    const wizard = page.getByTestId("onboarding-wizard");
-    await advanceOnboardingToBookStep(page);
-    await wizard.getByRole("button", { name: /Seed a sample fantasy bible/ }).click();
-    await expect(wizard).toContainText("Meet your writing desk");
+    await authenticateAndSeedSample(context, page);
 
     await page.goto("/dashboard/codex");
 

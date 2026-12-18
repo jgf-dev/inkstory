@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { ProgressionTimelineDrawer } from "../src/app/dashboard/novels/[id]/_components/ProgressionTimelineDrawer";
 import type { NovelOutline } from "../src/lib/writing/service";

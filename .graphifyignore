@@ -1,0 +1,10 @@
+.agents/
+.cloudflare/
+.codeql-db/
+.next/
+.vinext/
+dist/
+node_modules/
+playwright-report/
+test_results/
+docs/

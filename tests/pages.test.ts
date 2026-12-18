@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const mockRedirect = vi.fn();
 const mockPush = vi.fn();
@@ -98,24 +98,82 @@ describe("Pages & Server Components", () => {
   });
 
   describe("RootLayout", () => {
-    it("renders children wrapped in html and body tags with metadata", async () => {
+    const analyticsEnv = {
+      NEXT_PUBLIC_BETTERSTACK_TOKEN: "TKXW6BinG9JpyjaRroQaZvnM",
+      NEXT_PUBLIC_GTM_ID: "GTM-5GXSJ933",
+    };
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    async function renderRootLayout(
+      env: Record<string, string>,
+      child: React.ReactElement = React.createElement("div", null, "Content"),
+    ) {
+      for (const [key, value] of Object.entries(env)) {
+        vi.stubEnv(key, value);
+      }
       const { default: RootLayout, metadata } = await import("../src/app/layout");
+      const html = renderToStaticMarkup(React.createElement(RootLayout, { children: child }));
+      return { html, metadata };
+    }
+
+    function expectNoAnalyticsScripts(html: string) {
+      expect(html).not.toContain("betterstack-init");
+      expect(html).not.toContain("gtm-init");
+      expect(html).not.toContain("googletagmanager.com");
+    }
+
+    it("renders children wrapped in html and body tags with metadata and omits analytics in test env @T17842dc8", async () => {
+      const { html, metadata } = await renderRootLayout(
+        analyticsEnv,
+        React.createElement("div", { id: "child-test" }, "Hello InkStory"),
+      );
+
       expect(metadata.title).toBe("InkStory");
       expect(metadata.description).toBeDefined();
-
-      const element = React.createElement(RootLayout, {
-        children: React.createElement("div", { id: "child-test" }, "Hello InkStory"),
-      });
-      const html = renderToStaticMarkup(element);
-
       expect(html).toContain('lang="en"');
       expect(html).toContain("Hello InkStory");
       expect(html).toContain("child-test");
+      expectNoAnalyticsScripts(html);
+    });
+
+    it("injects the Better Stack and GTM scripts in production when configured and not in E2E @T535f471f", async () => {
+      const { html } = await renderRootLayout({
+        ...analyticsEnv,
+        NODE_ENV: "production",
+        NEXT_PUBLIC_BETTERSTACK_ENV: "preview",
+      });
+
+      for (const expected of [
+        'id="betterstack-init"',
+        "https://betterstack.net/b.js?t=",
+        '"TKXW6BinG9JpyjaRroQaZvnM"',
+        'environment:"preview"',
+        'id="gtm-init"',
+        "https://www.googletagmanager.com/gtm.js?id=",
+        '"GTM-5GXSJ933"',
+      ]) {
+        expect(html).toContain(expected);
+      }
+      expect(html).not.toContain("googletagmanager.com/ns.html");
+      expect(html).not.toContain("<noscript>");
+    });
+
+    it("omits Better Stack and GTM scripts when NEXT_PUBLIC_E2E is true even in production @Tefdbe581", async () => {
+      const { html } = await renderRootLayout({
+        ...analyticsEnv,
+        NODE_ENV: "production",
+        NEXT_PUBLIC_E2E: "true",
+      });
+
+      expectNoAnalyticsScripts(html);
     });
   });
 
   describe("HomePage (src/app/page.tsx)", () => {
-    it("renders landing page with login and signup links when unauthenticated", async () => {
+    it("renders landing page with login and signup links when unauthenticated @T567b96cf", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: Home } = await import("../src/app/page");
@@ -126,10 +184,13 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("Write your novel. Your story bible writes with you.");
       expect(html).toContain('href="/login"');
       expect(html).toContain('href="/signup"');
+      expect(html).toContain('href="/waitlist"');
+      expect(html).toContain('href="/tools/character-name-generator"');
+      expect(html).toContain('href="/tools/story-trope-generator"');
       expect(html).not.toContain('href="/dashboard"');
     });
 
-    it("renders landing page with dashboard link when user is authenticated", async () => {
+    it("renders landing page with dashboard link when user is authenticated @T5fb83e8a", async () => {
       mockGetUser.mockResolvedValue({
         data: {
           user: { id: "user-123", email: "auth@inkstory.local" },
@@ -148,7 +209,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("DashboardPage (src/app/dashboard/page.tsx)", () => {
-    it("redirects to /login when user is unauthenticated", async () => {
+    it("redirects to /login when user is unauthenticated @Tbc2dd52b", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: DashboardPage } = await import("../src/app/dashboard/page");
@@ -157,7 +218,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("syncs user, queries stats, and renders metrics when user is authenticated", async () => {
+    it("syncs user, queries stats, and renders metrics when user is authenticated @Tdbeec911", async () => {
       const mockUser = {
         id: "00000000-0000-0000-0000-000000000001",
         email: "seed@inkstory.local",
@@ -186,7 +247,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("serializes novels/series/entries to plain JSON props for CodexManager", async () => {
+    it("serializes novels/series/entries to plain JSON props for CodexManager @Tb495fcb4", async () => {
       const mockUser = {
         id: "00000000-0000-0000-0000-000000000001",
         email: "seed@inkstory.local",
@@ -254,7 +315,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("LoginPage (src/app/login/page.tsx)", () => {
-    it("redirects to /dashboard if user is already authenticated", async () => {
+    it("redirects to /dashboard if user is already authenticated @T46b310c1", async () => {
       mockGetUser.mockResolvedValue({
         data: { user: { id: "user-abc", email: "logged-in@inkstory.local" } },
         error: null,
@@ -265,7 +326,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/dashboard");
     });
 
-    it("renders login heading and link to signup page when unauthenticated", async () => {
+    it("renders login heading and link to signup page when unauthenticated @T03706048", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: LoginPage } = await import("../src/app/login/page");
@@ -278,7 +339,7 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("Create an account");
     });
 
-    it("passes confirmation error message to LoginForm when error=confirmation_failed", async () => {
+    it("passes confirmation error message to LoginForm when error=confirmation_failed @Te3419430", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: LoginPage } = await import("../src/app/login/page");
@@ -303,7 +364,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/dashboard");
     });
 
-    it("renders signup heading and link to login page when unauthenticated", async () => {
+    it("renders signup heading and link to login page when unauthenticated @T22926f81", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: SignupPage } = await import("../src/app/signup/page");
@@ -318,7 +379,7 @@ describe("Pages & Server Components", () => {
   });
 
   describe("SettingsPage (src/app/dashboard/settings/page.tsx)", () => {
-    it("redirects to /login if user is unauthenticated", async () => {
+    it("redirects to /login if user is unauthenticated @T5d9d50d4", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
 
       const { default: SettingsPage } = await import("../src/app/dashboard/settings/page");
@@ -326,7 +387,7 @@ describe("Pages & Server Components", () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("renders settings header with user email and back link to /dashboard", async () => {
+    it("renders settings header with user email and back link to /dashboard @T12bba237", async () => {
       mockGetUser.mockResolvedValue({
         data: { user: { id: "user-abc", email: "author@inkstory.local" } },
         error: null,
@@ -340,6 +401,52 @@ describe("Pages & Server Components", () => {
       expect(html).toContain("author@inkstory.local");
       expect(html).toContain('href="/dashboard"');
       expect(html).toContain("System prompts");
+    });
+  });
+
+  describe("Page metadata (STO-1321 / STO-1323)", () => {
+    const EXPECTED_METADATA = {
+      "/": {
+        load: () => import("../src/app/page"),
+        title: "Story Planning and Novel Writing Workspace | InkStory",
+        description:
+          "Plan novels in InkStory, an AI-aware writing workspace with a story bible, plot outliner, and autosaving scene editor.",
+      },
+      "/login": {
+        load: () => import("../src/app/login/page"),
+        title: "Log In to Your Writing Workspace | InkStory",
+        description:
+          "Log in to InkStory to return to your story projects, Codex entries, and scene drafts.",
+      },
+      "/signup": {
+        load: () => import("../src/app/signup/page"),
+        title: "Create Your Writing Workspace Account | InkStory",
+        description:
+          "Create an InkStory account to start planning your novel and organizing characters, locations, and lore in your story Codex.",
+      },
+    };
+
+    it.each(Object.entries(EXPECTED_METADATA))(
+      "%s sets its own descriptive title and meta description",
+      async (_route, spec) => {
+        const { metadata } = await spec.load();
+        expect(metadata.title).toBe(spec.title);
+        expect(metadata.description).toBe(spec.description);
+        expect(typeof metadata.title).toBe("string");
+        expect((metadata.title as string).length).toBeGreaterThan(10);
+      },
+    );
+
+    it("uses distinct titles and descriptions and does not fall back to the shared root values @T201c9c2a", async () => {
+      const { metadata: root } = await import("../src/app/layout");
+      const pages = await Promise.all(Object.values(EXPECTED_METADATA).map((spec) => spec.load()));
+      const titles = pages.map((p) => p.metadata.title);
+      const descriptions = pages.map((p) => p.metadata.description);
+
+      expect(new Set(titles).size).toBe(pages.length);
+      expect(new Set(descriptions).size).toBe(pages.length);
+      expect(titles).not.toContain(root.title);
+      expect(descriptions).not.toContain(root.description);
     });
   });
 });

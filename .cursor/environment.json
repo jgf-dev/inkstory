@@ -1,0 +1,5 @@
+{
+  "name": "jgf-dev",
+  "install": "[ ! -d '/agent/repos/inkstory' ] || cd '/agent/repos/inkstory' || exit $?\nbash .cursor/cloud-agent-install.sh",
+  "start": "[ ! -d '/agent/repos/inkstory' ] || cd '/agent/repos/inkstory' || exit $?\nbash .cursor/cloud-agent-start.sh"
+}

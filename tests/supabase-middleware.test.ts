@@ -16,7 +16,7 @@ describe("Supabase Middleware & Proxy", () => {
   });
 
   describe("updateSession", () => {
-    it("creates server client, touches session with getUser, and handles cookies", async () => {
+    it("creates server client, touches session with getUser, and handles cookies @Tcdaa3fcb", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
       mockCreateServerClient.mockImplementation((url, key, options) => ({
         auth: { getUser: mockGetUser },
@@ -65,7 +65,7 @@ describe("Supabase Middleware & Proxy", () => {
       expect(mockSet).toHaveBeenCalledWith("refreshed-token", "new-token");
     });
 
-    it("redirects bare domain /?code=... to /auth/callback?code=...&next=/dashboard", async () => {
+    it("redirects bare domain /?code=... to /auth/callback?code=...&next=/dashboard @T5b205a84", async () => {
       const mockRequest = {
         cookies: {
           getAll: vi.fn().mockReturnValue([]),
@@ -85,7 +85,7 @@ describe("Supabase Middleware & Proxy", () => {
       expect(mockGetUser).not.toHaveBeenCalled();
     });
 
-    it("redirects /dashboard?token_hash=...&type=signup to /auth/callback preserving params", async () => {
+    it("redirects /dashboard?token_hash=...&type=signup to /auth/callback preserving params @T27f82ab8", async () => {
       const mockRequest = {
         cookies: {
           getAll: vi.fn().mockReturnValue([]),
@@ -107,7 +107,7 @@ describe("Supabase Middleware & Proxy", () => {
       expect(mockGetUser).not.toHaveBeenCalled();
     });
 
-    it("does not redirect /auth/callback requests to avoid redirect loops", async () => {
+    it("does not redirect /auth/callback requests to avoid redirect loops @T9c210f5c", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
       mockCreateServerClient.mockImplementation(() => ({
         auth: { getUser: mockGetUser },
@@ -128,10 +128,42 @@ describe("Supabase Middleware & Proxy", () => {
       expect(response.status).toBe(200);
       expect(mockGetUser).toHaveBeenCalled();
     });
+    it.each([
+      "/waitlist",
+      "/waitlist?source=x",
+      "/api/waitlist",
+      "/tools/character-name-generator",
+      "/tools/character-name-generator?seed=abc&genre=sci-fi",
+      "/tools/story-trope-generator",
+      "/tools/adult-writing-prompt-generator?seed=abc&heat=sweet",
+    ])(
+      "lets anonymous visitors through to the public %s route without redirecting",
+      async (path) => {
+        mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
+        mockCreateServerClient.mockImplementation(() => ({
+          auth: { getUser: mockGetUser },
+        }));
+
+        const mockRequest = {
+          cookies: {
+            getAll: vi.fn().mockReturnValue([]),
+            set: vi.fn(),
+          },
+          headers: new Headers(),
+          nextUrl: new URL(`https://syncodex.xyz${path}`),
+        } as unknown as NextRequest;
+
+        const { updateSession } = await import("../src/lib/supabase/middleware");
+        const response = await updateSession(mockRequest);
+
+        expect(response.status).toBe(200);
+        expect(response.headers.get("location")).toBeNull();
+      },
+    );
   });
 
   describe("proxy", () => {
-    it("delegates request to updateSession and exports static file exclusion matcher", async () => {
+    it("delegates request to updateSession and exports static file exclusion matcher @T086ebe90", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
       mockCreateServerClient.mockImplementation((url, key, options) => ({
         auth: { getUser: mockGetUser },
@@ -161,6 +193,8 @@ describe("Supabase Middleware & Proxy", () => {
       expect(pattern.test("/api/health")).toBe(true);
       expect(pattern.test("/_next/static/chunk.js")).toBe(false);
       expect(pattern.test("/favicon.ico")).toBe(false);
+      expect(pattern.test("/robots.txt")).toBe(false);
+      expect(pattern.test("/sitemap.xml")).toBe(false);
       expect(pattern.test("/hero.png")).toBe(false);
       expect(pattern.test("/logo.svg")).toBe(false);
     });
@@ -175,7 +209,7 @@ describe("Supabase Middleware & Proxy", () => {
       vi.resetModules();
     });
 
-    it("does not skip session refresh in production even if NEXT_PUBLIC_E2E is true and e2e-user cookie exists", async () => {
+    it("does not skip session refresh in production even if NEXT_PUBLIC_E2E is true and e2e-user cookie exists @T4e9f4848", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
       (process.env as any).NODE_ENV = "production";
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
@@ -201,7 +235,7 @@ describe("Supabase Middleware & Proxy", () => {
       expect(mockGetUser).toHaveBeenCalled();
     });
 
-    it("skips Supabase session refresh when NEXT_PUBLIC_E2E is true and e2e-user cookie exists", async () => {
+    it("skips Supabase session refresh when NEXT_PUBLIC_E2E is true and e2e-user cookie exists @T32a98c28", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
 
       const mockRequest = {
@@ -223,7 +257,7 @@ describe("Supabase Middleware & Proxy", () => {
       expect(mockGetUser).not.toHaveBeenCalled();
     });
 
-    it("still refreshes session when NEXT_PUBLIC_E2E is true but e2e-user cookie is absent", async () => {
+    it("still refreshes session when NEXT_PUBLIC_E2E is true but e2e-user cookie is absent @Te454e8c9", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
       mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
       mockCreateServerClient.mockImplementation(() => ({

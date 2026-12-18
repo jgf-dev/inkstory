@@ -87,8 +87,8 @@ function envelopeFor(card: ReturnType<typeof parseCharacterCard>, extra: object 
   };
 }
 
-describe("Character card codec (STO-1263)", () => {
-  it("maps a V2 JSON card: name and description native, everything else preserved", () => {
+describe("Character card codec (STO-1263) @Sad82a339", () => {
+  it("maps a V2 JSON card: name and description native, everything else preserved @Tf673a026", () => {
     const parsed = parseCharacterCard({ encoding: "json", content: JSON.stringify(v2Card) });
     expect(parsed.preview).toMatchObject({
       format: "character_card",
@@ -114,7 +114,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(parsed.embeddedBook!.preview.sourceVersion).toBe("character_book");
   });
 
-  it("reads PNG cards from chara and ccv3 chunks", () => {
+  it("reads PNG cards from chara and ccv3 chunks @Tf08818df", () => {
     const base = readPng(png(ihdr(), IDAT, IEND));
     const bytes = embedCardText(base, utf8ToBase64(JSON.stringify(v2Card)));
     const parsed = parseCharacterCard({ encoding: "png", bytes });
@@ -135,7 +135,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(() => parseCharacterCard({ encoding: "png", bytes: notJson })).toThrow(/not valid JSON/);
   });
 
-  it("maps unambiguous legacy V1 cards and rejects ambiguous shapes", () => {
+  it("maps unambiguous legacy V1 cards and rejects ambiguous shapes @T92a3da7a", () => {
     const v1 = { name: "Old", description: "Desc", personality: "p", first_mes: "hi", avatar: "x" };
     const parsed = parseCharacterCard({ encoding: "json", content: JSON.stringify(v1) });
     expect(parsed.preview).toMatchObject({ sourceVersion: "v1", name: "Old", description: "Desc" });
@@ -169,7 +169,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(() => detectCardVersion(null)).toThrow(/must be an object/);
   });
 
-  it("warns on odd spec versions, missing or overlong names and bad embedded books", () => {
+  it("warns on odd spec versions, missing or overlong names and bad embedded books @T00066d9a", () => {
     const odd = {
       spec: "chara_card_v2",
       spec_version: "9.1",
@@ -194,7 +194,7 @@ describe("Character card codec (STO-1263)", () => {
     ]);
   });
 
-  it("enforces size and encoding limits before anything is stored", () => {
+  it("enforces size and encoding limits before anything is stored @T86a82824", () => {
     const big = {
       spec: "chara_card_v2",
       data: {
@@ -217,7 +217,7 @@ describe("Character card codec (STO-1263)", () => {
     ).toThrow(/Forbidden key/);
   });
 
-  it("parses YAML cards as data only", () => {
+  it("parses YAML cards as data only @T1c9f4cdd", () => {
     const yaml = [
       "spec: chara_card_v2",
       "spec_version: '2.0'",
@@ -249,7 +249,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(() => parseCardYaml("__proto__: 1")).toThrow(/Forbidden key/);
   });
 
-  it("converts embedded books the way SillyTavern does", () => {
+  it("converts embedded books the way SillyTavern does @Tfa57b4ce", () => {
     const wi = characterBookToWorldInfo({
       name: "B",
       scan_depth: 3,
@@ -282,7 +282,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(() => characterBookToWorldInfo({})).toThrow(/no "entries"/);
   });
 
-  it("round-trips a V2 card semantically and overlays native edits", () => {
+  it("round-trips a V2 card semantically and overlays native edits @Te4831b9d", () => {
     const parsed = parseCharacterCard({ encoding: "json", content: JSON.stringify(v2Card) });
     const { card, warnings } = serializeCharacterCard(
       source(envelopeFor(parsed), { name: "Captain Mara", description: "Edited." }),
@@ -305,7 +305,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(imported.warnings.map((w) => w.code)).toEqual(["EMBEDDED_BOOK_FROM_IMPORT"]);
   });
 
-  it("exports V1 and V3 imports as V2 with explicit warnings", () => {
+  it("exports V1 and V3 imports as V2 with explicit warnings @T0455012a", () => {
     const v1 = parseCharacterCard({
       encoding: "json",
       content: JSON.stringify({ name: "Old", description: "D", scenario: "s" }),
@@ -343,7 +343,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(serializeCharacterCard(source(envelopeFor(bare))).warnings).toEqual([]);
   });
 
-  it("exports native and non-card entries with V2 defaults and loss warnings", () => {
+  it("exports native and non-card entries with V2 defaults and loss warnings @Tffc678d5", () => {
     const native = serializeCharacterCard(
       source({ mood: "x" }, { aliases: ["Cap"], tags: ["sailor"], type: "LOCATION" }),
     );
@@ -365,7 +365,7 @@ describe("Character card codec (STO-1263)", () => {
     expect(lore.warnings).toEqual([]);
   });
 
-  it("keeps card and lorebook envelopes apart", () => {
+  it("keeps card and lorebook envelopes apart @T6cd68135", () => {
     const parsed = parseCharacterCard({ encoding: "json", content: JSON.stringify(v2Card) });
     const fields = envelopeFor(parsed);
     expect(readCardEnvelope(fields).status).toBe("ok");

@@ -2,6 +2,140 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [PR-260](https://github.com/jgf-dev/inkstory/pull/260) - 2026-12-17
+
+### Summary
+
+Added the Google Tag Manager (`GTM-5GXSJ933`) bootstrap script to the root layout, gated to production builds and production hostnames (`syncodex.xyz`, `www.syncodex.xyz`) so local, test, E2E, and preview deployments do not pollute analytics (`STO-1342` / `STO-1353`).
+
+### Added
+
+- `src/lib/analytics/shared.ts`: extracted `PRODUCTION_ANALYTICS_HOSTNAMES`, `AnalyticsEnvironmentConfig`, `isBrowserAnalyticsEnabled`, and `serializeForInlineScript` for shared use across browser analytics providers.
+- `src/lib/analytics/google-tag-manager.ts`: added `buildGoogleTagManagerInitScript` to validate `GTM-*` container IDs, suppress injection outside production builds or under `NEXT_PUBLIC_E2E="true"`, and gate client-side `gtm.js` loading to `PRODUCTION_ANALYTICS_HOSTNAMES`.
+- `tests/google-tag-manager.test.ts`: added unit tests covering environment gating, container ID validation, production-hostname execution (`dataLayer` + `gtm.js` + `head` fallback + pre-existing `dataLayer` preservation), and preview/local no-op behavior.
+
+### Changed
+
+- `src/lib/analytics/betterstack.ts`: reused `isBrowserAnalyticsEnabled`, `PRODUCTION_ANALYTICS_HOSTNAMES`, and `serializeForInlineScript` from `src/lib/analytics/shared.ts` (re-exporting `PRODUCTION_ANALYTICS_HOSTNAMES` for compatibility).
+- `src/app/layout.tsx`: injected conditional `<script id="gtm-init">` in `<head>` from `NEXT_PUBLIC_GTM_ID` (omitting the `<noscript>` iframe because the synchronous root layout cannot safely verify the request hostname across shared production/preview workers).
+- `cloudflare.config.ts`, `.env.example`, and `playwright.config.ts`: bound `NEXT_PUBLIC_GTM_ID` (`GTM-5GXSJ933`) in Cloudflare Worker config, documented optional `NEXT_PUBLIC_GTM_ID`, and explicitly blanked it in the isolated Playwright E2E web server.
+- `tests/pages.test.ts`: extended `RootLayout` tests to verify GTM omission in test/E2E runs and rendering in production without a `<noscript>` fallback.
+
+## [PR-257](https://github.com/jgf-dev/inkstory/pull/257) - 2026-12-08
+
+### Summary
+
+Fixed remaining SEO audit issues for `syncodex.xyz` (STO-1354): added global HSTS security headers, added `/llms.txt`, marked `/login` and `/signup` `noindex, follow` with helpful product context and removed them from `sitemap.xml`, and added crawlable internal links from `/` to all public pages.
+
+### Added
+
+- `src/lib/seo/security-headers.ts`: defined `HSTS_HEADER_NAME`, `HSTS_HEADER_VALUE` (`max-age=31536000; includeSubDomains`), and `SECURITY_HEADER_RULES` applied across `/:path*` via `vinext` `nextConfig.headers()` in `vite.config.ts`.
+- `src/lib/seo/llms.ts` and `src/app/llms.txt/route.ts`: added a plain-text `/llms.txt` route (`200 OK`, `text/plain; charset=utf-8`) with canonical `syncodex.xyz` links and discovery references.
+
+### Changed
+
+- `src/proxy.ts`: excluded `/llms.txt` from session-refresh middleware alongside `/robots.txt` and `/sitemap.xml`.
+- `src/lib/seo/site.ts`, `src/app/login/page.tsx`, and `src/app/signup/page.tsx`: added `AUTH_PAGE_ROBOTS` (`{ index: false, follow: true }`), excluded `/login` and `/signup` from `PUBLIC_PAGES` / `sitemap.xml`, and added concise product context and public navigation links to both auth pages.
+- `src/app/page.tsx`: added a Free Writing Tools section and footer navigation linking to `/tools/character-name-generator`, `/tools/story-trope-generator`, `/waitlist`, and auth/dashboard routes.
+- `tests/seo-site.test.ts`, `tests/seo-canonical-metadata.test.ts`, and `tests/pages.test.ts`: expanded unit and render tests covering HSTS headers, `/llms.txt`, proxy exclusions, unique titles/descriptions, auth `noindex, follow`, sitemap hygiene, and homepage internal links.
+
+## [PR-236](https://github.com/jgf-dev/inkstory/pull/236) - 2026-11-26
+
+### Summary
+
+Added the Better Stack browser analytics tag to the root layout with environment-driven token configuration, production-vs-preview environment tagging, and automatic suppression in local development, test, and Playwright E2E runs.
+
+### Added
+
+- `src/lib/analytics/betterstack.ts`: added `buildBetterStackInitScript` to validate the configured token, escape inline `<script>` values safely, suppress injection outside production builds or under `NEXT_PUBLIC_E2E="true"`, and resolve `production` (`syncodex.xyz`) vs `preview` / `development` at runtime when `NEXT_PUBLIC_BETTERSTACK_ENV` is not explicitly set.
+- `tests/betterstack-analytics.test.ts`: added unit tests covering environment gating, token validation, hostname environment classification, and inline-script escaping.
+
+### Changed
+
+- `src/app/layout.tsx`: replaced `next/script` and hardcoded Better Stack snippet with a conditional plain `<script id="betterstack-init">` generated per render from `buildBetterStackInitScript`.
+- `cloudflare.config.ts`, `.env.example`, and `playwright.config.ts`: bound `NEXT_PUBLIC_BETTERSTACK_TOKEN` in the Cloudflare Worker config, documented optional `NEXT_PUBLIC_BETTERSTACK_TOKEN` / `NEXT_PUBLIC_BETTERSTACK_ENV`, and explicitly blanked both in the isolated E2E web server.
+- `tests/pages.test.ts`: added `RootLayout` assertions verifying analytics omission in test/E2E runs and rendering in production.
+
+## [PR-234](https://github.com/jgf-dev/inkstory/pull/234) - 2026-11-26
+
+### Summary
+
+Made `ensureSystemDefaultPrompts()` safe under concurrent callers (parallel Vitest DB workers and simultaneous production requests) by switching seed inserts to atomic Postgres `ON CONFLICT DO NOTHING` via Prisma 8's `createAndCount(..., { onConflict: "skip", conflictOn: ["id"] })`.
+
+### Fixed
+
+- `src/lib/prompts/service.ts`: extracted `ensureSeedPrompt`, `ensureSeedComponent`, and `ensureSeedLink` helpers using `createAndCount([...], { onConflict: "skip", conflictOn: ["id"] })` so concurrent `ensureSystemDefaultPrompts()` calls against an unseeded database no longer fail with primary-key violations (`23505`), while preserving read-first lookups and self-healing of soft-deleted or disabled rows.
+
+### Added
+
+- `tests/prompts-seed-race.test.ts` and `vite.config.ts`: added a concurrency DB regression test (registered in `DB_TEST_FILES`) using a UUID-scoped fixture seed to verify simultaneous empty-table seeding and concurrent self-healing of soft-deleted/disabled rows.
+
+## [PR-237](https://github.com/jgf-dev/inkstory/pull/237) - 2026-11-26
+
+### Summary
+
+Scoped Codex interchange group lookup (`loadImportedGroupBookSources`) to filter imported lorebook entries by `groupId` in Postgres instead of transferring and scanning the user's entire Codex library in JavaScript (STO-1286).
+
+### Fixed
+
+- `src/lib/codex/interchange/service.ts`: added parameterized raw SQL prefilter `findImportedGroupEntryIds` against `public.codex_entries` (matching `owner_id`, `deleted_at IS NULL`, and the `custom_fields._inkstoryInterchange` lorebook `format` and `groupId`), narrowed the follow-up ORM read in `loadImportedGroupBookSources` to the required columns via `.select(...)`, and retained `readInterchangeEnvelope` validation as a safety check.
+
+### Added
+
+- `tests/codex-interchange-group-query.test.ts` and `vite.config.ts`: added DB integration tests verifying group/owner/soft-delete isolation, rejection of forged and card-format envelopes, and safe handling of `null` and malformed `customFields` payloads; registered the suite in `DB_TEST_FILES` so `bun run test:no-db` skips it cleanly.
+
+## [PR-233](https://github.com/jgf-dev/inkstory/pull/233) - 2026-11-26
+
+### Summary
+
+Made Craft Studio's Rewrite target length adapt to the selected passage and active preset (`1×` by default, `0.6×` for `more_concise`), with inline condensing warnings aligned to the preset's suggested length.
+
+### Added
+
+- `tests/craft-rewrite-target.test.ts`: added unit tests covering per-preset adaptive target seeding, floor/ceiling bounds, re-seeding and touched-lock behavior, prototype-key safety, blank-target defaults, and condensing/ceiling warning thresholds.
+
+### Changed
+
+- `src/lib/craft/client.ts`: extended `AdaptiveTargetRule` with `ReadonlyMap`-backed `growthBy` overrides and registered Rewrite (`REWRITE_TARGET_GROWTH = 1`, `REWRITE_CONCISE_TARGET_GROWTH = 0.6`, `REWRITE_MIN_TARGET_WORDS = 20`, `REWRITE_CONDENSE_RATIO = 0.5`); updated `condensingWarning` to compare the ceiling against the growth-adjusted length and clarify warning copy when a preset intentionally shortens prose.
+- `tests/craft-panel-dom.test.tsx`: added DOM coverage for Rewrite preset-aware target seeding, selection-clear reset, touched-lock persistence, and condensing warnings.
+- `src/lib/craft/README.md`: documented Rewrite's preset-aware adaptive target behavior and added the Rewrite and Show Don't Tell target test suites to the verification list.
+
+## [PR-232](https://github.com/jgf-dev/inkstory/pull/232) - 2026-11-26
+
+### Summary
+
+Expanded Cloudflare Workers observability to export production logs and traces to Sentry alongside New Relic, with query-string redaction, 20% trace sampling, Cloudflare persistence disabled in production, and preview/non-production mode overrides.
+
+### Added
+
+- `cloudflare.config.ts`: exported `resolveObservabilityConfig`, `PRODUCTION_LOG_DESTINATIONS`, and `PRODUCTION_TRACE_DESTINATIONS`, adding Sentry destinations (`sentry` for logs, `sentry-traces` for traces), `invocationLogs: true`, `redactQueryString: true`, `traces.headSamplingRate: 0.2`, and mode/preview isolation so only production exports to external destinations (`persist: false`) while previews and non-production modes persist locally in Cloudflare (`persist: true`, `destinations: []`).
+- `tests/cloudflare-config.test.ts`: added unit tests verifying production, preview, and non-production observability configuration resolution.
+- `README.md`: documented the Cloudflare Observability destination slugs (`newr`, `sentry`, `sentry-traces`), redaction, sampling, and environment mode override behavior.
+
+## [PR-239](https://github.com/jgf-dev/inkstory/pull/239) - 2026-11-25
+
+### Summary
+
+Added a reliable, isolated live-browser Playwright E2E workflow for both local development and GitHub Actions CI, sharing the loopback-guarded disposable Postgres 17 bootstrap with the Vitest database suite.
+
+### Added
+
+- `scripts/prepare-test-database.ts` and `scripts/test-e2e.ts`: extracted shared `.env.test` loading, loopback DB safety guard enforcement, Docker Compose Postgres 17 startup (via an absolute-path allowlist), and `prisma db update` setup; added the E2E entrypoint that seeds `SYSTEM_DEFAULT` prompts (`prisma/seed.ts`) and launches Playwright.
+- `.github/workflows/ci.yml`: added an `e2e` job backed by `ghcr.io/jgf-dev/postgres:17`, Playwright Chromium browser caching (`~/.cache/ms-playwright`), and failure artifact uploads for `playwright-report/` and `test-results/`.
+- `package.json`: added `test:e2e:install` (`playwright install chromium`) and routed `test:e2e` / `test:e2e:ui` through `scripts/test-e2e.ts`.
+
+### Changed
+
+- `playwright.config.ts` and `.env.test`: enforced `INKSTORY_E2E_DATABASE_READY=1` and `assertSafeTestDatabaseEnv`, switched to Playwright's bundled Chromium on dedicated port `3100` (`reuseExistingServer: false`, `VINEXT_NO_DEV_LOCK=1`), supplied placeholder `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and explicitly blanked external/secret env vars so local `.env.local` credentials never leak into E2E runs.
+- `vite.config.ts`: omitted the Cloudflare Vite plugin only when `command === "serve" && process.env.INKSTORY_E2E === "1"` so local browser E2E uses `vinext`'s Node dev runtime without affecting production builds.
+- `scripts/test-db.ts`: refactored to reuse `scripts/prepare-test-database.ts`.
+- `prisma/seed.ts`: switched manual env loading to `loadAppDatabaseEnv()` so `.env.local` and `.env` are skipped under `INKSTORY_TEST_ENV=1`.
+- `README.md` and `AGENTS.md`: documented the local and CI live-browser E2E workflow, scripts layout, and one-time Chromium installation.
+
+### Fixed
+
+- `src/app/dashboard/_components/OnboardingWizard.tsx`, `src/app/dashboard/codex/_components/CodexManager.tsx`, `tests/e2e/helpers.ts`, `tests/e2e/codex-qa.spec.ts`, and `tests/e2e/launch.spec.ts`: exposed `data-hydrated` on `OnboardingWizard` to prevent lost pre-hydration clicks, added `data-testid="codex-entry-list"` on the Codex entries container, migrated E2E specs to fresh per-test UUID identities (`authenticateAndSeedSample`), and aligned assertions with current onboarding starter-bible fixtures (`Kaelen Ashwright`, `Glass Needles`).
+
 ## [PR-230](https://github.com/jgf-dev/inkstory/pull/230) - 2026-11-23
 
 ### Summary

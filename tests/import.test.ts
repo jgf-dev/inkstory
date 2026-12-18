@@ -82,14 +82,14 @@ function shape(m: ImportManuscript) {
   }));
 }
 
-describe("helpers", () => {
-  it("counts words", () => {
+describe("helpers @Se5e51028", () => {
+  it("counts words @T57572de5", () => {
     expect(countWords("  Mira stepped — off the ferry. ")).toBe(5);
     expect(countWords("")).toBe(0);
     expect(countWords("l'été 2026 *")).toBe(2);
   });
 
-  it("recognises scene breaks", () => {
+  it("recognises scene breaks @T001b9f81", () => {
     for (const b of ["* * *", "***", "---", "- - -", "___", "#", "§"]) {
       expect(isSceneBreak(b)).toBe(true);
     }
@@ -97,7 +97,7 @@ describe("helpers", () => {
     expect(isSceneBreak("--")).toBe(false);
   });
 
-  it("detects formats", () => {
+  it("detects formats @Tadc9dffa", () => {
     expect(detectFormat("book.MD")).toBe("md");
     expect(detectFormat("book.markdown")).toBe("md");
     expect(detectFormat("book.htm")).toBe("html");
@@ -109,8 +109,8 @@ describe("helpers", () => {
   });
 });
 
-describe("markdown import", () => {
-  it("parses the export layout into acts, chapters and scenes", () => {
+describe("markdown import @S5213340d", () => {
+  it("parses the export layout into acts, chapters and scenes @Tf0f6c5a0", () => {
     const m = buildManuscript(markdownToBlocks(exportedMd), opts);
     expect(m.title).toBe("The Glass Tide");
     expect(shape(m)).toEqual([
@@ -128,14 +128,14 @@ describe("markdown import", () => {
     expect(m.acts[1].chapters[0].scenes[0].summary).toBe("It rains.\nHard.");
   });
 
-  it("keeps blockquotes as prose when summaries are off", () => {
+  it("keeps blockquotes as prose when summaries are off @T524e7c8e", () => {
     const m = buildManuscript(markdownToBlocks(exportedMd), { summaries: false });
     const squall = m.acts[1].chapters[0].scenes[0];
     expect(squall.summary).toBeNull();
     expect(squall.content).toBe("It rains.\nHard.\n\nRain fell for days.");
   });
 
-  it("splits chapters on scene breaks and invents act and scene names", () => {
+  it("splits chapters on scene breaks and invents act and scene names @Tf3fc46a5", () => {
     const md = "# One\n\nA b.\n\n* * *\n\nC d e.\n\n# Two\n\n***\n\nF.\n";
     const m = buildManuscript(markdownToBlocks(md), opts);
     expect(m.title).toBeNull();
@@ -151,7 +151,7 @@ describe("markdown import", () => {
     expect(previewManuscript(m).totals.words).toBe(6);
   });
 
-  it("treats two levels without breaks as chapter + scene", () => {
+  it("treats two levels without breaks as chapter + scene @T377df72b", () => {
     const md = "# Book\n\n## Ch\n\n### S1\n\nx\n\n### S2\n\ny\n\n_not a subtitle_\n";
     const m = buildManuscript(markdownToBlocks(md), opts);
     expect(m.title).toBe("Book");
@@ -161,7 +161,7 @@ describe("markdown import", () => {
     expect(m.acts[0].chapters[0].scenes[1].content).toBe("y\n\n_not a subtitle_");
   });
 
-  it("treats two levels with breaks as act + chapter", () => {
+  it("treats two levels with breaks as act + chapter @T4e5ec8b4", () => {
     const md = "## A\n\n### C\n\nx\n\n---\n\ny\n\n## B\n\n### D\n\nz\n";
     expect(inferLevels(markdownToBlocks(md))).toEqual({
       title: null,
@@ -176,7 +176,7 @@ describe("markdown import", () => {
     ]);
   });
 
-  it("keeps headings deeper than the scene level as prose", () => {
+  it("keeps headings deeper than the scene level as prose @Td23e3f8e", () => {
     const m = buildManuscript(
       markdownToBlocks("# T\n\n## A\n\n### C\n\n#### S\n\nx\n\n##### deep\n"),
       opts,
@@ -184,7 +184,7 @@ describe("markdown import", () => {
     expect(m.acts[0].chapters[0].scenes[0].content).toBe("x\n\ndeep");
   });
 
-  it("puts heading-less text in one scene and handles CRLF and repeat subtitles", () => {
+  it("puts heading-less text in one scene and handles CRLF and repeat subtitles @Tb4bd63d8", () => {
     const m = buildManuscript(markdownToBlocks("Just prose.\r\n\r\nMore."), opts);
     expect(shape(m)).toEqual([
       { title: "Act 1", chapters: [{ title: "Chapter 1", scenes: ["Scene 1"] }] },
@@ -200,7 +200,7 @@ describe("markdown import", () => {
     expect(subs.acts[0].chapters[0].scenes[0]).toMatchObject({ subtitle: "one", content: "_two_" });
   });
 
-  it("treats quote markers indented up to three spaces as quotes", () => {
+  it("treats quote markers indented up to three spaces as quotes @Ta08c6622", () => {
     expect(markdownToBlocks("para\n   > q1\n  >q2\n    > code")).toEqual([
       { type: "paragraph", text: "para" },
       { type: "quote", text: "q1\nq2" },
@@ -208,7 +208,7 @@ describe("markdown import", () => {
     ]);
   });
 
-  it("parses a quote right after a paragraph and text after a quote", () => {
+  it("parses a quote right after a paragraph and text after a quote @T5b8db998", () => {
     expect(markdownToBlocks("para\n> q\nafter")).toEqual([
       { type: "paragraph", text: "para" },
       { type: "quote", text: "q" },
@@ -217,7 +217,7 @@ describe("markdown import", () => {
   });
 });
 
-describe("html import", () => {
+describe("html import @Sa2ef21e5", () => {
   const html = `<!doctype html><html><head><title>x</title><style>p{}</style></head><body>
     <h1>The Glass Tide</h1>
     <h2>Act One</h2><h3>Arrival</h3>
@@ -232,7 +232,7 @@ describe("html import", () => {
     <script>alert(1)</script>
   </body></html>`;
 
-  it("parses headings, subtitles, quotes, breaks and prose", () => {
+  it("parses headings, subtitles, quotes, breaks and prose @T563565bb", () => {
     const m = buildManuscript(htmlToBlocks(html), opts);
     expect(m.title).toBe("The Glass Tide");
     expect(shape(m)).toEqual([
@@ -255,7 +255,7 @@ describe("html import", () => {
     expect(JSON.stringify(m)).not.toContain("alert");
   });
 
-  it("previews structure, word counts and warnings", () => {
+  it("previews structure, word counts and warnings @Tea1e33bc", () => {
     const p = previewManuscript(buildManuscript(htmlToBlocks(html), opts));
     expect(p.totals).toEqual({ acts: 2, chapters: 3, scenes: 4, words: 17, summaries: 2 });
     expect(p.acts[0].wordCount).toBe(15);
@@ -287,7 +287,7 @@ describe("html import", () => {
     expect(empty.warnings).toEqual(['Scene "S" in "C" is empty.']);
   });
 
-  it("marks a class=subtitle paragraph and ignores empty nodes", () => {
+  it("marks a class=subtitle paragraph and ignores empty nodes @T95efd236", () => {
     expect(htmlToBlocks('<p class="subtitle">Sub</p><p> </p><h2> </h2>text')).toEqual([
       { type: "subtitle", text: "Sub" },
       { type: "paragraph", text: "text" },
@@ -295,8 +295,8 @@ describe("html import", () => {
   });
 });
 
-describe("docx import", () => {
-  it("maps Word heading styles and quotes", async () => {
+describe("docx import @S1bfd941e", () => {
+  it("maps Word heading styles and quotes @T98f42b42", async () => {
     const doc = new Document({
       sections: [
         {
@@ -324,11 +324,11 @@ describe("docx import", () => {
     });
   });
 
-  it("rejects a broken docx", async () => {
+  it("rejects a broken docx @T05f7dca0", async () => {
     await expect(docxToHtml(Buffer.from("not a zip"))).rejects.toMatchObject({ status: 400 });
   });
 
-  it("parses md and html from strings", async () => {
+  it("parses md and html from strings @T76f54b40", async () => {
     expect((await parseManuscript("# T\n\n## A\n\n### C\n\n#### S\n\nx", "md", opts)).title).toBe(
       "T",
     );
@@ -338,7 +338,7 @@ describe("docx import", () => {
   });
 });
 
-describe("export → import round-trip (in memory)", () => {
+describe("export → import round-trip (in memory) @S277ea33b", () => {
   const novel: ExportNovel = {
     id: "n1",
     title: "The Glass Tide",
@@ -374,7 +374,7 @@ describe("export → import round-trip (in memory)", () => {
   };
   const all = parseExportOptions(new URLSearchParams("content=both"));
 
-  it("markdown matches parseExportedMarkdown", async () => {
+  it("markdown matches parseExportedMarkdown @T01c22759", async () => {
     const md = renderMarkdown(novel, all);
     const m = await parseManuscript(md, "md", opts);
     const scenes = m.acts.flatMap((a) =>
@@ -392,7 +392,7 @@ describe("export → import round-trip (in memory)", () => {
     expect(scenes).toEqual(parseExportedMarkdown(md).scenes);
   });
 
-  it("docx keeps structure and prose", async () => {
+  it("docx keeps structure and prose @T017f4180", async () => {
     const prose = parseExportOptions(new URLSearchParams());
     const m = await parseManuscript(await renderDocx(novel, prose), "docx", opts);
     expect(m.title).toBe("The Glass Tide");
@@ -405,7 +405,7 @@ describe("export → import round-trip (in memory)", () => {
     });
   });
 
-  it("docx reads Quote-style summaries back as summaries", async () => {
+  it("docx reads Quote-style summaries back as summaries @Tf5fd3e9b", async () => {
     const m = await parseManuscript(await renderDocx(novel, all), "docx", opts);
     const [harbor, inn] = m.acts[0].chapters[0].scenes;
     expect(harbor).toMatchObject({
@@ -422,8 +422,8 @@ describe("export → import round-trip (in memory)", () => {
   });
 });
 
-describe("detectedTitleUpdate (STO-1213)", () => {
-  it("returns only the detected, trimmed fields", () => {
+describe("detectedTitleUpdate (STO-1213) @S2b78494e", () => {
+  it("returns only the detected, trimmed fields @T6ae3dcd5", () => {
     expect(detectedTitleUpdate({ title: " Book ", subtitle: " Sub " })).toEqual({
       title: "Book",
       subtitle: "Sub",
@@ -432,13 +432,13 @@ describe("detectedTitleUpdate (STO-1213)", () => {
     expect(detectedTitleUpdate({ title: null, subtitle: "Sub" })).toEqual({ subtitle: "Sub" });
   });
 
-  it("returns null when nothing was detected", () => {
+  it("returns null when nothing was detected @T9506e90b", () => {
     expect(detectedTitleUpdate({ title: null, subtitle: null })).toBeNull();
     expect(detectedTitleUpdate({ title: "  ", subtitle: "" })).toBeNull();
   });
 });
 
-describe("import service + route (database)", { timeout: 30_000 }, () => {
+describe("import service + route (database) @S7a102055", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const otherUserId = crypto.randomUUID();
@@ -496,12 +496,12 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
 
   beforeEach(() => mockGetUser.mockResolvedValue({ data: { user: { id: userId } } }));
 
-  it("returns 401 without a user", async () => {
+  it("returns 401 without a user @T9e056f80", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     expect((await post(novelId, { file: mdFile("x") })).status).toBe(401);
   });
 
-  it("returns 404 for another user's, a deleted or a missing book", async () => {
+  it("returns 404 for another user's, a deleted or a missing book @T1db42b73", async () => {
     mockGetUser.mockResolvedValue({ data: { user: { id: otherUserId } } });
     expect((await post(novelId, { file: mdFile("x") })).status).toBe(404);
     mockGetUser.mockResolvedValue({ data: { user: { id: userId } } });
@@ -512,7 +512,7 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     ).rejects.toMatchObject({ status: 404 });
   });
 
-  it("validates the upload", async () => {
+  it("validates the upload @T82540da1", async () => {
     expect((await post(novelId, {})).status).toBe(400);
     expect((await post(novelId, { file: mdFile("x", "book.pdf") })).status).toBe(415);
     const big = new File([new Uint8Array(MAX_IMPORT_BYTES + 1)], "big.md");
@@ -539,7 +539,7 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     expect(empty.status).toBe(400);
   });
 
-  it("caps a streamed body that has no Content-Length", async () => {
+  it("caps a streamed body that has no Content-Length @Td3b126c5", async () => {
     let pulled = 0;
     const chunk = new Uint8Array(1024 * 1024);
     const stream = new ReadableStream<Uint8Array>({
@@ -562,11 +562,11 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     expect(pulled).toBeLessThan(15);
   });
 
-  it("reads an empty body as empty", async () => {
+  it("reads an empty body as empty @Tccea726b", async () => {
     expect(await readBodyWithLimit(null, 10)).toHaveLength(0);
   });
 
-  it("previews without writing", async () => {
+  it("previews without writing @Tb04d95a6", async () => {
     const res = await post(novelId, { file: mdFile(exportedMd) });
     expect(res.status).toBe(200);
     const { preview } = await res.json<any>();
@@ -575,12 +575,12 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     expect(acts).toHaveLength(1);
   });
 
-  it("returns 500 on unexpected errors", async () => {
+  it("returns 500 on unexpected errors @Tb79d1649", async () => {
     mockGetUser.mockRejectedValueOnce(new Error("boom"));
     expect((await post(novelId, { file: mdFile("x") })).status).toBe(500);
   });
 
-  it("leaves nothing behind when a write fails part-way", async () => {
+  it("leaves nothing behind when a write fails part-way @Tc1d10f14", async () => {
     const scene = { subtitle: null, summary: null, content: "x", wordCount: 1 };
     const bad: ImportManuscript = {
       title: null,
@@ -608,7 +608,7 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     expect(await db.orm.public.Scene.where({ title: `Ok-${runId}` }).first()).toBeNull();
   });
 
-  it("serialises concurrent imports into one book so act positions stay unique", async () => {
+  it("serialises concurrent imports into one book so act positions stay unique @Td3ed754f", async () => {
     const raceNovelId = `test-import-race-${runId}`;
     const now = Temporal.Now.plainDateTimeISO();
     await db.orm.public.Novel.create({
@@ -646,7 +646,7 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     }
   });
 
-  it("applies a manual structure override to preview and confirm (STO-1211)", async () => {
+  it("applies a manual structure override to preview and confirm (STO-1211) @T4520e9d5", async () => {
     const overrideNovelId = `test-import-override-${runId}`;
     await db.orm.public.Novel.create({
       id: overrideNovelId,
@@ -697,7 +697,7 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     }
   });
 
-  it("applies the detected title and subtitle only when asked (STO-1213)", async () => {
+  it("applies the detected title and subtitle only when asked (STO-1213) @T38e797d1", async () => {
     const titleNovelId = `test-import-title-${runId}`;
     await db.orm.public.Novel.create({
       id: titleNovelId,
@@ -738,7 +738,7 @@ describe("import service + route (database)", { timeout: 30_000 }, () => {
     }
   });
 
-  it("import → edit → export round-trip keeps structure and text (md + docx)", async () => {
+  it("import → edit → export round-trip keeps structure and text (md + docx) @Tecd6c9ec", async () => {
     // 1. Import (summaries on).
     const res = await post(novelId, { file: mdFile(exportedMd), confirm: "true" });
     expect(res.status).toBe(201);
