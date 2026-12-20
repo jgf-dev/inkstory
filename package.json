@@ -99,5 +99,11 @@
     "msgpackr-extract@3.0.4": true,
     "workerd": true,
     "esbuild": true
+  },
+  "codeflash": {
+    "formatterCmds": [
+      "vp fmt $file"
+    ],
+    "disableTelemetry": true
   }
 }
