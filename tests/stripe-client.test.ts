@@ -23,8 +23,8 @@ async function load() {
   return import("../src/lib/stripe");
 }
 
-describe("stripe client factory", () => {
-  it("reports configuration from the environment", async () => {
+describe("stripe client factory @S6239f78c", () => {
+  it("reports configuration from the environment @T05aba1c1", async () => {
     const m = await load();
     delete process.env.STRIPE_SECRET_KEY;
     delete process.env.STRIPE_WEBHOOK_SECRET;
@@ -37,7 +37,7 @@ describe("stripe client factory", () => {
     expect(m.isWebhookConfigured()).toBe(true);
   });
 
-  it("throws without a key and caches the client once configured", async () => {
+  it("throws without a key and caches the client once configured @T0efb8e5c", async () => {
     const m = await load();
     delete process.env.STRIPE_SECRET_KEY;
     expect(() => m.getStripe()).toThrow("STRIPE_SECRET_KEY is not set");
@@ -49,7 +49,7 @@ describe("stripe client factory", () => {
     expect(StripeCtor).toHaveBeenCalledWith("sk_test_x");
   });
 
-  it("derives the app base URL", async () => {
+  it("derives the app base URL @Tdc4bbd67", async () => {
     const m = await load();
     delete process.env.NEXT_PUBLIC_APP_URL;
     expect(m.appBaseUrl()).toBe("http://localhost:3000");

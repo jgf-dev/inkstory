@@ -55,8 +55,8 @@ function expectInvalid(fn: () => unknown, message: RegExp) {
   throw new Error("expected an ImportError");
 }
 
-describe("structure override (STO-1211)", () => {
-  it("round-trips a preview's structure, dropping scene-less chapters", () => {
+describe("structure override (STO-1211) @S118e1ce5", () => {
+  it("round-trips a preview's structure, dropping scene-less chapters @T9ef6897c", () => {
     const override = structureOverrideFromPreview(previewManuscript(manuscript));
     expect(override.scenes).toEqual([
       { title: "Scene 1", act: "Act 1", chapter: "Chapter 1" },
@@ -70,7 +70,7 @@ describe("structure override (STO-1211)", () => {
     ]);
   });
 
-  it("regroups and renames scenes while keeping their text and order", () => {
+  it("regroups and renames scenes while keeping their text and order @T69942ecd", () => {
     const applied = applyStructureOverride(manuscript, {
       scenes: [
         { title: "Harbor", act: "Part One", chapter: "Arrival" },
@@ -95,7 +95,7 @@ describe("structure override (STO-1211)", () => {
     expect(manuscript.acts[0].chapters[0].scenes[0].title).toBe("Scene 1");
   });
 
-  it("names missing act and chapter titles when applied without parsing", () => {
+  it("names missing act and chapter titles when applied without parsing @T570d55e7", () => {
     const applied = applyStructureOverride(manuscript, {
       scenes: [
         { title: "a", act: null, chapter: null },
@@ -108,7 +108,7 @@ describe("structure override (STO-1211)", () => {
     ]);
   });
 
-  it("rejects an override built for a different parse", () => {
+  it("rejects an override built for a different parse @T1f412174", () => {
     expectInvalid(
       () =>
         applyStructureOverride(manuscript, {
@@ -118,7 +118,7 @@ describe("structure override (STO-1211)", () => {
     );
   });
 
-  it("parses and trims a valid override; blank means none", () => {
+  it("parses and trims a valid override; blank means none @T58e6e25c", () => {
     expect(parseStructureOverride(null)).toBeNull();
     expect(parseStructureOverride("  ")).toBeNull();
     expect(

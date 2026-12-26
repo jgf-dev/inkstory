@@ -49,7 +49,7 @@ describe("Codex REST Route Handlers", () => {
   });
 
   describe("Authentication Guard", () => {
-    it("returns 401 when unauthenticated on GET /api/codex/entries", async () => {
+    it("returns 401 when unauthenticated on GET /api/codex/entries @T434dd847", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
 
       const req = new NextRequest("http://localhost:3000/api/codex/entries?novelId=novel-1");
@@ -60,7 +60,7 @@ describe("Codex REST Route Handlers", () => {
       expect(json.error).toBe("Unauthorized");
     });
 
-    it("returns 401 when unauthenticated on POST /api/codex/entries", async () => {
+    it("returns 401 when unauthenticated on POST /api/codex/entries @Tdab143a2", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
 
       const req = new NextRequest("http://localhost:3000/api/codex/entries", {
@@ -74,7 +74,7 @@ describe("Codex REST Route Handlers", () => {
   });
 
   describe("GET & POST /api/codex/entries", () => {
-    it("returns 400 when neither novelId nor seriesId is specified", async () => {
+    it("returns 400 when neither novelId nor seriesId is specified @Tb69ff6db", async () => {
       const req = new NextRequest("http://localhost:3000/api/codex/entries");
       const res = await getEntries(req);
 
@@ -83,7 +83,7 @@ describe("Codex REST Route Handlers", () => {
       expect(json.error).toMatch(/Must specify novelId or seriesId/);
     });
 
-    it("returns entries for novelId", async () => {
+    it("returns entries for novelId @Tfa6e851a", async () => {
       const mockEntries = [{ id: "entry-1", name: "Mara" }] as any;
       vi.spyOn(codexService, "listCodexEntriesForNovel").mockResolvedValueOnce(mockEntries);
 
@@ -102,7 +102,7 @@ describe("Codex REST Route Handlers", () => {
       );
     });
 
-    it("returns entries for seriesId with seriesOnly flag", async () => {
+    it("returns entries for seriesId with seriesOnly flag @Tbcf6ef04", async () => {
       const mockEntries = [{ id: "entry-lore", name: "Lore" }] as any;
       vi.spyOn(codexService, "listCodexEntriesForSeries").mockResolvedValueOnce(mockEntries);
 
@@ -116,7 +116,7 @@ describe("Codex REST Route Handlers", () => {
       expect(json.entries).toEqual(mockEntries);
     });
 
-    it("creates an entry and returns 201", async () => {
+    it("creates an entry and returns 201 @T141acdb1", async () => {
       const mockEntry = { id: "new-entry", name: "New Hero" } as any;
       vi.spyOn(codexService, "createCodexEntry").mockResolvedValueOnce(mockEntry);
 
@@ -131,7 +131,7 @@ describe("Codex REST Route Handlers", () => {
       expect(json.entry).toEqual(mockEntry);
     });
 
-    it("maps CodexError to appropriate status code", async () => {
+    it("maps CodexError to appropriate status code @T10a094a4", async () => {
       vi.spyOn(codexService, "createCodexEntry").mockRejectedValueOnce(
         new CodexError("Scoping error", "SCOPING_ERROR", 422),
       );
@@ -150,7 +150,7 @@ describe("Codex REST Route Handlers", () => {
   });
 
   describe("Single Entry Operations (/api/codex/entries/[id])", () => {
-    it("gets entry by id", async () => {
+    it("gets entry by id @Te7218a7e", async () => {
       const mockEntry = { id: "entry-1", name: "Found" } as any;
       vi.spyOn(codexService, "getCodexEntry").mockResolvedValueOnce(mockEntry);
 
@@ -162,7 +162,7 @@ describe("Codex REST Route Handlers", () => {
       expect(json.entry).toEqual(mockEntry);
     });
 
-    it("updates entry by id", async () => {
+    it("updates entry by id @T00907919", async () => {
       const mockUpdated = { id: "entry-1", name: "Updated Name" } as any;
       vi.spyOn(codexService, "updateCodexEntry").mockResolvedValueOnce(mockUpdated);
 
@@ -177,7 +177,7 @@ describe("Codex REST Route Handlers", () => {
       expect(json.entry).toEqual(mockUpdated);
     });
 
-    it("deletes entry by id (soft and hard)", async () => {
+    it("deletes entry by id (soft and hard) @T399d2cf6", async () => {
       vi.spyOn(codexService, "deleteCodexEntry").mockResolvedValueOnce({
         success: true,
         id: "entry-1",
@@ -196,7 +196,7 @@ describe("Codex REST Route Handlers", () => {
   });
 
   describe("Aliases, Tags, Relations, Progressions Endpoints", () => {
-    it("handles alias creation and deletion", async () => {
+    it("handles alias creation and deletion @T3f68a282", async () => {
       vi.spyOn(codexService, "createCodexAlias").mockResolvedValueOnce({
         id: "alias-1",
         name: "Shadow",
@@ -222,7 +222,7 @@ describe("Codex REST Route Handlers", () => {
       expect(delRes.status).toBe(200);
     });
 
-    it("handles tag creation and deletion", async () => {
+    it("handles tag creation and deletion @T6d07a6e1", async () => {
       vi.spyOn(codexService, "createCodexTag").mockResolvedValueOnce({
         id: "tag-1",
         name: "Mage",
@@ -248,7 +248,7 @@ describe("Codex REST Route Handlers", () => {
       expect(delRes.status).toBe(200);
     });
 
-    it("handles relation creation, update, and deletion", async () => {
+    it("handles relation creation, update, and deletion @Teb04ef71", async () => {
       vi.spyOn(codexService, "createCodexRelation").mockResolvedValueOnce({
         id: "rel-1",
         relationType: "ALLY",
@@ -289,7 +289,7 @@ describe("Codex REST Route Handlers", () => {
       expect(delRes.status).toBe(200);
     });
 
-    it("handles progression creation, update, and deletion", async () => {
+    it("handles progression creation, update, and deletion @T163b46d5", async () => {
       vi.spyOn(codexService, "createCodexProgression").mockResolvedValueOnce({
         id: "prog-1",
         description: "Awakened",
@@ -332,7 +332,7 @@ describe("Codex REST Route Handlers", () => {
       expect(delRes.status).toBe(200);
     });
 
-    it("handles POST /api/codex/mentions with novelId or sceneId", async () => {
+    it("handles POST /api/codex/mentions with novelId or sceneId @T70679cd8", async () => {
       vi.spyOn(codexService, "scanMentionsInNovel").mockResolvedValueOnce({
         matchedEntryIds: ["entry-1"],
         matches: [],
@@ -374,7 +374,7 @@ describe("Codex REST Route Handlers", () => {
       expect(missingScopeJson.error).toMatch(/Must specify novelId or sceneId/);
     });
 
-    it("returns 400 with INVALID_JSON when request body contains malformed JSON", async () => {
+    it("returns 400 with INVALID_JSON when request body contains malformed JSON @T8be43b52", async () => {
       const malformedReq = new NextRequest("http://localhost:3000/api/codex/entries", {
         method: "POST",
         body: "{ malformed json: ",
@@ -405,7 +405,7 @@ describe("Codex REST Route Handlers", () => {
       expect(res.status).toBe(401);
     });
 
-    it("returns 400 for invalid bodies", async () => {
+    it("returns 400 for invalid bodies @T2f37462a", async () => {
       const res = await post({ beatText: "no scene" });
       expect(res.status).toBe(400);
       const json = await res.json<any>();
@@ -413,13 +413,13 @@ describe("Codex REST Route Handlers", () => {
       expect(json.error).toMatch(/sceneId/);
     });
 
-    it("returns 400 for malformed JSON", async () => {
+    it("returns 400 for malformed JSON @T310d5605", async () => {
       const res = await post("{not json");
       expect(res.status).toBe(400);
       expect((await res.json<any>()).code).toBe("INVALID_JSON");
     });
 
-    it("returns the assembled context for the authenticated user", async () => {
+    it("returns the assembled context for the authenticated user @T730aabb2", async () => {
       const context = {
         entries: [
           {
@@ -461,7 +461,7 @@ describe("Codex REST Route Handlers", () => {
       });
     });
 
-    it("maps Codex and assembly errors to HTTP statuses", async () => {
+    it("maps Codex and assembly errors to HTTP statuses @T3dfa55ea", async () => {
       vi.spyOn(codexService, "assembleCodexContextForScene")
         .mockRejectedValueOnce(new CodexError("Scene not found", "NOT_FOUND", 404))
         .mockRejectedValueOnce(new ContextAssemblyError("Scene missing from reading order"))
@@ -480,12 +480,12 @@ describe("Codex REST Route Handlers", () => {
   });
 });
 
-describe("loadNovelSceneReadingOrder direct unit test", () => {
+describe("loadNovelSceneReadingOrder direct unit test @S326eb020", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("returns correct scene order map for acts, chapters, and scenes", async () => {
+  it("returns correct scene order map for acts, chapters, and scenes @T272583fc", async () => {
     const mockActs = [
       { id: "act-1", novelId: "novel-1", position: 0, deletedAt: null },
       { id: "act-2", novelId: "novel-1", position: 1, deletedAt: null },
@@ -528,7 +528,7 @@ describe("loadNovelSceneReadingOrder direct unit test", () => {
     });
   });
 
-  it("returns empty map when novel has no acts", async () => {
+  it("returns empty map when novel has no acts @T659257bb", async () => {
     const { db } = await import("../src/lib/prisma");
     vi.spyOn(db.orm.public.Act, "where").mockReturnValue({
       where: () => ({ all: async () => [] }),
@@ -538,7 +538,7 @@ describe("loadNovelSceneReadingOrder direct unit test", () => {
     expect(orderMap.size).toBe(0);
   });
 
-  it("returns empty map when acts exist but chapters query returns empty array", async () => {
+  it("returns empty map when acts exist but chapters query returns empty array @T32d1dbd6", async () => {
     const { db } = await import("../src/lib/prisma");
     vi.spyOn(db.orm.public.Act, "where").mockReturnValue({
       where: () => ({ all: async () => [{ id: "act-1", position: 0 }] }),
@@ -551,7 +551,7 @@ describe("loadNovelSceneReadingOrder direct unit test", () => {
     expect(orderMap.size).toBe(0);
   });
 
-  it("returns empty map when chapters exist but none match valid act IDs", async () => {
+  it("returns empty map when chapters exist but none match valid act IDs @T41e941e5", async () => {
     const { db } = await import("../src/lib/prisma");
     vi.spyOn(db.orm.public.Act, "where").mockReturnValue({
       where: () => ({ all: async () => [{ id: "act-1", position: 0 }] }),

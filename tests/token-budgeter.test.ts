@@ -39,12 +39,12 @@ function makeContext(entries: AssembledContextEntry[], sceneId = "scene-1"): Ass
 
 const wrapperTokens = estimateWrapperTokens();
 
-describe("TokenBudgeter", () => {
-  it("defaults the budget to 4,000 tokens", () => {
+describe("TokenBudgeter @Sa53f124a", () => {
+  it("defaults the budget to 4,000 tokens @T771fb6bf", () => {
     expect(DEFAULT_MAX_TOKENS).toBe(4000);
   });
 
-  it("passes through contexts already under budget", () => {
+  it("passes through contexts already under budget @T72bc4a6d", () => {
     const context = makeContext([
       makeEntry({ id: "a", name: "Elara", description: "Archmage" }),
       makeEntry({ id: "b", name: "Emberfall", type: "LOCATION" }),
@@ -59,7 +59,7 @@ describe("TokenBudgeter", () => {
     expect(budgeted.meta.maxTokens).toBe(5000);
   });
 
-  it("drops lowest-priority overflow entries while keeping ranked order", () => {
+  it("drops lowest-priority overflow entries while keeping ranked order @Tfeb36b1c", () => {
     const seed = makeEntry({
       id: "seed",
       name: "Elara",
@@ -103,7 +103,7 @@ describe("TokenBudgeter", () => {
     expect(budgeted.meta.estimatedTokensAfter).toBeLessThanOrEqual(maxTokens);
   });
 
-  it("truncates a high-priority entry's description gracefully before dropping it", () => {
+  it("truncates a high-priority entry's description gracefully before dropping it @T73c46748", () => {
     const longDescription = "Elara weaves flame. ".repeat(60);
     const big = makeEntry({
       id: "big",
@@ -136,7 +136,7 @@ describe("TokenBudgeter", () => {
     expect(budgeted.meta.estimatedTokensAfter).toBeLessThanOrEqual(maxTokens);
   });
 
-  it("drops entries that cannot fit even with an empty description", () => {
+  it("drops entries that cannot fit even with an empty description @Ta4640fdd", () => {
     const small = makeEntry({ id: "small", name: "Elara", description: "Hi" });
     const fat = makeEntry({
       id: "fat",
@@ -156,7 +156,7 @@ describe("TokenBudgeter", () => {
     expect(budgeted.meta.truncatedEntryIds).not.toContain("fat");
   });
 
-  it("never exceeds the hard token limit for large contexts", () => {
+  it("never exceeds the hard token limit for large contexts @Te1f2da6b", () => {
     const entries: AssembledContextEntry[] = [];
     for (let i = 0; i < 30; i += 1) {
       entries.push(
@@ -178,7 +178,7 @@ describe("TokenBudgeter", () => {
     }
   });
 
-  it("allows only the wrapper when the budget cannot fit any entry", () => {
+  it("allows only the wrapper when the budget cannot fit any entry @Tc6dd3cd1", () => {
     const context = makeContext([makeEntry({ id: "a", name: "Elara", description: "Archmage" })]);
 
     const budgeted = applyTokenBudget(context, { maxTokens: 1 });
@@ -191,7 +191,7 @@ describe("TokenBudgeter", () => {
     );
   });
 
-  it("is deterministic for the same input", () => {
+  it("is deterministic for the same input @T5bfc05ff", () => {
     const context = makeContext([
       makeEntry({
         id: "a",
@@ -207,7 +207,7 @@ describe("TokenBudgeter", () => {
     );
   });
 
-  it("does not mutate the input context", () => {
+  it("does not mutate the input context @Tcc2ac7c5", () => {
     const context = makeContext([
       makeEntry({ id: "a", name: "Elara", description: "One ".repeat(80) }),
       makeEntry({ id: "b", name: "Emberfall", description: "Two ".repeat(80) }),

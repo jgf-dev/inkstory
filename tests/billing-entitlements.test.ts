@@ -10,7 +10,7 @@ import {
 import { CodexError } from "../src/lib/codex/errors";
 import { db } from "../src/lib/prisma";
 
-describe("billing entitlements & quota guards", { timeout: 20_000 }, () => {
+describe("billing entitlements & quota guards @Sea1e8776", { timeout: 20_000 }, () => {
   const runId = crypto.randomUUID();
   const freeUserId = crypto.randomUUID();
   const proUserId = crypto.randomUUID();
@@ -99,7 +99,7 @@ describe("billing entitlements & quota guards", { timeout: 20_000 }, () => {
     });
   });
 
-  it("enforces the Free novel cap of 1", async () => {
+  it("enforces the Free novel cap of 1 @T997dc9e2", async () => {
     await expect(ensureNovelQuota(freeUserId)).rejects.toMatchObject({
       code: "QUOTA_EXCEEDED",
       status: 402,
@@ -107,7 +107,7 @@ describe("billing entitlements & quota guards", { timeout: 20_000 }, () => {
     await expect(ensureNovelQuota(proUserId)).resolves.toBeUndefined();
   });
 
-  it("enforces the Free codex entry cap of 30 with a 402 upgrade trigger", async () => {
+  it("enforces the Free codex entry cap of 30 with a 402 upgrade trigger @T0b2f4ddc", async () => {
     const now = Temporal.Now.plainDateTimeISO();
     for (let i = 0; i < 30; i += 1) {
       await db.orm.public.CodexEntry.create({
@@ -141,7 +141,7 @@ describe("billing entitlements & quota guards", { timeout: 20_000 }, () => {
     await expect(ensureCodexEntryQuota(proUserId)).resolves.toBeUndefined();
   });
 
-  it("resolves the context token budget from the tier ceiling", () => {
+  it("resolves the context token budget from the tier ceiling @T58239cfc", () => {
     // Free: default 4,000; paid: ceiling 6,000; callers cannot exceed the ceiling.
     expect(resolveContextTokenBudget(undefined, 4000)).toBe(4000);
     expect(resolveContextTokenBudget(undefined, 6000)).toBe(6000);

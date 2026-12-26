@@ -92,8 +92,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("GET /api/craft/tools", () => {
-  it("lists the code-owned tools for signed-in authors", async () => {
+describe("GET /api/craft/tools @Saa2227ae", () => {
+  it("lists the code-owned tools for signed-in authors @T31619e8c", async () => {
     const res = await listTools();
     expect(res.status).toBe(200);
     const json = await res.json<any>();
@@ -107,19 +107,19 @@ describe("GET /api/craft/tools", () => {
     expect(json.tools[0].contract.output.suggestedAction).toBe("replace_selection");
   });
 
-  it("requires a session", async () => {
+  it("requires a session @T198f66d3", async () => {
     getUser.mockResolvedValueOnce({ data: { user: null } });
     expect((await listTools()).status).toBe(401);
   });
 
-  it("maps unexpected failures", async () => {
+  it("maps unexpected failures @T8bc54150", async () => {
     getUser.mockRejectedValueOnce(new Error("boom"));
     expect((await listTools()).status).toBe(500);
   });
 });
 
-describe("POST /api/craft/:tool — validation before spend", () => {
-  it("requires a session", async () => {
+describe("POST /api/craft/:tool — validation before spend @S6807d959", () => {
+  it("requires a session @T61cc8df4", async () => {
     getUser.mockResolvedValueOnce({ data: { user: null } });
     expect((await craft(describeBody())).status).toBe(401);
   });
@@ -144,13 +144,13 @@ describe("POST /api/craft/:tool — validation before spend", () => {
     expect(getScene).not.toHaveBeenCalled();
   });
 
-  it("404 for an unknown tool", async () => {
+  it("404 for an unknown tool @T3b1bb6ed", async () => {
     const res = await craft(describeBody(), "brainstorm");
     expect(res.status).toBe(404);
     expect((await res.json<any>()).code).toBe("NOT_FOUND");
   });
 
-  it("422 MISSING_INPUT without a selection, before any scene lookup", async () => {
+  it("422 MISSING_INPUT without a selection, before any scene lookup @T8a8116c5", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft({ sceneId: "scene", inputs: { "craft.sensory_focus": "sight" } });
@@ -162,7 +162,7 @@ describe("POST /api/craft/:tool — validation before spend", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("422 VALIDATION_FAILED for undeclared inputs", async () => {
+  it("422 VALIDATION_FAILED for undeclared inputs @T720c95bf", async () => {
     const res = await craft(
       describeBody({ inputs: { "craft.selection": "x", "craft.rewrite_preset": "simpler" } }),
     );
@@ -170,7 +170,7 @@ describe("POST /api/craft/:tool — validation before spend", () => {
     expect((await res.json<any>()).code).toBe("VALIDATION_FAILED");
   });
 
-  it("403 when the scene is excluded from AI", async () => {
+  it("403 when the scene is excluded from AI @Tf5af9194", async () => {
     getScene.mockResolvedValueOnce({ ...(await getScene()), excludeFromAi: true });
     const res = await craft(describeBody());
     expect(res.status).toBe(403);
@@ -178,15 +178,15 @@ describe("POST /api/craft/:tool — validation before spend", () => {
     expect(assemble).not.toHaveBeenCalled();
   });
 
-  it("maps scene access errors and malformed JSON", async () => {
+  it("maps scene access errors and malformed JSON @T5a1c067e", async () => {
     getScene.mockRejectedValueOnce(new CodexError("Scene not found", "NOT_FOUND", 404));
     expect((await craft(describeBody())).status).toBe(404);
     expect((await craft("{not json")).status).toBe(400);
   });
 });
 
-describe("POST /api/craft/expand — reuses the scaffold", () => {
-  it("dryRun renders the Expand prompt with its default length target", async () => {
+describe("POST /api/craft/expand — reuses the scaffold @S83f3c691", () => {
+  it("dryRun renders the Expand prompt with its default length target @T9ca03092", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft(
@@ -206,7 +206,7 @@ describe("POST /api/craft/expand — reuses the scaffold", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("422 for Describe-only inputs such as sensory focus", async () => {
+  it("422 for Describe-only inputs such as sensory focus @T8be58c72", async () => {
     const res = await craft(
       {
         sceneId: "scene",
@@ -229,8 +229,8 @@ async function dryRunTool(tool: string, inputs: Record<string, unknown>) {
   return res.json<any>();
 }
 
-describe("POST /api/craft/rewrite — reuses the scaffold", () => {
-  it("dryRun renders the Rewrite prompt with the chosen preset and instructions", async () => {
+describe("POST /api/craft/rewrite — reuses the scaffold @S507bbf39", () => {
+  it("dryRun renders the Rewrite prompt with the chosen preset and instructions @T90bd14f5", async () => {
     const json = await dryRunTool("rewrite", {
       "craft.selection": SELECTION,
       "craft.rewrite_preset": "stronger_voice",
@@ -252,7 +252,7 @@ describe("POST /api/craft/rewrite — reuses the scaffold", () => {
     }
   });
 
-  it("422 for presets outside the code-owned list", async () => {
+  it("422 for presets outside the code-owned list @T83b1475a", async () => {
     const res = await craft(
       {
         sceneId: "scene",
@@ -265,10 +265,10 @@ describe("POST /api/craft/rewrite — reuses the scaffold", () => {
   });
 });
 
-describe("POST /api/craft/show_dont_tell — diagnosis separate from prose", () => {
+describe("POST /api/craft/show_dont_tell — diagnosis separate from prose @S3e771811", () => {
   const sdtBody = { sceneId: "scene", inputs: { "craft.selection": "Mara was angry." } };
 
-  it("dryRun declares diagnosis_and_prose and reserves budget for the diagnosis", async () => {
+  it("dryRun declares diagnosis_and_prose and reserves budget for the diagnosis @Taceca393", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft({ ...sdtBody, dryRun: true }, "show_dont_tell");
@@ -287,7 +287,7 @@ describe("POST /api/craft/show_dont_tell — diagnosis separate from prose", () 
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("returns only the rewrite as applyable text and the diagnosis separately", async () => {
+  it("returns only the rewrite as applyable text and the diagnosis separately @T3797f69d", async () => {
     vi.stubGlobal(
       "fetch",
       chatFetch(() =>
@@ -317,7 +317,7 @@ describe("POST /api/craft/show_dont_tell — diagnosis separate from prose", () 
     });
   });
 
-  it("malformed output → 502 AI_INVALID_RESPONSE and no applyable text", async () => {
+  it("malformed output → 502 AI_INVALID_RESPONSE and no applyable text @Td46c3f31", async () => {
     vi.stubGlobal("fetch", chatFetch());
     const res = await craft(sdtBody, "show_dont_tell");
     expect(res.status).toBe(502);
@@ -327,8 +327,8 @@ describe("POST /api/craft/show_dont_tell — diagnosis separate from prose", () 
   });
 });
 
-describe("POST /api/craft/describe — prompt and generation", () => {
-  it("dryRun returns the rendered prompt and output behavior without a provider call", async () => {
+describe("POST /api/craft/describe — prompt and generation @Sfb28d0bc", () => {
+  it("dryRun returns the rendered prompt and output behavior without a provider call @Tf9b7167d", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft(
@@ -354,7 +354,7 @@ describe("POST /api/craft/describe — prompt and generation", () => {
     );
   });
 
-  it("503 AI_NOT_CONFIGURED still returns the prompt (zero-cost path)", async () => {
+  it("503 AI_NOT_CONFIGURED still returns the prompt (zero-cost path) @Ta9bf8cf4", async () => {
     vi.stubEnv("AI_GATEWAY_API_KEY", "");
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
@@ -366,7 +366,7 @@ describe("POST /api/craft/describe — prompt and generation", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("platform gateway: sends the rendered messages with the target-derived budget", async () => {
+  it("platform gateway: sends the rendered messages with the target-derived budget @T4f7afb6b", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft(
@@ -389,7 +389,7 @@ describe("POST /api/craft/describe — prompt and generation", () => {
     expect(sent.messages[1].content).toContain("roughly 400 words");
   });
 
-  it("platform gateway failure → 502 AI_GATEWAY_ERROR", async () => {
+  it("platform gateway failure → 502 AI_GATEWAY_ERROR @T5350a9c6", async () => {
     vi.stubGlobal(
       "fetch",
       chatFetch(() => Response.json({ error: { message: "nope" } }, { status: 500 })),
@@ -399,7 +399,7 @@ describe("POST /api/craft/describe — prompt and generation", () => {
     expect((await res.json<any>()).code).toBe("AI_GATEWAY_ERROR");
   });
 
-  it("BYOK: uses the stored credential and never leaks the key", async () => {
+  it("BYOK: uses the stored credential and never leaks the key @T2fd6998a", async () => {
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);
     const res = await craft(describeBody({ credentialId: "credential", model: MODEL }));
@@ -413,7 +413,7 @@ describe("POST /api/craft/describe — prompt and generation", () => {
     expect(JSON.parse(init!.body as string).max_tokens).toBe(300);
   });
 
-  it("BYOK: provider failure → 502 without upstream detail", async () => {
+  it("BYOK: provider failure → 502 without upstream detail @T7408aa8d", async () => {
     vi.stubGlobal(
       "fetch",
       chatFetch(() => new Response(`upstream echoed ${apiKey}`, { status: 500 })),
@@ -425,7 +425,7 @@ describe("POST /api/craft/describe — prompt and generation", () => {
     expect(JSON.stringify(json)).not.toContain(apiKey);
   });
 
-  it("BYOK: missing credential → 404, no platform fallback", async () => {
+  it("BYOK: missing credential → 404, no platform fallback @T8ffff72f", async () => {
     first.mockResolvedValueOnce(null);
     const fetchMock = chatFetch();
     vi.stubGlobal("fetch", fetchMock);

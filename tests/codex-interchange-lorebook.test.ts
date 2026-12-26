@@ -79,8 +79,8 @@ function sourceFromDraft(
   };
 }
 
-describe("lorebook codec — parse (STO-1262)", () => {
-  it("maps title, content, primary keys and constant/detected activation", () => {
+describe("lorebook codec — parse (STO-1262) @Sa1e9a558", () => {
+  it("maps title, content, primary keys and constant/detected activation @T33937433", () => {
     const parsed = parseLorebook(
       book({
         "0": stEntry(0, { key: ["  Mara ", "mara", "", "Captain"], comment: "Mara Vey" }),
@@ -105,7 +105,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     expect(parsed.bookMetadata).toEqual({ name: "Test Book" });
   });
 
-  it("accepts the array entries variant and string keys", () => {
+  it("accepts the array entries variant and string keys @T57f707b7", () => {
     const parsed = parseLorebook(
       JSON.stringify({ entries: [{ key: "Solo", content: "x" }, { content: "y" }] }),
     );
@@ -119,7 +119,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     expect(codes).toContain("NO_PRIMARY_KEYS");
   });
 
-  it("disabled wins over constant and over unsupported activation", () => {
+  it("disabled wins over constant and over unsupported activation @Tbadd6bdc", () => {
     const parsed = parseLorebook(
       book({
         "0": stEntry(0, { disable: true, constant: true }),
@@ -133,7 +133,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     expect(parsed.preview.warnings.map((w) => w.code)).toContain("CONTRADICTORY_FLAGS");
   });
 
-  it("imports entries with unsupported activation as NEVER and never turns secondary keys into aliases", () => {
+  it("imports entries with unsupported activation as NEVER and never turns secondary keys into aliases @T4294cb51", () => {
     const parsed = parseLorebook(
       book({
         "0": stEntry(0, { keysecondary: ["moon"], key: ["wolf", "/were(wolf)?/i"] }),
@@ -161,7 +161,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     );
   });
 
-  it("reports preserved-only features without changing activation", () => {
+  it("reports preserved-only features without changing activation @T5e7e7031", () => {
     const features = detectLorebookFeatures(
       {
         excludeRecursion: true,
@@ -186,7 +186,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     expect(parsed.preview.warnings.map((w) => w.code)).toContain("PRESERVED_ONLY_FEATURES");
   });
 
-  it("uses string uids and truncates overlong titles", () => {
+  it("uses string uids and truncates overlong titles @T9786c01e", () => {
     const parsed = parseLorebook(
       book({
         a: stEntry(0, { uid: " abc ", comment: "T".repeat(LOREBOOK_LIMITS.maxNameLength + 5) }),
@@ -197,7 +197,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     expect(parsed.preview.warnings.map((w) => w.code)).toContain("NAME_TRUNCATED");
   });
 
-  it("normalizes keys: trims, dedupes case-insensitively, separates regex and overlong keys", () => {
+  it("normalizes keys: trims, dedupes case-insensitively, separates regex and overlong keys @T5ada208a", () => {
     expect(
       normalizePrimaryKeys([
         "A",
@@ -232,7 +232,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     expect(() => parseLorebook(raw)).toThrow(message);
   });
 
-  it("rejects non-string content, oversized files, deep nesting, long strings and too many entries", () => {
+  it("rejects non-string content, oversized files, deep nesting, long strings and too many entries @T28e2faff", () => {
     expect(() => parseLorebook({ entries: [] })).toThrow(/File content is required/);
     const big = "x".repeat(LOREBOOK_LIMITS.maxFileBytes + 1);
     expect(() => parseLorebook(big)).toThrow(/exceeds/);
@@ -254,7 +254,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
     );
   });
 
-  it("rejects oversized preserved metadata", () => {
+  it("rejects oversized preserved metadata @Tf8ee5e4f", () => {
     const blob = "z".repeat(20_000);
     expect(() =>
       parseLorebook(JSON.stringify({ description: blob, entries: [{ content: "x" }] })),
@@ -265,7 +265,7 @@ describe("lorebook codec — parse (STO-1262)", () => {
   });
 });
 
-describe("lorebook codec — serialize (STO-1262)", () => {
+describe("lorebook codec — serialize (STO-1262) @S93cccf64", () => {
   const raw = book(
     {
       "7": stEntry(7, {
@@ -279,7 +279,7 @@ describe("lorebook codec — serialize (STO-1262)", () => {
     { description: "A book", extensions: { tool: "x" } },
   );
 
-  it("round-trips unedited entries semantically", () => {
+  it("round-trips unedited entries semantically @T16ab3742", () => {
     const parsed = parseLorebook(raw);
     const { lorebook, warnings } = serializeLorebook([
       sourceFromDraft(parsed, 0),
@@ -313,7 +313,7 @@ describe("lorebook codec — serialize (STO-1262)", () => {
     );
   });
 
-  it("overlays native edits without clobbering preserved fields", () => {
+  it("overlays native edits without clobbering preserved fields @T6b8e7203", () => {
     const parsed = parseLorebook(raw);
     const { lorebook, warnings } = serializeLorebook([
       sourceFromDraft(parsed, 0, {
@@ -336,7 +336,7 @@ describe("lorebook codec — serialize (STO-1262)", () => {
     expect(warnings.map((w) => w.code)).toEqual(["ACTIVATION_SEMANTICS_DIFFER"]);
   });
 
-  it("maps explicit activation edits to SillyTavern flags", () => {
+  it("maps explicit activation edits to SillyTavern flags @T683e4bff", () => {
     const parsed = parseLorebook(raw);
     const { lorebook } = serializeLorebook([
       sourceFromDraft(parsed, 1, { trackingMode: "NEVER" }),
@@ -347,7 +347,7 @@ describe("lorebook codec — serialize (STO-1262)", () => {
     expect(entries["1"]).toMatchObject({ disable: false, constant: false });
   });
 
-  it("exports native entries with defaults and flags invalid envelopes and mixed groups", () => {
+  it("exports native entries with defaults and flags invalid envelopes and mixed groups @T6c4d58c2", () => {
     const parsed = parseLorebook(raw);
     const { lorebook, warnings } = serializeLorebook(
       [
@@ -388,7 +388,7 @@ describe("lorebook codec — serialize (STO-1262)", () => {
     expect(warnings.map((w) => w.code)).toEqual(["ENVELOPE_INVALID", "MIXED_GROUPS"]);
   });
 
-  it("handles string original keys and entries without a title", () => {
+  it("handles string original keys and entries without a title @T735fbcbc", () => {
     const parsed = parseLorebook(JSON.stringify({ entries: [{ key: "Solo", content: "x" }] }));
     const { lorebook } = serializeLorebook([sourceFromDraft(parsed, 0)]);
     const entry = (lorebook.entries as Record<string, Record<string, unknown>>)["0"];
@@ -399,7 +399,7 @@ describe("lorebook codec — serialize (STO-1262)", () => {
   });
 });
 
-describe("interchange envelope validation (STO-1262)", () => {
+describe("interchange envelope validation (STO-1262) @S1b4ba6ab", () => {
   const envelope = {
     schemaVersion: 1,
     format: "sillytavern.lorebook",
@@ -414,7 +414,7 @@ describe("interchange envelope validation (STO-1262)", () => {
     unsupportedFeatures: [],
   };
 
-  it("reads valid envelopes and rejects malformed ones", () => {
+  it("reads valid envelopes and rejects malformed ones @T0cd09e02", () => {
     expect(readInterchangeEnvelope(null)).toEqual({ status: "absent" });
     expect(readInterchangeEnvelope({ other: 1 })).toEqual({ status: "absent" });
     expect(readInterchangeEnvelope({ [INTERCHANGE_ENVELOPE_KEY]: envelope }).status).toBe("ok");
@@ -429,7 +429,7 @@ describe("interchange envelope validation (STO-1262)", () => {
     }
   });
 
-  it("strips client envelopes and carries over the stored one", () => {
+  it("strips client envelopes and carries over the stored one @T6117b60f", () => {
     expect(stripReservedEnvelope(undefined)).toBeUndefined();
     expect(stripReservedEnvelope({ a: 1 })).toEqual({ a: 1 });
     expect(stripReservedEnvelope({ a: 1, [INTERCHANGE_ENVELOPE_KEY]: {} })).toEqual({ a: 1 });
@@ -447,7 +447,7 @@ describe("interchange envelope validation (STO-1262)", () => {
     ).toEqual({ a: 1, [INTERCHANGE_ENVELOPE_KEY]: envelope });
   });
 
-  it("parseBoundedJson rejects constructor/prototype keys", () => {
+  it("parseBoundedJson rejects constructor/prototype keys @T0523502e", () => {
     const limits = { maxFileBytes: 1000, maxDepth: 5, maxStringLength: 100 };
     expect(() => parseBoundedJson('{"constructor":{}}', limits)).toThrow(/Forbidden key/);
     expect(() => parseBoundedJson('{"a":{"prototype":1}}', limits)).toThrow(/Forbidden key/);

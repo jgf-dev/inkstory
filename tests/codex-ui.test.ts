@@ -63,7 +63,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
   });
 
   describe("CodexPage (src/app/dashboard/codex/page.tsx)", () => {
-    it("redirects to /login when unauthenticated", async () => {
+    it("redirects to /login when unauthenticated @T175d2243", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
 
       const { default: CodexPage } = await import("../src/app/dashboard/codex/page");
@@ -71,7 +71,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(mockRedirect).toHaveBeenCalledWith("/login");
     });
 
-    it("renders codex manager when authenticated", async () => {
+    it("renders codex manager when authenticated @Td48cc0ff", async () => {
       mockGetUser.mockResolvedValueOnce({
         data: {
           user: { id: "00000000-0000-0000-0000-000000000001", email: "test@inkstory.local" },
@@ -110,7 +110,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       },
     ];
 
-    it("renders entry cards in the sidebar", () => {
+    it("renders entry cards in the sidebar @Td1f44e6e", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexManager, {
           initialEntries: dummyEntries,
@@ -127,7 +127,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toContain("DETECTED");
     });
 
-    it("renders empty state when no entries are present", () => {
+    it("renders empty state when no entries are present @T61fb2f7c", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexManager, {
           initialEntries: [],
@@ -142,7 +142,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
   });
 
   describe("CodexEditor", () => {
-    it("renders editor markup", () => {
+    it("renders editor markup @Tb1ee19f0", () => {
       mockGetEntryAction.mockResolvedValueOnce({
         success: true,
         data: {
@@ -173,7 +173,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toBeDefined();
     });
 
-    it("renders relations with related entity names", () => {
+    it("renders relations with related entity names @T9f064802", () => {
       const entryData = {
         id: "entry-1",
         name: "Mara Vance",
@@ -224,7 +224,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toContain("Edit");
     });
 
-    it("renders progressions with add affordance and scene fallback labels", () => {
+    it("renders progressions with add affordance and scene fallback labels @T1d2779ea", () => {
       const entryData = {
         id: "entry-1",
         name: "Mara Vance",
@@ -264,7 +264,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toContain("scene-9");
     });
 
-    it("renders the custom fields editor with existing fields", () => {
+    it("renders the custom fields editor with existing fields @T49c32cfc", () => {
       const entryData = {
         id: "entry-1",
         name: "Mara Vance",
@@ -299,7 +299,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
   });
 
   describe("CodexCreateModal", () => {
-    it("renders nothing when isOpen is false", () => {
+    it("renders nothing when isOpen is false @T928b0681", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexCreateModal, {
           isOpen: false,
@@ -313,7 +313,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toBe("");
     });
 
-    it("renders modal form when isOpen is true with color presets and options", () => {
+    it("renders modal form when isOpen is true with color presets and options @Td8ecb386", () => {
       const html = renderToStaticMarkup(
         React.createElement(CodexCreateModal, {
           isOpen: true,
@@ -346,14 +346,14 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       onSaved: vi.fn(),
     };
 
-    it("renders nothing when closed", () => {
+    it("renders nothing when closed @T2859ed90", () => {
       const html = renderToStaticMarkup(
         React.createElement(RelationEditorModal, { ...baseProps, isOpen: false, relation: null }),
       );
       expect(html).toBe("");
     });
 
-    it("renders create mode with entry candidates excluding self", () => {
+    it("renders create mode with entry candidates excluding self @T0fd66407", () => {
       const html = renderToStaticMarkup(
         React.createElement(RelationEditorModal, { ...baseProps, isOpen: true, relation: null }),
       );
@@ -366,7 +366,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toContain("relation-type-presets");
     });
 
-    it("renders edit mode with fixed direction and delete affordance", () => {
+    it("renders edit mode with fixed direction and delete affordance @Tcd42b729", () => {
       const html = renderToStaticMarkup(
         React.createElement(RelationEditorModal, {
           ...baseProps,
@@ -414,7 +414,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       ).toBe("");
     });
 
-    it("renders create mode with reading-order scene options", () => {
+    it("renders create mode with reading-order scene options @T0ee2a0be", () => {
       const html = renderToStaticMarkup(
         React.createElement(ProgressionEditorModal, {
           ...baseProps,
@@ -430,7 +430,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toContain("REPLACEMENT");
     });
 
-    it("renders edit mode with fixed scene and delete affordance", () => {
+    it("renders edit mode with fixed scene and delete affordance @Te978a031", () => {
       const html = renderToStaticMarkup(
         React.createElement(ProgressionEditorModal, {
           ...baseProps,
@@ -452,7 +452,7 @@ describe("Codex UI Components", { timeout: 20_000 }, () => {
       expect(html).toContain("Mara has lost her sight.");
     });
 
-    it("shows the empty-scene hint when no scenes exist", () => {
+    it("shows the empty-scene hint when no scenes exist @T596ea2d5", () => {
       const html = renderToStaticMarkup(
         React.createElement(ProgressionEditorModal, {
           ...baseProps,

@@ -55,7 +55,7 @@ const card = JSON.stringify({
   },
 });
 
-describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, () => {
+describe("Character card interchange service (STO-1263) @S6236aed1", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const freeUserId = crypto.randomUUID();
@@ -136,7 +136,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     }
   });
 
-  it("previews without writing and validates the upload envelope", async () => {
+  it("previews without writing and validates the upload envelope @T8dcde0b5", async () => {
     const preview = previewCharacterCard({ encoding: "json", content: card });
     expect(preview).toMatchObject({ name: "Mara Vey", embeddedBook: { entryCount: 2 } });
     expect(previewCharacterCard({ content: card }).sourceEncoding).toBe("json");
@@ -150,7 +150,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     ).toThrow(/exceeds/);
   });
 
-  it("imports a card as one CHARACTER entry and keeps the book only as metadata by default", async () => {
+  it("imports a card as one CHARACTER entry and keeps the book only as metadata by default @T349025d8", async () => {
     const result = await importCharacterCard(
       userId,
       { encoding: "json", content: card },
@@ -179,7 +179,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     expect(envelope.originalCard.data.character_book.entries).toHaveLength(2);
   });
 
-  it("imports the embedded book on request in the same transaction", async () => {
+  it("imports the embedded book on request in the same transaction @T1cdbc4ad", async () => {
     const result = await importCharacterCard(
       userId,
       { encoding: "json", content: card },
@@ -212,7 +212,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     expect((lore.lorebook.entries as any)["0"]).toMatchObject({ key: ["Lighthouse"] });
   });
 
-  it("validates book options and scope before writing", async () => {
+  it("validates book options and scope before writing @Tdfa10bc7", async () => {
     const plain = JSON.stringify({ spec: "chara_card_v2", data: { name: "Solo" } });
     await expect(
       importCharacterCard(userId, { content: plain }, { novelId, importEmbeddedBook: true }),
@@ -241,7 +241,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     });
   });
 
-  it("counts card and book entries against the plan quota and rolls back", async () => {
+  it("counts card and book entries against the plan quota and rolls back @T403b792b", async () => {
     const entries = Array.from({ length: 30 }, (_, i) => ({ keys: [`k${i}`], content: "x" }));
     const big = JSON.stringify({
       spec: "chara_card_v2",
@@ -258,7 +258,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     expect(rows).toHaveLength(0);
   });
 
-  it("keeps imported directives out of generation context", async () => {
+  it("keeps imported directives out of generation context @Tfa5b1b0e", async () => {
     const context = await assembleCodexContextForScene(userId, {
       sceneId,
       recentProse: "Mara Vey stood by the Lighthouse in the Storm.",
@@ -276,7 +276,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     }
   });
 
-  it("exports JSON and PNG cards that re-import with edits applied", async () => {
+  it("exports JSON and PNG cards that re-import with edits applied @T44b048bf", async () => {
     const imported = await importCharacterCard(userId, { content: card }, { novelId });
     const id = imported.character.id;
     await updateCodexEntry(userId, id, { name: "Captain Mara", description: "Edited." });
@@ -309,7 +309,7 @@ describe("Character card interchange service (STO-1263)", { timeout: 30_000 }, (
     expect((copy.customFields as any)[INTERCHANGE_ENVELOPE_KEY].sourceEncoding).toBe("png");
   });
 
-  it("exports native entries with tags and rejects bad requests", async () => {
+  it("exports native entries with tags and rejects bad requests @T115abe25", async () => {
     const native = await createCodexEntry(userId, {
       name: "Wren",
       novelId,

@@ -9,13 +9,13 @@ vi.mock("../src/app/dashboard/novels/[id]/_components/RichTextEditor", () => ({
     React.createElement("div", { "aria-label": "Scene text" }, props.plainContent),
 }));
 
-import { MentionsPanel } from "../src/app/dashboard/novels/[id]/_components/MentionsPanel";
 import { AiAssistantDrawer } from "../src/app/dashboard/novels/[id]/_components/AiAssistantDrawer";
+import { MentionsPanel } from "../src/app/dashboard/novels/[id]/_components/MentionsPanel";
 import { WritingWorkspace } from "../src/app/dashboard/novels/[id]/_components/WritingWorkspace";
-import type { NovelOutline } from "../src/lib/writing/service";
-import type { MentionDetectionResult } from "../src/lib/codex/mention-detection";
-import { CodexError } from "../src/lib/codex/errors";
 import { PLANS } from "../src/lib/billing/plans";
+import { CodexError } from "../src/lib/codex/errors";
+import type { MentionDetectionResult } from "../src/lib/codex/mention-detection";
+import type { NovelOutline } from "../src/lib/writing/service";
 
 const mockRedirect = vi.fn();
 const mockNotFound = vi.fn();
@@ -93,7 +93,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
   });
 
   describe("Outliner", () => {
-    it("renders the nested outline with counts and quick-create actions", () => {
+    it("renders the nested outline with counts and quick-create actions @T44d65ae0", () => {
       const html = renderToStaticMarkup(
         React.createElement(Outliner, {
           outline: makeOutline(),
@@ -119,7 +119,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       expect(html).toContain('data-selected="true"');
     });
 
-    it("shows an empty state when the novel has no acts", () => {
+    it("shows an empty state when the novel has no acts @T05fe2928", () => {
       const outline = makeOutline();
       outline.acts = [];
       outline.totals = { acts: 0, chapters: 0, scenes: 0, words: 0 };
@@ -162,7 +162,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       novelTitle: "Storm Tide",
     };
 
-    it("renders breadcrumbs, title, prose, and live word count", () => {
+    it("renders breadcrumbs, title, prose, and live word count @Tbd794e84", () => {
       const html = renderToStaticMarkup(
         React.createElement(SceneEditor, {
           scene,
@@ -177,7 +177,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       expect(html).toContain("All changes saved");
     });
 
-    it("shows the metadata drawer fields when open", () => {
+    it("shows the metadata drawer fields when open @T986643ce", () => {
       // showMeta starts closed; the button must be present and the meta grid absent.
       const html = renderToStaticMarkup(
         React.createElement(SceneEditor, {
@@ -192,7 +192,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
   });
 
   describe("MentionsPanel", () => {
-    it("groups detected mentions per entry with counts", () => {
+    it("groups detected mentions per entry with counts @Taa26c482", () => {
       const detection: MentionDetectionResult = {
         matchedEntryIds: ["entry-1"],
         matches: [
@@ -221,7 +221,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       expect(html).toContain("×2");
     });
 
-    it("shows the idle hint when nothing has been scanned yet", () => {
+    it("shows the idle hint when nothing has been scanned yet @Tdd2a630f", () => {
       const html = renderToStaticMarkup(
         React.createElement(MentionsPanel, { detection: null, scanning: false }),
       );
@@ -230,7 +230,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
   });
 
   describe("Drawers", () => {
-    it("AiAssistantDrawer renders mode tabs and generate button", () => {
+    it("AiAssistantDrawer renders mode tabs and generate button @T96993f99", () => {
       const html = renderToStaticMarkup(
         React.createElement(AiAssistantDrawer, {
           sceneId: "scene-1",
@@ -254,7 +254,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       );
     });
 
-    it("renders the workspace for the novel owner", async () => {
+    it("renders the workspace for the novel owner @Tdb53bf54", async () => {
       mockGetUser.mockResolvedValueOnce({
         data: { user: { id: "user-1", email: "w@inkstory.local" } },
       });
@@ -290,7 +290,25 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
       },
     );
 
-    it("calls notFound() when the novel is missing or foreign", async () => {
+    it.each(["FREE", "PRO", "STUDIO"] as const)(
+      "passes the %s plan context token ceiling to WritingWorkspace",
+      async (tier) => {
+        mockGetUser.mockResolvedValueOnce({
+          data: { user: { id: "user-1", email: "w@inkstory.local" } },
+        });
+        mockGetNovelOutline.mockResolvedValueOnce(makeOutline());
+        mockGetEntitlements.mockResolvedValueOnce(PLANS[tier]);
+
+        const { default: Page } = await import("../src/app/dashboard/novels/[id]/page");
+        const element = (await Page({
+          params: Promise.resolve({ id: "novel-1" }),
+        } as never)) as React.ReactElement<{ maxContextTokens?: number }>;
+
+        expect(element.props.maxContextTokens).toBe(PLANS[tier].maxContextTokens);
+      },
+    );
+
+    it("calls notFound() when the novel is missing or foreign @Tb606b0f9", async () => {
       mockGetUser.mockResolvedValueOnce({
         data: { user: { id: "user-1", email: "w@inkstory.local" } },
       });
@@ -307,7 +325,7 @@ describe("Writing Surface UI (launch phase 3)", { timeout: 20_000 }, () => {
   });
 
   describe("WritingWorkspace (client shell)", () => {
-    it("renders rails, header actions, and empty-state without a scene", () => {
+    it("renders rails, header actions, and empty-state without a scene @T8a547e51", () => {
       const html = renderToStaticMarkup(
         React.createElement(WritingWorkspace, {
           outline: makeOutline(),

@@ -19,13 +19,13 @@ import {
   seedStarterBibleAction,
 } from "../src/lib/library/actions";
 
-describe("library server actions", () => {
+describe("library server actions @S7a9f51ff", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
 
-  it("creates novels and series for the signed-in user with serialisable data", async () => {
+  it("creates novels and series for the signed-in user with serialisable data @T54cb887c", async () => {
     service.createNovel.mockResolvedValue({
       id: "n1",
       createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -49,7 +49,7 @@ describe("library server actions", () => {
     expect(service.seedStarterBible).toHaveBeenCalledWith("user-1");
   });
 
-  it("rejects anonymous callers with a 401", async () => {
+  it("rejects anonymous callers with a 401 @T3b5c1e1b", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     await expect(createNovelAction({ title: "T" } as any)).resolves.toEqual({
       success: false,
@@ -59,7 +59,7 @@ describe("library server actions", () => {
     });
   });
 
-  it("maps codex, generic and unknown errors", async () => {
+  it("maps codex, generic and unknown errors @Tb0800875", async () => {
     service.createSeries.mockRejectedValue(new CodexError("Quota reached", "QUOTA_EXCEEDED", 402));
     await expect(createSeriesAction({ title: "S" } as any)).resolves.toMatchObject({
       success: false,

@@ -38,8 +38,8 @@ const kitchenSink: CraftToolDto = {
   allowedContextSlices: ["scene.content"],
 };
 
-describe("craft client helpers (STO-1290)", () => {
-  it("reads the Describe contract from the served DTO", () => {
+describe("craft client helpers (STO-1290) @S225a0d62", () => {
+  it("reads the Describe contract from the served DTO @Tffd75d70", () => {
     expect(describeTool.id).toBe("describe");
     expect(usesSelection(describeTool)).toBe(true);
     expect(usesSelection(kitchenSink)).toBe(false);
@@ -50,7 +50,7 @@ describe("craft client helpers (STO-1290)", () => {
     ]);
   });
 
-  it("prefills enum/integer defaults but leaves free text blank", () => {
+  it("prefills enum/integer defaults but leaves free text blank @Tdfff2fb8", () => {
     expect(initialFormValues(describeTool)).toEqual({
       "craft.sensory_focus": "any",
       "craft.target_words": "150",
@@ -65,7 +65,7 @@ describe("craft client helpers (STO-1290)", () => {
     });
   });
 
-  it("falls back to an empty enum when there are no options", () => {
+  it("falls back to an empty enum when there are no options @T9fc86166", () => {
     const tool = {
       ...kitchenSink,
       contract: {
@@ -77,7 +77,7 @@ describe("craft client helpers (STO-1290)", () => {
     expect(initialFormValues(tool)).toEqual({ "craft.rewrite_preset": "" });
   });
 
-  it("derives bounds from the contract inside the registry ceiling", () => {
+  it("derives bounds from the contract inside the registry ceiling @T7451872b", () => {
     const [, target, guidance] = formInputs(describeTool);
     expect(integerBounds(target)).toEqual({ min: 10, max: 1000 });
     expect(integerBounds(kitchenSink.contract.inputs[1])).toEqual({ min: 1, max: 20 });
@@ -91,7 +91,7 @@ describe("craft client helpers (STO-1290)", () => {
     });
   });
 
-  it("validates selection, required, bounds, enum and length like the server", () => {
+  it("validates selection, required, bounds, enum and length like the server @T760f8c7d", () => {
     const values = initialFormValues(describeTool);
     expect(validateCraftForm(describeTool, values, "  ")).toEqual([
       { key: SELECTION_INPUT_KEY, message: "Select some prose in the scene first." },
@@ -134,7 +134,7 @@ describe("craft client helpers (STO-1290)", () => {
     ]);
   });
 
-  it("builds request inputs: verbatim selection, numbers, trimmed text, blanks omitted", () => {
+  it("builds request inputs: verbatim selection, numbers, trimmed text, blanks omitted @T7067546e", () => {
     const values = {
       ...initialFormValues(describeTool),
       "craft.target_words": " 220 ",
@@ -158,15 +158,15 @@ describe("craft client helpers (STO-1290)", () => {
     ).toEqual({ "craft.brainstorm_kind": false, "craft.before_passage": "b" });
   });
 
-  it("labels enum options for display", () => {
+  it("labels enum options for display @T771b7bdb", () => {
     expect(optionLabel("sight")).toBe("Sight");
     expect(optionLabel("more_vivid")).toBe("More vivid");
     expect(optionLabel("__")).toBe("__");
   });
 });
 
-describe("plainTextToInsertContent", () => {
-  it("keeps one block inline (with hard breaks) and splits blank-line blocks", () => {
+describe("plainTextToInsertContent @S305be3ca", () => {
+  it("keeps one block inline (with hard breaks) and splits blank-line blocks @T6ffced55", () => {
     expect(plainTextToInsertContent("")).toEqual([]);
     expect(plainTextToInsertContent(42 as unknown as string)).toEqual([]);
     expect(plainTextToInsertContent("  Rain hissed.\n")).toEqual([

@@ -30,7 +30,7 @@ describe("Mention Detection Service (STO-1152)", () => {
   ];
 
   describe("Core Detection & Properties", () => {
-    it("detects primary names correctly with exact character positions", () => {
+    it("detects primary names correctly with exact character positions @Tc2b3b0d8", () => {
       const text = "Master Corvus arrived at dawn.";
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -45,7 +45,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       expect(text.substring(match.startIndex, match.endIndex)).toBe("Master Corvus");
     });
 
-    it("detects aliases correctly", () => {
+    it("detects aliases correctly @T66769e8a", () => {
       const text = "He called upon The Raven Keeper for advice.";
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -58,7 +58,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       );
     });
 
-    it("performs case-insensitive matching while preserving original text", () => {
+    it("performs case-insensitive matching while preserving original text @T2bd0457f", () => {
       const text = "mara looked up as master corvus frowned.";
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -74,7 +74,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       expect(corvusMatch?.matchedText).toBe("Master Corvus");
     });
 
-    it("respects word boundaries and avoids substring false positives", () => {
+    it("respects word boundaries and avoids substring false positives @T175dd126", () => {
       const text = "Arthur participated in a marathon without Art.";
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -87,7 +87,7 @@ describe("Mention Detection Service (STO-1152)", () => {
   });
 
   describe("Overlapping Match Resolution (Longer Wins)", () => {
-    it("selects longer candidate when overlapping aliases or names exist", () => {
+    it("selects longer candidate when overlapping aliases or names exist @T8ca367dc", () => {
       // "Glass Weaver's Quill" contains "Glass Weaver" and "Weaver"
       const text = "She grasped the Glass Weaver's Quill firmly.";
       const result = detectMentionsInText(text, dummyEntries);
@@ -99,7 +99,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       expect(result.matches[0].originalText).toBe("Glass Weaver's Quill");
     });
 
-    it("resolves nested aliases where longer alias takes precedence", () => {
+    it("resolves nested aliases where longer alias takes precedence @Te8aea177", () => {
       // Text has "The Glass Weaver" which contains "Weaver"
       const text = "People whispered that The Glass Weaver had returned.";
       const result = detectMentionsInText(text, dummyEntries);
@@ -109,7 +109,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       expect(result.matches[0].entryId).toBe("char-mara");
     });
 
-    it("resolves multiple distinct mentions in chronological order", () => {
+    it("resolves multiple distinct mentions in chronological order @Tdef25af6", () => {
       const text = "Mara spoke to Corvus inside the Sunken Archives.";
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -125,7 +125,7 @@ describe("Mention Detection Service (STO-1152)", () => {
   });
 
   describe("Punctuation & Edge Cases", () => {
-    it("handles punctuation, quotes, and brackets adjacent to words", () => {
+    it("handles punctuation, quotes, and brackets adjacent to words @T96b14105", () => {
       const text = '"Mara!" (Master Corvus) asked, "where is the quill?"';
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -134,7 +134,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       expect(names).toContain("Master Corvus");
     });
 
-    it("handles possessive forms (e.g. Mara's)", () => {
+    it("handles possessive forms (e.g. Mara's) @T281c0976", () => {
       const text = "Mara's hands trembled.";
       const result = detectMentionsInText(text, dummyEntries);
 
@@ -143,7 +143,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       expect(result.matches[0].matchedText).toBe("Mara");
     });
 
-    it("returns empty result safely for empty input or empty candidates", () => {
+    it("returns empty result safely for empty input or empty candidates @T1b9d6c7e", () => {
       expect(detectMentionsInText("", dummyEntries)).toEqual({
         matchedEntryIds: [],
         matches: [],
@@ -154,7 +154,7 @@ describe("Mention Detection Service (STO-1152)", () => {
       });
     });
 
-    it("matches names with regex metacharacters literally", () => {
+    it("matches names with regex metacharacters literally @T17ef5720", () => {
       const entries: CandidateEntity[] = [
         { id: "doc", name: "Dr. Smith" },
         { id: "plus", name: "C++" },
@@ -171,13 +171,13 @@ describe("Mention Detection Service (STO-1152)", () => {
       ]);
     });
 
-    it("does not treat a dotted name as a wildcard pattern", () => {
+    it("does not treat a dotted name as a wildcard pattern @Tbd05629b", () => {
       const result = detectMentionsInText("DrX Smith arrived.", [{ id: "doc", name: "Dr. Smith" }]);
       expect(result.matches).toHaveLength(0);
       expect(result.matchedEntryIds).toEqual([]);
     });
 
-    it("skips blank names and aliases", () => {
+    it("skips blank names and aliases @Tc9f59341", () => {
       const result = detectMentionsInText("hello world", [
         { id: "blank", name: "   ", aliases: ["", { name: "  " }] },
         { id: "ok", name: "hello" },
@@ -188,8 +188,8 @@ describe("Mention Detection Service (STO-1152)", () => {
   });
 });
 
-describe("Mention Detection edge cases (STO-1220)", () => {
-  it("skips blank names and blank or nameless aliases", () => {
+describe("Mention Detection edge cases (STO-1220) @Sbd8499c0", () => {
+  it("skips blank names and blank or nameless aliases @Tf706494f", () => {
     const entries = [
       { id: "blank", name: "   ", aliases: ["  ", { name: "" }] },
       { id: "ada", name: " Ada ", aliases: [{ name: " Countess " }] },
@@ -203,7 +203,7 @@ describe("Mention Detection edge cases (STO-1220)", () => {
     ]);
   });
 
-  it("keeps the first-listed entry when equal-length phrases cover the same span", () => {
+  it("keeps the first-listed entry when equal-length phrases cover the same span @T3d172a26", () => {
     const entries: CandidateEntity[] = [
       { id: "first", name: "Raven" },
       { id: "second", name: "raven" },
@@ -217,7 +217,7 @@ describe("Mention Detection edge cases (STO-1220)", () => {
     ]);
   });
 
-  it("orders matched entry IDs by first occurrence and dedupes repeats", () => {
+  it("orders matched entry IDs by first occurrence and dedupes repeats @T53c53019", () => {
     const entries: CandidateEntity[] = [
       { id: "b", name: "Bram" },
       { id: "a", name: "Ada", aliases: ["Countess"] },

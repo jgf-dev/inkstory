@@ -7,27 +7,20 @@
  * though both are built with `NODE_ENV="production"`.
  */
 
+import {
+  isBrowserAnalyticsEnabled,
+  PRODUCTION_ANALYTICS_HOSTNAMES,
+  serializeForInlineScript,
+  type AnalyticsEnvironmentConfig,
+} from "@/lib/analytics/shared";
+
+export { PRODUCTION_ANALYTICS_HOSTNAMES } from "@/lib/analytics/shared";
+
 const BETTERSTACK_TOKEN_PATTERN = /^[A-Za-z0-9_-]+$/;
 
-export const PRODUCTION_ANALYTICS_HOSTNAMES = ["syncodex.xyz", "www.syncodex.xyz"] as const;
-
-export interface BetterStackConfig {
+export interface BetterStackConfig extends AnalyticsEnvironmentConfig {
   token?: string;
   environment?: string;
-  nodeEnv?: string;
-  isE2e?: boolean;
-}
-
-/**
- * JSON-encodes a string for safe embedding inside an inline HTML `<script>`
- * block, preventing `</script>` / `<!--` breakouts and JS line-separator errors.
- */
-function serializeForInlineScript(value: string): string {
-  return JSON.stringify(value)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/\u2028/g, "\\u2028")
-    .replace(/\u2029/g, "\\u2029");
 }
 
 function buildHostnameEnvironmentExpression(): string {
@@ -43,7 +36,7 @@ function buildHostnameEnvironmentExpression(): string {
  * analytics should not be injected (non-production, E2E, or missing/invalid token).
  */
 export function buildBetterStackInitScript(config: BetterStackConfig): string | null {
-  if (config.nodeEnv !== "production" || config.isE2e) {
+  if (!isBrowserAnalyticsEnabled(config)) {
     return null;
   }
 

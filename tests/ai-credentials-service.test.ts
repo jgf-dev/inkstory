@@ -16,7 +16,7 @@ import {
 
 const TEST_KEY_B64 = Buffer.alloc(32, 11).toString("base64");
 
-describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
+describe("BYOK credentials service (STO-1178) @Sa14fcda3", { timeout: 20_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const prevKey = process.env.BYOK_ENCRYPTION_KEY;
@@ -55,7 +55,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     await db.orm.public.User.where({ id: userId }).delete();
   });
 
-  it("upsert encrypts and list/get DTOs expose no secret fields", async () => {
+  it("upsert encrypts and list/get DTOs expose no secret fields @T854de8f0", async () => {
     const apiKey = "sk-or-v1-super-secret-key-xyz9";
     const created = await upsertCredential(userId, {
       provider: "OPENROUTER",
@@ -88,7 +88,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(raw?.authTag).toBeTruthy();
   });
 
-  it("resolveProviderConfig returns usable config; soft-deleted not resolvable", async () => {
+  it("resolveProviderConfig returns usable config; soft-deleted not resolvable @T4a43e71c", async () => {
     const apiKey = "sk-openai-test-key-abcd";
     const created = await upsertCredential(userId, {
       provider: "OPENAI",
@@ -110,7 +110,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(listed.find((c) => c.id === created.id)).toBeUndefined();
   });
 
-  it("upsert updating without apiKey preserves existing key and hint", async () => {
+  it("upsert updating without apiKey preserves existing key and hint @Te408cb51", async () => {
     const originalKey = "sk-ant-test-key-original-1234";
     const created = await upsertCredential(userId, {
       provider: "ANTHROPIC",
@@ -143,7 +143,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     }
   });
 
-  it("rejects baseUrl hosts that resolve to internal addresses (save and use time)", async () => {
+  it("rejects baseUrl hosts that resolve to internal addresses (save and use time) @T365aa699", async () => {
     setHostResolver(async (host) =>
       host === "rebind.example" ? ["169.254.169.254"] : ["93.184.215.14"],
     );
@@ -177,7 +177,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     }
   });
 
-  it("allows keyless local providers with baseUrl", async () => {
+  it("allows keyless local providers with baseUrl @T21c47505", async () => {
     const created = await upsertCredential(userId, {
       provider: "OLLAMA",
       baseUrl: "http://127.0.0.1:11434/v1",
@@ -190,13 +190,13 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(config.provider).toBe("ollama");
   });
 
-  it("rejects cloud providers without an apiKey", async () => {
+  it("rejects cloud providers without an apiKey @T1dbe68d5", async () => {
     await expect(upsertCredential(userId, { provider: "ANTHROPIC" })).rejects.toBeInstanceOf(
       CredentialError,
     );
   });
 
-  it("upsert update omits key fields when apiKey is not sent", async () => {
+  it("upsert update omits key fields when apiKey is not sent @T7d649c23", async () => {
     const created = await upsertCredential(userId, {
       provider: "OLLAMA",
       label: "local",
@@ -222,7 +222,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(raw?.authTag).toBeTruthy();
   });
 
-  it("upsert serializes concurrent creates for the same label", async () => {
+  it("upsert serializes concurrent creates for the same label @Tc39bfaef", async () => {
     const results = await Promise.all([
       upsertCredential(userId, {
         provider: "OPENROUTER",
@@ -244,7 +244,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(active).toHaveLength(1);
   });
 
-  it("validates provider name and label length on upsert", async () => {
+  it("validates provider name and label length on upsert @Ta91f0704", async () => {
     // @ts-expect-error invalid provider
     await expect(upsertCredential(userId, { provider: "INVALID_PROVIDER" })).rejects.toMatchObject({
       code: "VALIDATION_FAILED",
@@ -263,7 +263,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     });
   });
 
-  it("patchCredential updates fields and handles errors", async () => {
+  it("patchCredential updates fields and handles errors @Tf59cc011", async () => {
     const otherUserId = crypto.randomUUID();
     const cred = await upsertCredential(userId, {
       provider: "OPENROUTER",
@@ -325,7 +325,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(cleared.keyHint).toBeNull();
   });
 
-  it("getCredential and softDeleteCredential handle 404 errors", async () => {
+  it("getCredential and softDeleteCredential handle 404 errors @Tc2fcbdd4", async () => {
     const cred = await upsertCredential(userId, {
       provider: "LMSTUDIO",
       label: "lm-test",
@@ -350,7 +350,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     });
   });
 
-  it("resolveProviderConfig supports all provider types and rejects missing keys", async () => {
+  it("resolveProviderConfig supports all provider types and rejects missing keys @T8500be32", async () => {
     const orCred = await upsertCredential(userId, {
       provider: "OPENROUTER",
       apiKey: "sk-or-test-key-1111",
@@ -377,7 +377,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     });
   });
 
-  it("assertNoSecretFields throws when secret fields are present", () => {
+  it("assertNoSecretFields throws when secret fields are present @Tf3bdc329", () => {
     expect(() => assertNoSecretFields({ ciphertext: "leaked" })).toThrow(/Secret field/);
     expect(() => assertNoSecretFields({ nested: { apiKey: "leaked" } })).toThrow(/Secret field/);
     expect(() => assertNoSecretFields([{ safe: 1 }, { key: "leaked" }])).toThrow(/Secret field/);
@@ -385,7 +385,7 @@ describe("BYOK credentials service (STO-1178)", { timeout: 20_000 }, () => {
     expect(() => assertNoSecretFields("string")).not.toThrow();
   });
 
-  it("handleCredentialApiError formats responses properly", async () => {
+  it("handleCredentialApiError formats responses properly @Tbf750211", async () => {
     const { handleCredentialApiError } = await import("../src/lib/ai/credentials");
     const { ByokCryptoError } = await import("../src/lib/ai/credentials/crypto");
 

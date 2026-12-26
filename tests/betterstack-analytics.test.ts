@@ -5,8 +5,8 @@ import {
   PRODUCTION_ANALYTICS_HOSTNAMES,
 } from "../src/lib/analytics/betterstack";
 
-describe("buildBetterStackInitScript", () => {
-  it("returns null outside production builds", () => {
+describe("buildBetterStackInitScript @Sb02ec721", () => {
+  it("returns null outside production builds @T142a428f", () => {
     expect(
       buildBetterStackInitScript({
         token: "TKXW6BinG9JpyjaRroQaZvnM",
@@ -29,7 +29,7 @@ describe("buildBetterStackInitScript", () => {
     ).toBeNull();
   });
 
-  it("returns null in E2E mode even when NODE_ENV is production", () => {
+  it("returns null in E2E mode even when NODE_ENV is production @Tdb922c46", () => {
     expect(
       buildBetterStackInitScript({
         token: "TKXW6BinG9JpyjaRroQaZvnM",
@@ -39,7 +39,7 @@ describe("buildBetterStackInitScript", () => {
     ).toBeNull();
   });
 
-  it("returns null when token is missing, blank, or contains unsafe characters", () => {
+  it("returns null when token is missing, blank, or contains unsafe characters @T73cf292d", () => {
     expect(buildBetterStackInitScript({ nodeEnv: "production" })).toBeNull();
     expect(buildBetterStackInitScript({ token: "   ", nodeEnv: "production" })).toBeNull();
     expect(
@@ -56,7 +56,7 @@ describe("buildBetterStackInitScript", () => {
     ).toBeNull();
   });
 
-  it("builds a valid async bootstrap snippet with hostname-based environment fallback", () => {
+  it("builds a valid async bootstrap snippet with hostname-based environment fallback @T24ea7da5", () => {
     const script = buildBetterStackInitScript({
       token: "  TKXW6BinG9JpyjaRroQaZvnM  ",
       nodeEnv: "production",
@@ -110,7 +110,7 @@ describe("buildBetterStackInitScript", () => {
     expect(resolveEnvironmentForHost("127.0.0.1")).toBe("development");
   });
 
-  it("uses an explicit environment override and escapes HTML/script breakout sequences", () => {
+  it("uses an explicit environment override and escapes HTML/script breakout sequences @Tec42ea40", () => {
     const script = buildBetterStackInitScript({
       token: "TKXW6BinG9JpyjaRroQaZvnM",
       environment: "staging</script><!--\u2028\u2029tail",

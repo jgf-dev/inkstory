@@ -193,25 +193,25 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Entry Creation & Scoping Rules", () => {
-    it("fails when name is blank", async () => {
+    it("fails when name is blank @Tf1fd9a05", async () => {
       await expect(createCodexEntry(userId, { name: "   ", novelId: novelAId })).rejects.toThrow(
         CodexError,
       );
     });
 
-    it("fails when book-scoped entry has no novelId", async () => {
+    it("fails when book-scoped entry has no novelId @T0c15458f", async () => {
       await expect(createCodexEntry(userId, { name: "Hero", seriesScoped: false })).rejects.toThrow(
         /Book-scoped codex entries require a novelId/,
       );
     });
 
-    it("fails when series-scoped entry has no seriesId", async () => {
+    it("fails when series-scoped entry has no seriesId @T4734147e", async () => {
       await expect(
         createCodexEntry(userId, { name: "World Lore", seriesScoped: true }),
       ).rejects.toThrow(/Series-scoped codex entries require a seriesId/);
     });
 
-    it("fails when creating entry for another user's novel or series", async () => {
+    it("fails when creating entry for another user's novel or series @T496b620a", async () => {
       await expect(
         createCodexEntry(otherUserId, { name: "Intruder", novelId: novelAId }),
       ).rejects.toThrow(/permission/);
@@ -221,7 +221,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       ).rejects.toThrow(/permission/);
     });
 
-    it("creates a book-scoped entry successfully with aliases and tags", async () => {
+    it("creates a book-scoped entry successfully with aliases and tags @T7f049031", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Eldrin the Mage",
         type: "CHARACTER",
@@ -244,7 +244,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(entry.tags[0].name).toBe("Protagonist");
     });
 
-    it("creates a series-scoped entry successfully", async () => {
+    it("creates a series-scoped entry successfully @T2fd64fb7", async () => {
       const entry = await createCodexEntry(userId, {
         name: "The First Sundering",
         type: "LORE",
@@ -262,7 +262,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Querying & Scoping Enforcement", () => {
-    it("lists both book-scoped and series-scoped entries for Novel A", async () => {
+    it("lists both book-scoped and series-scoped entries for Novel A @T0774ac38", async () => {
       const entries = await listCodexEntriesForNovel(userId, novelAId);
       const names = entries.map((e) => e.name);
 
@@ -270,7 +270,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(names).toContain("The First Sundering"); // series-scoped to series
     });
 
-    it("does NOT leak Novel A book-scoped entries into Novel B, but Novel B sees the series-scoped entry", async () => {
+    it("does NOT leak Novel A book-scoped entries into Novel B, but Novel B sees the series-scoped entry @Taff50bf4", async () => {
       // Create a book-scoped entry strictly for Novel B
       await createCodexEntry(userId, {
         name: "Boran the Guard",
@@ -287,7 +287,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(namesB).not.toContain("Eldrin the Mage"); // Novel A entry must NOT appear in Novel B!
     });
 
-    it("filters entries by type, trackingMode, and search string", async () => {
+    it("filters entries by type, trackingMode, and search string @Tc3d0e8d4", async () => {
       const charEntries = await listCodexEntriesForNovel(userId, novelAId, {
         type: "CHARACTER",
       });
@@ -300,7 +300,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(searchResult.some((e) => e.name === "Eldrin the Mage")).toBe(false);
     });
 
-    it("lists series entries with seriesOnly flag", async () => {
+    it("lists series entries with seriesOnly flag @Td1d996dc", async () => {
       const seriesOnly = await listCodexEntriesForSeries(userId, seriesId, {
         seriesOnly: true,
       });
@@ -309,7 +309,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(seriesOnly.some((e) => e.name === "Eldrin the Mage")).toBe(false);
     });
 
-    it("populates aliases and tags on series listings identically to novel listings", async () => {
+    it("populates aliases and tags on series listings identically to novel listings @T1e4e3b4d", async () => {
       const entries = await listCodexEntriesForSeries(userId, seriesId);
       expect(entries.length).toBeGreaterThan(0);
       for (const e of entries) {
@@ -318,7 +318,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       }
     });
 
-    it("strictly ignores provided seriesId when book-scoped novel has no series", async () => {
+    it("strictly ignores provided seriesId when book-scoped novel has no series @Tdede79bc", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Standalone Scope Check",
         novelId: novelStandaloneId,
@@ -329,7 +329,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(entry.seriesId).toBeNull();
     });
 
-    it("enforces tenant isolation on series codex listings", async () => {
+    it("enforces tenant isolation on series codex listings @Te72fc914", async () => {
       await expect(listCodexEntriesForSeries(otherUserId, seriesId)).rejects.toThrow(
         /Unauthorized/,
       );
@@ -337,7 +337,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Update & Deletion", () => {
-    it("updates entry details and prevents unauthorized updates", async () => {
+    it("updates entry details and prevents unauthorized updates @T454b6b9e", async () => {
       const created = await createCodexEntry(userId, {
         name: "Temporary Artifact",
         type: "ITEM",
@@ -357,7 +357,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(updated.color).toBe("#10b981");
     });
 
-    it("soft deletes an entry and verifies it is excluded from novel listings", async () => {
+    it("soft deletes an entry and verifies it is excluded from novel listings @Tc963d85b", async () => {
       const created = await createCodexEntry(userId, {
         name: "Vanishing Ghost",
         type: "CHARACTER",
@@ -376,7 +376,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(novelEntries.some((e) => e.id === created.id)).toBe(false);
     });
 
-    it("hard deletes an entry cleanly", async () => {
+    it("hard deletes an entry cleanly @Td0025411", async () => {
       const created = await createCodexEntry(userId, {
         name: "Hard Delete Candidate",
         type: "ITEM",
@@ -391,7 +391,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(inDb).toBeNull();
     });
 
-    it("updates scoping from book-scoped to series-scoped", async () => {
+    it("updates scoping from book-scoped to series-scoped @T282a1ad9", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Promoted to Series",
         novelId: novelAId,
@@ -410,7 +410,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Aliases & Tags CRUD", () => {
-    it("manages aliases lifecycle", async () => {
+    it("manages aliases lifecycle @T5b8f593e", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Alias Test Subject",
         novelId: novelAId,
@@ -432,7 +432,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(finalCheck.aliases.some((a) => a.id === alias.id)).toBe(false);
     });
 
-    it("manages tags lifecycle", async () => {
+    it("manages tags lifecycle @T09c0add5", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Tag Test Subject",
         novelId: novelAId,
@@ -456,7 +456,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   describe("Bulk initial aliases & tags", () => {
     const now = () => Temporal.Now.plainDateTimeISO("UTC");
 
-    it("bulk-inserts trimmed aliases and tags, skipping blanks", async () => {
+    it("bulk-inserts trimmed aliases and tags, skipping blanks @T40f83ed0", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Bulk Entry",
         novelId: novelAId,
@@ -473,7 +473,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(new Set(entry.aliases.map((a) => a.id)).size).toBe(3);
     });
 
-    it("returns inserted counts and skips the insert for empty input", async () => {
+    it("returns inserted counts and skips the insert for empty input @T3d3c9b4c", async () => {
       const entry = await createCodexEntry(userId, { name: "Count Entry", novelId: novelAId });
 
       expect(await createInitialAliases(entry.id, undefined, now())).toBe(0);
@@ -493,7 +493,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Relations Engine CRUD & Scoping", () => {
-    it("rejects relation when source and target are the same", async () => {
+    it("rejects relation when source and target are the same @T7a3610a0", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Lonely Soul",
         novelId: novelAId,
@@ -508,7 +508,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       ).rejects.toThrow(/relation to itself/);
     });
 
-    it("creates, updates, and deletes valid relations", async () => {
+    it("creates, updates, and deletes valid relations @T5c06e7a3", async () => {
       const master = await createCodexEntry(userId, {
         name: "Master Luke",
         novelId: novelAId,
@@ -537,7 +537,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(del.success).toBe(true);
     });
 
-    it("resolves related entry details and cascades soft-delete to active relations", async () => {
+    it("resolves related entry details and cascades soft-delete to active relations @T252b0dae", async () => {
       const hero = await createCodexEntry(userId, {
         name: "Test Cascade Hero",
         novelId: novelAId,
@@ -566,7 +566,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(heroAfterVillainDelete.sourceRelations.length).toBe(0);
     });
 
-    it("rejects relation between entries of different novels with no shared series", async () => {
+    it("rejects relation between entries of different novels with no shared series @T6cac7979", async () => {
       const bookAEntry = await createCodexEntry(userId, {
         name: "Character in Book A",
         novelId: novelAId,
@@ -587,7 +587,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Temporal Progressions CRUD & Scoping", () => {
-    it("creates progression when entry is accessible to the scene's novel", async () => {
+    it("creates progression when entry is accessible to the scene's novel @T6696818a", async () => {
       const hero = await createCodexEntry(userId, {
         name: "Hero with Progression",
         novelId: novelAId,
@@ -613,7 +613,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(del.success).toBe(true);
     });
 
-    it("allows series-scoped entry progression in any scene belonging to that series", async () => {
+    it("allows series-scoped entry progression in any scene belonging to that series @T63ae438a", async () => {
       const loreEntry = await createCodexEntry(userId, {
         name: "World Religion",
         type: "LORE",
@@ -634,7 +634,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       await deleteCodexProgression(userId, prog.id);
     });
 
-    it("rejects progression when scene context is invalid or not found", async () => {
+    it("rejects progression when scene context is invalid or not found @Tef2248a6", async () => {
       const entry = await createCodexEntry(userId, {
         name: "Lost Wanderer",
         novelId: novelAId,
@@ -649,7 +649,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       ).rejects.toThrow(/Scene not found/);
     });
 
-    it("rejects progression when book-scoped entry belongs to a different novel than the scene", async () => {
+    it("rejects progression when book-scoped entry belongs to a different novel than the scene @Tb4bf23f2", async () => {
       const standaloneHero = await createCodexEntry(userId, {
         name: "Standalone Character",
         novelId: novelStandaloneId, // Standalone novel
@@ -667,7 +667,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Progression resolution at scene (STO-1153)", () => {
-    it("loads novel scene reading order for non-deleted scenes", async () => {
+    it("loads novel scene reading order for non-deleted scenes @Tfeaf80fe", async () => {
       const order = await loadNovelSceneReadingOrder(novelAId);
       expect(order.get(sceneA1Id)).toMatchObject({
         sceneId: sceneA1Id,
@@ -682,7 +682,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(order.has(sceneB1Id)).toBe(false);
     });
 
-    it("applies ADDITION then REPLACEMENT progressions in reading order", async () => {
+    it("applies ADDITION then REPLACEMENT progressions in reading order @T73f60dd8", async () => {
       const hero = await createCodexEntry(userId, {
         name: "Resolve Hero",
         description: "Base hero.",
@@ -714,7 +714,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(atScene2.appliedProgressionIds).toEqual([early.id, late.id]);
     });
 
-    it("resolves series-scoped entries against scenes in the same series", async () => {
+    it("resolves series-scoped entries against scenes in the same series @T544b56b1", async () => {
       const lore = await createCodexEntry(userId, {
         name: "Resolve Lore",
         type: "LORE",
@@ -734,7 +734,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(resolved.appliedProgressionIds).toEqual([prog.id]);
     });
 
-    it("rejects unauthorized or missing entry/scene contexts", async () => {
+    it("rejects unauthorized or missing entry/scene contexts @Tffc08fdc", async () => {
       const hero = await createCodexEntry(userId, {
         name: "Auth Resolve Hero",
         novelId: novelAId,
@@ -751,7 +751,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       );
     });
 
-    it("rejects book-scoped resolution against a different novel scene", async () => {
+    it("rejects book-scoped resolution against a different novel scene @T2db550fc", async () => {
       const standalone = await createCodexEntry(userId, {
         name: "Standalone Resolve",
         novelId: novelStandaloneId,
@@ -761,7 +761,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       );
     });
 
-    it("rejects series-scoped resolution when scene series does not match", async () => {
+    it("rejects series-scoped resolution when scene series does not match @T86516c4e", async () => {
       const lore = await createCodexEntry(userId, {
         name: "Wrong Series Lore",
         type: "LORE",
@@ -793,7 +793,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
   });
 
   describe("Mention Scanning Service Integration", () => {
-    it("scans mentions in novel context identifying both book and series entries", async () => {
+    it("scans mentions in novel context identifying both book and series entries @T053350d8", async () => {
       // Eldrin the Mage (alias: The Gray Sage) and The First Sundering exist in Novel A context
       const text = "The Gray Sage studied the aftermath of The First Sundering.";
       const result = await scanMentionsInNovel(userId, novelAId, text);
@@ -804,12 +804,12 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(matchedTexts).toContain("The First Sundering");
     });
 
-    it("scans mentions in scene context including scene content and additional text", async () => {
+    it("scans mentions in scene context including scene content and additional text @Tcfca89ee", async () => {
       const result = await scanMentionsInScene(userId, sceneA1Id, "Eldrin was here.");
       expect(result.matchedEntryIds.length).toBeGreaterThan(0);
     });
 
-    it("scans mentions in scene context with accurate character offsets when explicit text is provided", async () => {
+    it("scans mentions in scene context with accurate character offsets when explicit text is provided @Ta2dd8ab9", async () => {
       const explicitText = "Eldrin the Mage appeared at the threshold.";
       const result = await scanMentionsInScene(userId, sceneA1Id, explicitText);
 
@@ -824,7 +824,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
     });
   });
   describe("Scene context assembly (STO-1171)", () => {
-    it("loads entries, aliases, relations, and progressions into the assembled context", async () => {
+    it("loads entries, aliases, relations, and progressions into the assembled context @Td802383e", async () => {
       const captain = await createCodexEntry(userId, {
         name: "Zephyrine Vauclair",
         description: "Ship captain.",
@@ -909,7 +909,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       expect(withoutSeries.entries.some((entry) => entry.id === banner.id)).toBe(false);
     });
 
-    it("returns an empty context for a scene whose novel has no Codex entries", async () => {
+    it("returns an empty context for a scene whose novel has no Codex entries @T5f9dadf9", async () => {
       const now = Temporal.Now.plainDateTimeISO();
       const novelId = `test-codex-novel-empty-${runId}`;
       const actId = `test-codex-act-empty-${runId}`;
@@ -942,7 +942,7 @@ describe("Codex Service & Scoping Engine", { timeout: 20_000 }, () => {
       });
     });
 
-    it("rejects other users, mismatched novels, and missing scenes", async () => {
+    it("rejects other users, mismatched novels, and missing scenes @T2678072b", async () => {
       await expect(
         assembleCodexContextForScene(otherUserId, { sceneId: sceneA1Id }),
       ).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });

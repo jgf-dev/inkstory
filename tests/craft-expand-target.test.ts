@@ -16,8 +16,8 @@ const dto = (id: string) =>
 const expand = dto("expand");
 const describeTool = dto("describe");
 
-describe("Expand adaptive target (STO-1295)", () => {
-  it("grows with the selection between the default and the contract ceiling", () => {
+describe("Expand adaptive target (STO-1295) @S07d16b33", () => {
+  it("grows with the selection between the default and the contract ceiling @Tf2e69b82", () => {
     expect(EXPAND_TARGET_GROWTH).toBe(1.5);
     expect(suggestedTargetWords(expand, 0)).toBeNull();
     expect(suggestedTargetWords(expand, 50)).toBe(EXPAND_DEFAULT_TARGET_WORDS);
@@ -26,14 +26,14 @@ describe("Expand adaptive target (STO-1295)", () => {
     expect(suggestedTargetWords(expand, 1500)).toBe(2000);
   });
 
-  it("leaves non-lengthening tools alone", () => {
+  it("leaves non-lengthening tools alone @Tbfea564e", () => {
     expect(suggestedTargetWords(describeTool, 500)).toBeNull();
     const values = initialFormValues(describeTool);
     expect(withAdaptiveTarget(describeTool, values, 500, false)).toBe(values);
     expect(targetWordsWarning(describeTool, values, 5000)).toBeNull();
   });
 
-  it("follows the selection until the author edits the target", () => {
+  it("follows the selection until the author edits the target @T048f64d8", () => {
     const values = initialFormValues(expand);
     expect(values[TARGET_WORDS_KEY]).toBe("300");
     expect(withAdaptiveTarget(expand, values, 400, false)[TARGET_WORDS_KEY]).toBe("600");
@@ -44,7 +44,7 @@ describe("Expand adaptive target (STO-1295)", () => {
     expect(withAdaptiveTarget(expand, edited, 400, true)).toBe(edited);
   });
 
-  it("warns when the target would condense the selection", () => {
+  it("warns when the target would condense the selection @Ta0993339", () => {
     const at = (target: string) => ({ ...initialFormValues(expand), [TARGET_WORDS_KEY]: target });
     expect(targetWordsWarning(expand, at("300"), 0)).toBeNull();
     expect(targetWordsWarning(expand, at("301"), 300)).toBeNull();
@@ -62,7 +62,7 @@ describe("Expand adaptive target (STO-1295)", () => {
     );
   });
 
-  it("leaves invalid targets to form validation", () => {
+  it("leaves invalid targets to form validation @Tdd462b7b", () => {
     const at = (target: string) => ({ ...initialFormValues(expand), [TARGET_WORDS_KEY]: target });
     expect(targetWordsWarning(expand, at("5"), 400)).toBeNull();
     expect(targetWordsWarning(expand, at("abc"), 400)).toBeNull();

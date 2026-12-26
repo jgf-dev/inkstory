@@ -44,8 +44,8 @@ function render(raw: Record<string, unknown>) {
   return rendered.messages.map((m) => m.content);
 }
 
-describe("Rewrite tool (STO-1269)", () => {
-  it("is a valid built-in component within the tool policy ceiling", () => {
+describe("Rewrite tool (STO-1269) @Sd0f2d730", () => {
+  it("is a valid built-in component within the tool policy ceiling @Tcf7333ff", () => {
     expect(isCraftToolId("rewrite")).toBe(true);
     expect(validatePromptContract(rewriteTool.contract)).toEqual(rewriteTool.contract);
     for (const slice of rewriteTool.contract.contextSlices) {
@@ -67,18 +67,18 @@ describe("Rewrite tool (STO-1269)", () => {
     expect(contractReadsSlice(rewriteTool.contract, "scene.summary")).toBe(false);
   });
 
-  it("reuses the shared system prompt and slices (scaffold unchanged)", () => {
+  it("reuses the shared system prompt and slices (scaffold unchanged) @T19d4b53e", () => {
     expect(rewriteTool.parts[0].body).toBe(describeTool.parts[0].body);
     expect(rewriteTool.contract.contextSlices).toEqual(describeTool.contract.contextSlices);
     expect(rewriteTool.allowedContextSlices).toEqual(describeTool.allowedContextSlices);
   });
 
-  it("documents every code-owned preset", () => {
+  it("documents every code-owned preset @Tded60cc1", () => {
     expect(Object.keys(REWRITE_PRESET_GUIDANCE).sort()).toEqual([...REWRITE_PRESETS].sort());
     expect(REWRITE_PRESETS).toContain(REWRITE_DEFAULT_PRESET);
   });
 
-  it("exposes its catalog entry for the editor panel", () => {
+  it("exposes its catalog entry for the editor panel @T6671521c", () => {
     const dto = toCraftToolDto(rewriteTool);
     expect(dto).toMatchObject({ id: "rewrite", name: "Rewrite" });
     expect(dto.summary).toMatch(/preset or your own instructions/);
@@ -86,7 +86,7 @@ describe("Rewrite tool (STO-1269)", () => {
     expect(dto.defaults["craft.target_words"]).toBe(REWRITE_DEFAULT_TARGET_WORDS);
   });
 
-  it("fills defaults and maps the length target to a token budget", () => {
+  it("fills defaults and maps the length target to a token budget @Tcbeb6609", () => {
     expect(applyCraftDefaults(rewriteTool, { "craft.selection": "x" })).toEqual({
       "craft.selection": "x",
       "craft.rewrite_preset": REWRITE_DEFAULT_PRESET,
@@ -96,7 +96,7 @@ describe("Rewrite tool (STO-1269)", () => {
     expect(maxTokensForTargetWords(REWRITE_DEFAULT_TARGET_WORDS)).toBe(400);
   });
 
-  it("validates inputs before spend", () => {
+  it("validates inputs before spend @T50895fc3", () => {
     expect(() => resolveToolInputs(rewriteTool, {})).toThrow(
       expect.objectContaining({ code: "MISSING_INPUT", status: 422 }),
     );
@@ -126,7 +126,7 @@ describe("Rewrite tool (STO-1269)", () => {
     ).toThrow(expect.objectContaining({ code: "VALIDATION_FAILED", status: 422 }));
   });
 
-  it("renders the chosen preset with its guidance, selection and story context", () => {
+  it("renders the chosen preset with its guidance, selection and story context @Taa80b630", () => {
     const [system, user] = render({
       "craft.selection": "The boat was late. {{scene.title}}",
       "craft.rewrite_preset": "more_concise",
@@ -142,7 +142,7 @@ describe("Rewrite tool (STO-1269)", () => {
     expect(user).not.toContain("Mara waits for the boat.");
   });
 
-  it("lets custom instructions drive the rewrite with the default preset", () => {
+  it("lets custom instructions drive the rewrite with the default preset @T4118c5e0", () => {
     const [, user] = render({
       "craft.selection": "The boat was late.",
       "craft.instructions": "Make it sound like a sea shanty.",

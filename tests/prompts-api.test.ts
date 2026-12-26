@@ -39,7 +39,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
   });
 
   describe("POST /api/ai/preview", () => {
-    it("preview returns messages[] + joined and never calls a provider", async () => {
+    it("preview returns messages[] + joined and never calls a provider @T13a29a1a", async () => {
       const fetchSpy = vi.fn();
       vi.stubGlobal("fetch", fetchSpy);
 
@@ -112,7 +112,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       vi.unstubAllGlobals();
     });
 
-    it("returns 401 when unauthorized", async () => {
+    it("returns 401 when unauthorized @Tcd93159a", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
       const req = new NextRequest("http://localhost/api/ai/preview", {
         method: "POST",
@@ -122,7 +122,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(res.status).toBe(401);
     });
 
-    it("validates missing sceneId and invalid mode", async () => {
+    it("validates missing sceneId and invalid mode @T7c76fce2", async () => {
       let req = new NextRequest("http://localhost/api/ai/preview", {
         method: "POST",
         body: JSON.stringify({ mode: "continuation" }),
@@ -138,7 +138,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(res.status).toBe(400);
     });
 
-    it("returns 403 when scene is excluded from AI", async () => {
+    it("returns 403 when scene is excluded from AI @T50ee1f79", async () => {
       vi.spyOn(writingService, "getSceneForEditor").mockResolvedValue({
         id: "scene-1",
         title: "Quay",
@@ -168,7 +168,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(json.code).toBe("SCENE_EXCLUDED_FROM_AI");
     });
 
-    it("handles PromptError and CodexError properly", async () => {
+    it("handles PromptError and CodexError properly @Tdde02803", async () => {
       vi.spyOn(writingService, "getSceneForEditor").mockRejectedValue(
         new CodexError("Scene not found", "NOT_FOUND", 404),
       );
@@ -182,7 +182,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
   });
 
   describe("Prompt CRUD routes", () => {
-    it("lists prompts with query filters", async () => {
+    it("lists prompts with query filters @Tf6665032", async () => {
       const mockList = vi.spyOn(prompts, "listPrompts").mockResolvedValue([]);
       const req = new NextRequest(
         "http://localhost/api/prompts?mode=continuation&novelId=n1&includeSystem=false",
@@ -196,7 +196,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       });
     });
 
-    it("rejects unauthorized GET and POST on /api/prompts", async () => {
+    it("rejects unauthorized GET and POST on /api/prompts @Taece596b", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
       const reqGet = new NextRequest("http://localhost/api/prompts");
       const resGet = await listPromptsRoute(reqGet);
@@ -210,7 +210,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(resPost.status).toBe(401);
     });
 
-    it("creates a prompt via POST /api/prompts", async () => {
+    it("creates a prompt via POST /api/prompts @T48782413", async () => {
       vi.spyOn(prompts, "createPrompt").mockResolvedValue({
         id: "p1",
         name: "New Prompt",
@@ -235,7 +235,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(json.prompt.id).toBe("p1");
     });
 
-    it("gets, updates, and deletes prompt via /api/prompts/[id]", async () => {
+    it("gets, updates, and deletes prompt via /api/prompts/[id] @T93718a10", async () => {
       vi.spyOn(prompts, "getPrompt").mockResolvedValue({
         id: "p1",
         name: "Existing",
@@ -287,7 +287,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(delJson.ok).toBe(true);
     });
 
-    it("PATCH on SYSTEM_DEFAULT returns 403 READ_ONLY", async () => {
+    it("PATCH on SYSTEM_DEFAULT returns 403 READ_ONLY @T6850451b", async () => {
       vi.spyOn(prompts, "updatePrompt").mockRejectedValue(
         new prompts.PromptError("SYSTEM_DEFAULT prompts are read-only", "READ_ONLY", 403),
       );
@@ -302,7 +302,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(body.code).toBe("READ_ONLY");
     });
 
-    it("duplicate endpoint returns 201 with USER-scoped copy", async () => {
+    it("duplicate endpoint returns 201 with USER-scoped copy @Tde94878d", async () => {
       vi.spyOn(prompts, "duplicatePromptToLibrary").mockResolvedValue({
         id: "copy-1",
         name: "Scene continuation (system default) (copy)",
@@ -329,7 +329,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
   });
 
   describe("Component CRUD routes", () => {
-    it("lists and creates components", async () => {
+    it("lists and creates components @T2accf175", async () => {
       vi.spyOn(prompts, "listComponents").mockResolvedValue([]);
       vi.spyOn(prompts, "createComponent").mockResolvedValue({
         id: "c1",
@@ -355,7 +355,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(json.component.id).toBe("c1");
     });
 
-    it("updates and soft-deletes components", async () => {
+    it("updates and soft-deletes components @Tfccb6345", async () => {
       vi.spyOn(prompts, "updateComponent").mockResolvedValue({
         id: "c1",
         name: "Comp Updated",
@@ -384,7 +384,7 @@ describe("prompt preview + API routes (STO-1158)", () => {
       expect(resDel.status).toBe(200);
     });
 
-    it("rejects unauthorized component requests", async () => {
+    it("rejects unauthorized component requests @T6a4bb6e1", async () => {
       mockGetUser.mockResolvedValue({ data: { user: null } });
       const resList = await listComponentsRoute();
       expect(resList.status).toBe(401);

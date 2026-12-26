@@ -7,19 +7,19 @@ vi.mock("../src/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({ auth: authContext }),
 }));
 
-describe("Codex interchange matrix route (STO-1261)", () => {
+describe("Codex interchange matrix route (STO-1261) @S7fdf5430", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     authContext.getUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
 
-  it("returns 401 when unauthenticated", async () => {
+  it("returns 401 when unauthenticated @T4ba79f10", async () => {
     authContext.getUser.mockResolvedValue({ data: { user: null } });
     const res = await matrixRoute();
     expect(res.status).toBe(401);
   });
 
-  it("returns the agreed variant matrix and policy", async () => {
+  it("returns the agreed variant matrix and policy @T07f59e76", async () => {
     const res = await matrixRoute();
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(getInterchangeMatrix());

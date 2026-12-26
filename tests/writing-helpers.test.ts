@@ -10,8 +10,8 @@ import {
 import { toEpochMs, toIsoString } from "../src/lib/writing/dates";
 import { Temporal } from "temporal-polyfill";
 
-describe("word count helpers", () => {
-  it("counts whitespace-separated words", () => {
+describe("word count helpers @Sd00a8846", () => {
+  it("counts whitespace-separated words @T1ba14455", () => {
     expect(countWords("")).toBe(0);
     expect(countWords("   \n\t  ")).toBe(0);
     expect(countWords("one two three")).toBe(3);
@@ -19,12 +19,12 @@ describe("word count helpers", () => {
     expect(countWords("café—naïve")).toBe(1);
   });
 
-  it("guards non-string input", () => {
+  it("guards non-string input @T4b590e84", () => {
     expect(countWords(undefined as unknown as string)).toBe(0);
     expect(countWords(null as unknown as string)).toBe(0);
   });
 
-  it("formats counts for the status bar", () => {
+  it("formats counts for the status bar @Tb1d0b2dc", () => {
     expect(formatWordCount(0)).toBe("0 words");
     expect(formatWordCount(1)).toBe("1 word");
     expect(formatWordCount(1234)).toBe("1,234 words");
@@ -32,7 +32,7 @@ describe("word count helpers", () => {
   });
 });
 
-describe("scene draft fallback (localStorage)", () => {
+describe("scene draft fallback (localStorage) @S6ee3450d", () => {
   // Minimal localStorage stub over globalThis.window.
   let store: Map<string, string>;
   function stubStorage() {
@@ -58,7 +58,7 @@ describe("scene draft fallback (localStorage)", () => {
     unsaved: true,
   };
 
-  it("round-trips a draft and clears it", () => {
+  it("round-trips a draft and clears it @Tadcbdaf3", () => {
     stubStorage();
     try {
       saveDraft(draft);
@@ -80,7 +80,7 @@ describe("scene draft fallback (localStorage)", () => {
     }
   });
 
-  it("drops corrupt or foreign drafts", () => {
+  it("drops corrupt or foreign drafts @Tb11a8e95", () => {
     stubStorage();
     try {
       store.set("inkstory.scene-draft.scene-2", "not json{");
@@ -95,13 +95,13 @@ describe("scene draft fallback (localStorage)", () => {
     }
   });
 
-  it("is a no-op without storage (SSR/private mode)", () => {
+  it("is a no-op without storage (SSR/private mode) @Tac81d7f8", () => {
     expect(() => saveDraft(draft)).not.toThrow();
     expect(loadDraft("scene-1")).toBeNull();
     expect(() => clearDraft("scene-1")).not.toThrow();
   });
 
-  it("only offers drafts that are newer than the server row and unsaved", () => {
+  it("only offers drafts that are newer than the server row and unsaved @Tffdf2de8", () => {
     const serverUpdatedAtMs = 1_700_000_000_000;
     expect(isDraftRecoverable(null, serverUpdatedAtMs)).toBe(false);
     expect(isDraftRecoverable({ ...draft, unsaved: false }, serverUpdatedAtMs)).toBe(false);
@@ -112,15 +112,15 @@ describe("scene draft fallback (localStorage)", () => {
   });
 });
 
-describe("timestamp helpers", () => {
-  it("coerces Temporal.PlainDateTime rows to epoch millis (UTC anchor)", () => {
+describe("timestamp helpers @S0bd608df", () => {
+  it("coerces Temporal.PlainDateTime rows to epoch millis (UTC anchor) @Tf3c180a1", () => {
     const pdt = Temporal.PlainDateTime.from("2026-10-08T20:17:12.546");
     const ms = toEpochMs(pdt);
     expect(ms).toBe(Date.parse("2026-10-08T20:17:12.546Z"));
     expect(toIsoString(pdt)).toBe("2026-10-08T20:17:12.546Z");
   });
 
-  it("coerces PlainDateTime values from another Temporal implementation", () => {
+  it("coerces PlainDateTime values from another Temporal implementation @Te0a58e5a", () => {
     const foreign = {
       [Symbol.toStringTag]: "Temporal.PlainDateTime",
       toString: () => "2026-10-08T20:17:12.546",
@@ -128,7 +128,7 @@ describe("timestamp helpers", () => {
     expect(toEpochMs(foreign)).toBe(Date.parse("2026-10-08T20:17:12.546Z"));
   });
 
-  it("passes through Date, ISO strings, and numbers", () => {
+  it("passes through Date, ISO strings, and numbers @Ta4d8cb7d", () => {
     const date = new Date("2026-01-01T00:00:00.000Z");
     expect(toEpochMs(date)).toBe(date.getTime());
     expect(toEpochMs("2026-01-01T00:00:00.000Z")).toBe(date.getTime());
@@ -137,7 +137,7 @@ describe("timestamp helpers", () => {
     expect(toEpochMs({})).toBe(0);
   });
 
-  it("keeps ordering monotonic across row shapes", () => {
+  it("keeps ordering monotonic across row shapes @Tb0754152", () => {
     const earlier = toEpochMs(Temporal.PlainDateTime.from("2026-01-01T00:00:00"));
     const later = toEpochMs(Temporal.PlainDateTime.from("2026-01-02T00:00:00"));
     expect(earlier).toBeLessThan(later);

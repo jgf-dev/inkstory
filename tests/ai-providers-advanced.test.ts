@@ -27,8 +27,8 @@ function sent(fetchMock: ReturnType<typeof vi.fn>) {
   return JSON.parse(fetchMock.mock.calls[0][1].body as string);
 }
 
-describe("OpenRouter Min-P mapping (STO-1265)", () => {
-  it("sends min_p with provider.require_parameters:true", async () => {
+describe("OpenRouter Min-P mapping (STO-1265) @Sdbebb96a", () => {
+  it("sends min_p with provider.require_parameters:true @T456b6c54", async () => {
     const fetchMock = completion();
     const p = createOpenRouterProvider({ apiKey: "k", fetch: fetchMock });
     await p.chat({ ...base, minP: 0.05 });
@@ -37,7 +37,7 @@ describe("OpenRouter Min-P mapping (STO-1265)", () => {
     expect(body.provider).toEqual({ require_parameters: true });
   });
 
-  it("sends explicit zero, but omits everything when untouched", async () => {
+  it("sends explicit zero, but omits everything when untouched @T70529143", async () => {
     const zero = completion();
     await createOpenRouterProvider({ apiKey: "k", fetch: zero }).chat({ ...base, minP: 0 });
     expect(sent(zero)).toMatchObject({ min_p: 0, provider: { require_parameters: true } });
@@ -48,7 +48,7 @@ describe("OpenRouter Min-P mapping (STO-1265)", () => {
     expect(sent(omitted)).not.toHaveProperty("provider");
   });
 
-  it("pins a verified endpoint without fallbacks", async () => {
+  it("pins a verified endpoint without fallbacks @T88f955a5", async () => {
     const fetchMock = completion();
     await createOpenRouterProvider({ apiKey: "k", fetch: fetchMock }).chat({
       ...base,
@@ -79,7 +79,7 @@ describe("OpenRouter Min-P mapping (STO-1265)", () => {
     },
   );
 
-  it("rejects blank endpoints", async () => {
+  it("rejects blank endpoints @T3f96aeff", async () => {
     const fetchMock = completion();
     await expect(
       createOpenRouterProvider({ apiKey: "k", fetch: fetchMock }).chat({ ...base, endpoint: " " }),
@@ -87,7 +87,7 @@ describe("OpenRouter Min-P mapping (STO-1265)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("flags custom base URLs without exposing them", () => {
+  it("flags custom base URLs without exposing them @Tcefdeb31", () => {
     expect(isCustomOpenRouterBaseUrl(undefined)).toBe(false);
     expect(isCustomOpenRouterBaseUrl(null)).toBe(false);
     expect(isCustomOpenRouterBaseUrl("")).toBe(false);
@@ -101,7 +101,7 @@ describe("OpenRouter Min-P mapping (STO-1265)", () => {
   });
 });
 
-describe("adapters without a Min-P mapping never send it", () => {
+describe("adapters without a Min-P mapping never send it @Sd71b1c02", () => {
   const adapters = {
     openai: (f: typeof fetch) => createOpenAIProvider({ apiKey: "k", fetch: f }),
     ollama: (f: typeof fetch) => createOllamaProvider({ fetch: f }),

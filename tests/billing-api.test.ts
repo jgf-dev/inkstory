@@ -116,7 +116,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect(res.status).toBe(401);
     });
 
-    it("returns 400 for an invalid plan", async () => {
+    it("returns 400 for an invalid plan @Te977de26", async () => {
       const res = await checkout(
         new NextRequest("http://localhost:3000/api/billing/checkout", {
           method: "POST",
@@ -127,7 +127,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((await res.json<any>()).code).toBe("VALIDATION_FAILED");
     });
 
-    it("returns 400 when Studio is requested with annual billing", async () => {
+    it("returns 400 when Studio is requested with annual billing @T7cf4a9c1", async () => {
       const res = await checkout(
         new NextRequest("http://localhost:3000/api/billing/checkout", {
           method: "POST",
@@ -141,7 +141,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect(createCheckoutSession).not.toHaveBeenCalled();
     });
 
-    it("returns 503 when Stripe is not configured", async () => {
+    it("returns 503 when Stripe is not configured @Tc4cf3de5", async () => {
       mockStripeConfigured.mockReturnValueOnce(false);
       const res = await checkout(
         new NextRequest("http://localhost:3000/api/billing/checkout", {
@@ -153,7 +153,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((await res.json<any>()).code).toBe("BILLING_NOT_CONFIGURED");
     });
 
-    it("returns 503 when the plan has no configured price", async () => {
+    it("returns 503 when the plan has no configured price @T1127a961", async () => {
       delete process.env.STRIPE_PRICE_PRO_MONTHLY;
       const res = await checkout(
         new NextRequest("http://localhost:3000/api/billing/checkout", {
@@ -164,7 +164,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect(res.status).toBe(503);
     });
 
-    it("creates a checkout session with the env price and user metadata", async () => {
+    it("creates a checkout session with the env price and user metadata @Td635d02a", async () => {
       createCheckoutSession.mockResolvedValueOnce({ url: "https://stripe.test/checkout" });
 
       const res = await checkout(
@@ -188,7 +188,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       );
     });
 
-    it("reuses the existing Stripe customer when present", async () => {
+    it("reuses the existing Stripe customer when present @T93eb7912", async () => {
       await db.orm.public.User.where({ id: userId }).update({
         stripeCustomerId: "cus_existing",
         updatedAt: Temporal.Now.plainDateTimeISO(),
@@ -225,13 +225,13 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((await portal()).status).toBe(503);
     });
 
-    it("returns 400 for authors without a Stripe customer", async () => {
+    it("returns 400 for authors without a Stripe customer @T86adbc3f", async () => {
       const res = await portal();
       expect(res.status).toBe(400);
       expect((await res.json<any>()).code).toBe("NO_CUSTOMER");
     });
 
-    it("returns a portal URL for customers", async () => {
+    it("returns a portal URL for customers @Tfb567708", async () => {
       await db.orm.public.User.where({ id: novellessUserId }).update({
         stripeCustomerId: "cus_portal",
         updatedAt: Temporal.Now.plainDateTimeISO(),
@@ -254,12 +254,12 @@ describe("billing routes", { timeout: 20_000 }, () => {
   });
 
   describe("POST /api/billing/webhook", () => {
-    it("returns 503 when webhooks are not configured", async () => {
+    it("returns 503 when webhooks are not configured @T6de9b393", async () => {
       mockWebhookConfigured.mockReturnValueOnce(false);
       expect((await webhookRequest({})).status).toBe(503);
     });
 
-    it("returns 400 when the signature header is missing", async () => {
+    it("returns 400 when the signature header is missing @T47b36892", async () => {
       const res = await webhook(
         new NextRequest("http://localhost:3000/api/billing/webhook", {
           method: "POST",
@@ -269,12 +269,12 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect(res.status).toBe(400);
     });
 
-    it("returns 400 for invalid signatures", async () => {
+    it("returns 400 for invalid signatures @Tf7f7652a", async () => {
       constructEventAsync.mockRejectedValueOnce(new Error("bad signature"));
       expect((await webhookRequest({ id: "evt_x" }, "sig_bad")).status).toBe(400);
     });
 
-    it("syncs subscription state on checkout.session.completed", async () => {
+    it("syncs subscription state on checkout.session.completed @T706dd85c", async () => {
       constructEventAsync.mockResolvedValueOnce({
         id: `evt_checkout_${runId}`,
         type: "checkout.session.completed",
@@ -310,7 +310,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((await replay.json<any>()).duplicate).toBe(true);
     });
 
-    it("applies tier changes on customer.subscription.updated", async () => {
+    it("applies tier changes on customer.subscription.updated @Tcd5a19ad", async () => {
       constructEventAsync.mockResolvedValueOnce({
         id: `evt_updated_${runId}`,
         type: "customer.subscription.updated",
@@ -328,7 +328,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect(user?.planTier).toBe("STUDIO");
     });
 
-    it("downgrades to Free on customer.subscription.deleted", async () => {
+    it("downgrades to Free on customer.subscription.deleted @T13a94436", async () => {
       constructEventAsync.mockResolvedValueOnce({
         id: `evt_deleted_${runId}`,
         type: "customer.subscription.deleted",
@@ -351,7 +351,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       ];
     }
 
-    it("reads current_period_end from the subscription item (stripe v23)", async () => {
+    it("reads current_period_end from the subscription item (stripe v23) @T4d9d1627", async () => {
       const stubs = stubEventLog();
       const syncSpy = vi
         .spyOn(subscriptionSync, "applySubscriptionToUser")
@@ -383,7 +383,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
     });
 
     for (const status of ["unpaid", "incomplete_expired", "canceled"]) {
-      it(`downgrades to Free on customer.subscription.updated with status ${status}`, async () => {
+      it(`downgrades to Free on customer.subscription.updated with status ${status} @T9947c983`, async () => {
         const stubs = stubEventLog();
         const downgradeSpy = vi
           .spyOn(subscriptionSync, "downgradeToFree")
@@ -404,7 +404,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       });
     }
 
-    it("acks verified unhandled event types", async () => {
+    it("acks verified unhandled event types @T2936f9ce", async () => {
       constructEventAsync.mockResolvedValueOnce({
         id: `evt_other_${runId}`,
         type: "invoice.paid",
@@ -415,7 +415,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((await res.json<any>()).received).toBe(true);
     });
 
-    it("returns 500 and does not record the event when processing fails", async () => {
+    it("returns 500 and does not record the event when processing fails @T199ee43b", async () => {
       const failingEventId = `evt_failing_${runId}`;
       constructEventAsync.mockResolvedValueOnce({
         id: failingEventId,
@@ -439,7 +439,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((await retry.json<any>()).duplicate).toBeUndefined();
     });
 
-    it("acks a duplicate delivery of the same event with 200 without re-processing", async () => {
+    it("acks a duplicate delivery of the same event with 200 without re-processing @T39dcd232", async () => {
       const event = {
         id: `evt_double_${runId}`,
         type: "customer.subscription.updated",
@@ -468,7 +468,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       syncSpy.mockRestore();
     });
 
-    it("answers 409 (retryable) while another delivery's claim is still in flight", async () => {
+    it("answers 409 (retryable) while another delivery's claim is still in flight @T3083f68b", async () => {
       const eventId = `evt_inflight_${runId}`;
       expect(await claimStripeEvent(eventId, "customer.subscription.updated")).toBe("claimed");
 
@@ -497,7 +497,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect((row?.payload as { status?: string } | null)?.status).toBe("processed");
     });
 
-    it("takes over an abandoned in-flight claim after the TTL", async () => {
+    it("takes over an abandoned in-flight claim after the TTL @Tbc3d78da", async () => {
       const eventId = `evt_stale_${runId}`;
       const longAgo = Date.now() - STRIPE_EVENT_CLAIM_TTL_MS - 1_000;
       expect(await claimStripeEvent(eventId, "invoice.paid", longAgo)).toBe("claimed");
@@ -518,7 +518,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       expect(await claimStripeEvent(eventId, "invoice.paid")).toBe("processed");
     });
 
-    it("rethrows claim errors that are not unique conflicts", async () => {
+    it("rethrows claim errors that are not unique conflicts @T0224848e", async () => {
       const createSpy = vi
         .spyOn(db.orm.public.StripeWebhookEvent, "create")
         .mockRejectedValueOnce(new Error("db down"));
@@ -528,7 +528,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       createSpy.mockRestore();
     });
 
-    it("returns 500 when the event cannot be claimed", async () => {
+    it("returns 500 when the event cannot be claimed @T2e93a906", async () => {
       constructEventAsync.mockResolvedValueOnce({
         id: `evt_claim_fail_${runId}`,
         type: "invoice.paid",
@@ -541,7 +541,7 @@ describe("billing routes", { timeout: 20_000 }, () => {
       claimSpy.mockRestore();
     });
 
-    it("records processed events for idempotency", async () => {
+    it("records processed events for idempotency @T4c6b3b25", async () => {
       await recordStripeEventProcessed(`evt_manual_${runId}`, "invoice.paid");
       constructEventAsync.mockResolvedValueOnce({
         id: `evt_manual_${runId}`,

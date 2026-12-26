@@ -57,9 +57,9 @@ const sceneInput = {
   codexPrompt: "<codex_context/>",
 };
 
-describe("prompt component contracts (STO-1275)", () => {
+describe("prompt component contracts (STO-1275) @S2f0f50e5", () => {
   describe("registries", () => {
-    it("exposes exactly the EL-approved craft inputs and context slices", () => {
+    it("exposes exactly the EL-approved craft inputs and context slices @Ta0bd07fe", () => {
       expect(CRAFT_INPUT_KEYS).toEqual([
         "craft.selection",
         "craft.instructions",
@@ -87,7 +87,7 @@ describe("prompt component contracts (STO-1275)", () => {
   });
 
   describe("validatePromptContract", () => {
-    it("accepts a v1 contract and returns canonical form", () => {
+    it("accepts a v1 contract and returns canonical form @Tbda20f9a", () => {
       const contract = validatePromptContract(describeContract);
       expect(contract).toEqual({
         schemaVersion: 1,
@@ -107,7 +107,7 @@ describe("prompt component contracts (STO-1275)", () => {
       });
     });
 
-    it("defaults optional sections and drops empty attribution", () => {
+    it("defaults optional sections and drops empty attribution @Tf6faee33", () => {
       expect(validatePromptContract({ schemaVersion: 1 })).toEqual({
         schemaVersion: 1,
         inputs: [],
@@ -128,7 +128,7 @@ describe("prompt component contracts (STO-1275)", () => {
       ).toEqual({ mode: "diagnosis_and_prose", suggestedAction: null });
     });
 
-    it("accepts every input type the registry allows", () => {
+    it("accepts every input type the registry allows @T57514acb", () => {
       const contract = validatePromptContract({
         schemaVersion: 1,
         inputs: [
@@ -150,7 +150,7 @@ describe("prompt component contracts (STO-1275)", () => {
       ]);
     });
 
-    it("sanitizes attribution as inert display text", () => {
+    it("sanitizes attribution as inert display text @T7f53be8d", () => {
       const contract = validatePromptContract({
         schemaVersion: 1,
         attribution: {
@@ -307,7 +307,7 @@ describe("prompt component contracts (STO-1275)", () => {
       expectPromptError(() => validatePromptContract(raw), "INVALID_CONTRACT", 422, message);
     });
 
-    it("rejects unknown schema major versions with a precise error", () => {
+    it("rejects unknown schema major versions with a precise error @T9522a20d", () => {
       expectPromptError(
         () => validatePromptContract({ schemaVersion: 2, inputs: [] }),
         "UNSUPPORTED_VERSION",
@@ -316,7 +316,7 @@ describe("prompt component contracts (STO-1275)", () => {
       );
     });
 
-    it("rejects payloads over 64 KiB before structural validation", () => {
+    it("rejects payloads over 64 KiB before structural validation @Td107d577", () => {
       const big = {
         schemaVersion: 1,
         inputs: [{ key: "craft.selection", type: "text", description: "x".repeat(70_000) }],
@@ -329,7 +329,7 @@ describe("prompt component contracts (STO-1275)", () => {
       );
     });
 
-    it("rejects overly deep payloads without recursing", () => {
+    it("rejects overly deep payloads without recursing @Tfb663ad5", () => {
       let deep: unknown = "leaf";
       for (let i = 0; i < 10_000; i++) deep = { nested: deep };
       expectPromptError(
@@ -343,7 +343,7 @@ describe("prompt component contracts (STO-1275)", () => {
       expect(jsonDepth(deep)).toBe(PROMPT_CONTRACT_MAX_DEPTH + 1);
     });
 
-    it("rejects non-serializable values", () => {
+    it("rejects non-serializable values @T143c2181", () => {
       expectPromptError(
         () => validatePromptContract({ schemaVersion: 1, n: BigInt(1) }),
         "INVALID_CONTRACT",
@@ -352,7 +352,7 @@ describe("prompt component contracts (STO-1275)", () => {
       );
     });
 
-    it("rejects class instances / non-plain objects", () => {
+    it("rejects class instances / non-plain objects @T67890383", () => {
       expectPromptError(
         () => validatePromptContract(new Date()),
         "INVALID_CONTRACT",
@@ -361,7 +361,7 @@ describe("prompt component contracts (STO-1275)", () => {
       );
     });
 
-    it("rejects prototype-polluting keys as unsupported fields", () => {
+    it("rejects prototype-polluting keys as unsupported fields @T7218ffd1", () => {
       const raw = JSON.parse('{"schemaVersion":1,"__proto__":{"admin":true}}') as unknown;
       expectPromptError(() => validatePromptContract(raw), "INVALID_CONTRACT", 422, /__proto__/);
       expect(({} as Record<string, unknown>).admin).toBeUndefined();
@@ -369,13 +369,13 @@ describe("prompt component contracts (STO-1275)", () => {
   });
 
   describe("legacy null normalization", () => {
-    it("normalizes undefined/null to null (legacy STO-1158 behavior)", () => {
+    it("normalizes undefined/null to null (legacy STO-1158 behavior) @T4fb4d638", () => {
       expect(normalizePromptContract(undefined)).toBeNull();
       expect(normalizePromptContract(null)).toBeNull();
       expect(normalizePromptContract({ schemaVersion: 1 })).not.toBeNull();
     });
 
-    it("readStoredContract tolerates invalid stored data for display", () => {
+    it("readStoredContract tolerates invalid stored data for display @T4359ff4d", () => {
       expect(readStoredContract(null)).toBeNull();
       expect(readStoredContract({ schemaVersion: 99 })).toBeNull();
       expect(readStoredContract(describeContract)?.inputs).toHaveLength(3);
@@ -391,7 +391,7 @@ describe("prompt component contracts (STO-1275)", () => {
       ],
     });
 
-    it("binds supplied values as strings and optional absent inputs as empty", () => {
+    it("binds supplied values as strings and optional absent inputs as empty @Tb982287b", () => {
       expect(
         resolveCraftInputs(contract, {
           "craft.selection": "The rain.",
@@ -406,7 +406,7 @@ describe("prompt component contracts (STO-1275)", () => {
       });
     });
 
-    it("fails closed with MISSING_INPUT when required inputs are missing or blank", () => {
+    it("fails closed with MISSING_INPUT when required inputs are missing or blank @T259d3d20", () => {
       expectPromptError(
         () => resolveCraftInputs(contract, { "craft.selection": "   " }),
         "MISSING_INPUT",
@@ -431,7 +431,7 @@ describe("prompt component contracts (STO-1275)", () => {
       );
     });
 
-    it("rejects undeclared keys, wrong types and out-of-range values", () => {
+    it("rejects undeclared keys, wrong types and out-of-range values @Tacafdf02", () => {
       expectPromptError(() => resolveCraftInputs(contract, "x"), "VALIDATION_FAILED", 422);
       expectPromptError(
         () => resolveCraftInputs(contract, { "craft.selection": "a", "scene.content": "x" }),
@@ -456,7 +456,7 @@ describe("prompt component contracts (STO-1275)", () => {
       }
     });
 
-    it("bindCraftInputValue covers boolean and registry-default bounds", () => {
+    it("bindCraftInputValue covers boolean and registry-default bounds @T60c92b1a", () => {
       expect(
         bindCraftInputValue({ key: "craft.selection", type: "boolean", required: false }, true),
       ).toBe("true");
@@ -485,7 +485,7 @@ describe("prompt component contracts (STO-1275)", () => {
   });
 
   describe("context slice ceiling", () => {
-    it("allows slices within the tool ceiling and rejects others", () => {
+    it("allows slices within the tool ceiling and rejects others @Tf58f13c1", () => {
       const contract = validatePromptContract(describeContract);
       expect(() => assertContextSlicesAllowed(contract, CONTEXT_SLICES)).not.toThrow();
       expectPromptError(
@@ -504,7 +504,7 @@ describe("prompt component contracts (STO-1275)", () => {
   });
 
   describe("interpolation with craft inputs", () => {
-    it("leaves legacy rendering byte-for-byte unchanged without craft inputs", () => {
+    it("leaves legacy rendering byte-for-byte unchanged without craft inputs @T3b710455", () => {
       const parts = systemDefaultParts("continuation");
       const bindings = buildSceneBindings(sceneInput);
       const legacy = renderPrompt(parts, bindings);
@@ -522,7 +522,7 @@ describe("prompt component contracts (STO-1275)", () => {
       });
     });
 
-    it("substitutes validated craft inputs and reports unbound ones", () => {
+    it("substitutes validated craft inputs and reports unbound ones @T1f7c568e", () => {
       const result = interpolate(
         "Focus {{craft.sensory_focus}} on {{ craft.selection }} ({{craft.target_words}}) {{craft.instructions}}",
         {},
@@ -535,7 +535,7 @@ describe("prompt component contracts (STO-1275)", () => {
       expect(result.unknownTokens).toEqual([]);
     });
 
-    it("never recursively interpolates supplied input", () => {
+    it("never recursively interpolates supplied input @T1eb864ba", () => {
       const contract = validatePromptContract({
         schemaVersion: 1,
         inputs: [{ key: "craft.selection", type: "text", required: true }],
@@ -555,7 +555,7 @@ describe("prompt component contracts (STO-1275)", () => {
       expect(rendered.unknownTokens).toEqual([]);
     });
 
-    it("renders contract-aware parts with system/user merging intact", () => {
+    it("renders contract-aware parts with system/user merging intact @T8b47eb43", () => {
       const contract: PromptComponentContract = validatePromptContract(describeContract);
       const craftInputs = resolveCraftInputs(contract, {
         "craft.selection": "Rain.",
@@ -581,7 +581,7 @@ describe("prompt component contracts (STO-1275)", () => {
     });
   });
 
-  it("handlePromptApiError maps contract errors to their status", async () => {
+  it("handlePromptApiError maps contract errors to their status @T4828cb1f", async () => {
     const res = handlePromptApiError(
       new PromptError("Contract JSON is too large", "PAYLOAD_TOO_LARGE", 413),
     );

@@ -38,14 +38,14 @@ describe("Writing REST Route Handlers", () => {
   });
 
   describe("auth guard", () => {
-    it("returns 401 on outline GET when unauthenticated", async () => {
+    it("returns 401 on outline GET when unauthenticated @T551cbb5f", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
       const req = new NextRequest(`http://localhost:3000/api/novels/${novelId}/outline`);
       const res = await getOutline(req, { params: Promise.resolve({ id: novelId }) });
       expect(res.status).toBe(401);
     });
 
-    it("returns 401 on scene PATCH when unauthenticated", async () => {
+    it("returns 401 on scene PATCH when unauthenticated @Tfe3a2e4f", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null } });
       const req = new NextRequest(`http://localhost:3000/api/scenes/${sceneId}`, {
         method: "PATCH",
@@ -57,7 +57,7 @@ describe("Writing REST Route Handlers", () => {
   });
 
   describe("GET/PATCH/POST/DELETE outline", () => {
-    it("returns the outline tree", async () => {
+    it("returns the outline tree @Tb6c83428", async () => {
       const outline = {
         novel: { id: novelId, title: "N" },
         acts: [],
@@ -72,7 +72,7 @@ describe("Writing REST Route Handlers", () => {
       expect(json.outline).toEqual(outline);
     });
 
-    it("creates a scene node and returns 201", async () => {
+    it("creates a scene node and returns 201 @Tddefb9a2", async () => {
       const created = { kind: "scene", node: { id: "scene-2", title: "New Scene" } } as any;
       vi.spyOn(writingService, "createOutlineNode").mockResolvedValueOnce(created);
 
@@ -89,7 +89,7 @@ describe("Writing REST Route Handlers", () => {
       );
     });
 
-    it("rejects invalid kind on create", async () => {
+    it("rejects invalid kind on create @T9d107626", async () => {
       const req = new NextRequest(`http://localhost:3000/api/novels/${novelId}/outline`, {
         method: "POST",
         body: JSON.stringify({ kind: "paragraph" }),
@@ -98,7 +98,7 @@ describe("Writing REST Route Handlers", () => {
       expect(res.status).toBe(400);
     });
 
-    it("maps service errors to status codes", async () => {
+    it("maps service errors to status codes @T511e7d7e", async () => {
       vi.spyOn(writingService, "createOutlineNode").mockRejectedValueOnce(
         new CodexError("Act not found in this novel", "NOT_FOUND", 404),
       );
@@ -110,7 +110,7 @@ describe("Writing REST Route Handlers", () => {
       expect(res.status).toBe(404);
     });
 
-    it("renames and/or moves on PATCH", async () => {
+    it("renames and/or moves on PATCH @T0a04bebe", async () => {
       vi.spyOn(writingService, "renameOutlineNode").mockResolvedValueOnce({
         id: "scene-1",
         kind: "scene",
@@ -133,7 +133,7 @@ describe("Writing REST Route Handlers", () => {
       expect(json.moved.moved).toBe(true);
     });
 
-    it("rejects PATCH without title or direction", async () => {
+    it("rejects PATCH without title or direction @T6f1791ef", async () => {
       const req = new NextRequest(`http://localhost:3000/api/novels/${novelId}/outline`, {
         method: "PATCH",
         body: JSON.stringify({ kind: "scene", id: "scene-1" }),
@@ -142,7 +142,7 @@ describe("Writing REST Route Handlers", () => {
       expect(res.status).toBe(400);
     });
 
-    it("reorders via toIndex on PATCH", async () => {
+    it("reorders via toIndex on PATCH @T883b8882", async () => {
       vi.spyOn(writingService, "moveOutlineNode").mockResolvedValueOnce({
         id: "scene-1",
         kind: "scene",
@@ -162,7 +162,7 @@ describe("Writing REST Route Handlers", () => {
       });
     });
 
-    it("rejects PATCH with both direction and toIndex", async () => {
+    it("rejects PATCH with both direction and toIndex @Ta0f9e144", async () => {
       const req = new NextRequest(`http://localhost:3000/api/novels/${novelId}/outline`, {
         method: "PATCH",
         body: JSON.stringify({ kind: "scene", id: "scene-1", direction: "up", toIndex: 0 }),
@@ -171,7 +171,7 @@ describe("Writing REST Route Handlers", () => {
       expect(res.status).toBe(400);
     });
 
-    it("rejects PATCH with invalid toIndex", async () => {
+    it("rejects PATCH with invalid toIndex @T4f174566", async () => {
       for (const invalid of [-1, 1.5, "0"]) {
         const req = new NextRequest(`http://localhost:3000/api/novels/${novelId}/outline`, {
           method: "PATCH",
@@ -182,7 +182,7 @@ describe("Writing REST Route Handlers", () => {
       }
     });
 
-    it("soft-deletes via DELETE with kind and nodeId", async () => {
+    it("soft-deletes via DELETE with kind and nodeId @T3ba8a337", async () => {
       vi.spyOn(writingService, "deleteOutlineNode").mockResolvedValueOnce({
         id: "scene-1",
         kind: "scene",
@@ -204,7 +204,7 @@ describe("Writing REST Route Handlers", () => {
   });
 
   describe("scene editor routes", () => {
-    it("GET returns the editor scene", async () => {
+    it("GET returns the editor scene @Tee55e856", async () => {
       const scene = { id: sceneId, title: "S", content: "" } as any;
       vi.spyOn(writingService, "getSceneForEditor").mockResolvedValueOnce(scene);
 
@@ -215,7 +215,7 @@ describe("Writing REST Route Handlers", () => {
       expect(json.scene).toEqual(scene);
     });
 
-    it("PATCH saves content and recomputes word count server-side", async () => {
+    it("PATCH saves content and recomputes word count server-side @T665a6b07", async () => {
       const scene = { id: sceneId, content: "hello world", wordCount: 2 } as any;
       vi.spyOn(writingService, "updateScene").mockResolvedValueOnce(scene);
 
@@ -230,7 +230,7 @@ describe("Writing REST Route Handlers", () => {
       });
     });
 
-    it("PATCH accepts contentDoc", async () => {
+    it("PATCH accepts contentDoc @Td58b6e42", async () => {
       const scene = { id: sceneId, content: "hello", contentFormat: "TIPTAP_JSON" } as any;
       vi.spyOn(writingService, "updateScene").mockResolvedValueOnce(scene);
       const doc = {
@@ -246,7 +246,7 @@ describe("Writing REST Route Handlers", () => {
       expect(writingService.updateScene).toHaveBeenCalledWith(userId, sceneId, { contentDoc: doc });
     });
 
-    it("GET revisions lists history", async () => {
+    it("GET revisions lists history @T4a9c7eb4", async () => {
       vi.spyOn(writingService, "listSceneRevisions").mockResolvedValueOnce([
         { id: "rev-1", sceneId, title: "T", contentPreview: "hi" } as any,
       ]);
@@ -258,7 +258,7 @@ describe("Writing REST Route Handlers", () => {
       expect(writingService.listSceneRevisions).toHaveBeenCalledWith(userId, sceneId, 5);
     });
 
-    it("POST revisions takes a MANUAL checkpoint", async () => {
+    it("POST revisions takes a MANUAL checkpoint @T3f89b14f", async () => {
       vi.spyOn(writingService, "checkpointScene").mockResolvedValueOnce({
         id: "rev-9",
         sceneId,
@@ -274,7 +274,7 @@ describe("Writing REST Route Handlers", () => {
       expect(writingService.checkpointScene).toHaveBeenCalledWith(userId, sceneId);
     });
 
-    it("POST revisions maps access errors and requires a session", async () => {
+    it("POST revisions maps access errors and requires a session @T4f0c88f1", async () => {
       vi.spyOn(writingService, "checkpointScene").mockRejectedValueOnce(
         new CodexError("You do not have access", "FORBIDDEN", 403),
       );
@@ -291,7 +291,7 @@ describe("Writing REST Route Handlers", () => {
       expect(anon.status).toBe(401);
     });
 
-    it("POST restore applies a revision", async () => {
+    it("POST restore applies a revision @T4893e15f", async () => {
       const scene = { id: sceneId, content: "restored" } as any;
       vi.spyOn(writingService, "restoreSceneRevision").mockResolvedValueOnce(scene);
       const req = new NextRequest(
@@ -305,7 +305,7 @@ describe("Writing REST Route Handlers", () => {
       expect(writingService.restoreSceneRevision).toHaveBeenCalledWith(userId, sceneId, "rev-1");
     });
 
-    it("PATCH with an empty body returns 400", async () => {
+    it("PATCH with an empty body returns 400 @T3167a248", async () => {
       const req = new NextRequest(`http://localhost:3000/api/scenes/${sceneId}`, {
         method: "PATCH",
         body: JSON.stringify({}),

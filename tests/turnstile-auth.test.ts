@@ -33,7 +33,7 @@ describe("Turnstile verification and auth route handlers", () => {
   });
 
   describe("getClientIp", () => {
-    it("prefers cf-connecting-ip over x-forwarded-for", () => {
+    it("prefers cf-connecting-ip over x-forwarded-for @Tc7d99cf1", () => {
       const req = new Request("https://syncodex.xyz/api/auth/login", {
         headers: {
           "cf-connecting-ip": "203.0.113.10",
@@ -43,7 +43,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(getClientIp(req)).toBe("203.0.113.10");
     });
 
-    it("falls back to first x-forwarded-for entry", () => {
+    it("falls back to first x-forwarded-for entry @Tfd4c43d6", () => {
       const req = new Request("https://syncodex.xyz/api/auth/login", {
         headers: {
           "x-forwarded-for": "198.51.100.1, 10.0.0.1",
@@ -54,7 +54,7 @@ describe("Turnstile verification and auth route handlers", () => {
   });
 
   describe("verifyTurnstileToken", () => {
-    it("rejects empty, non-string, or oversized tokens without calling siteverify", async () => {
+    it("rejects empty, non-string, or oversized tokens without calling siteverify @T93459a18", async () => {
       const fetchSpy = vi.fn();
       globalThis.fetch = fetchSpy as unknown as typeof fetch;
 
@@ -70,7 +70,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it("fails closed when TURNSTILE_SECRET or TURNSTILE_HOSTNAMES is empty", async () => {
+    it("fails closed when TURNSTILE_SECRET or TURNSTILE_HOSTNAMES is empty @T5e6babc9", async () => {
       const fetchSpy = vi.fn();
       globalThis.fetch = fetchSpy as unknown as typeof fetch;
 
@@ -87,7 +87,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(fetchSpy).not.toHaveBeenCalled();
     });
 
-    it("accepts valid siteverify response matching action and hostname allowlist", async () => {
+    it("accepts valid siteverify response matching action and hostname allowlist @T2f2e22e9", async () => {
       const fetchSpy = vi.fn(
         async () =>
           new Response(
@@ -118,7 +118,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(params.get("remoteip")).toBe("203.0.113.10");
     });
 
-    it("rejects mismatched action or unapproved hostname (including localhost in prod)", async () => {
+    it("rejects mismatched action or unapproved hostname (including localhost in prod) @Te6e9179e", async () => {
       globalThis.fetch = vi.fn(
         async () =>
           new Response(
@@ -154,7 +154,7 @@ describe("Turnstile verification and auth route handlers", () => {
   });
 
   describe("POST /api/auth/login", () => {
-    it("returns 403 and does not call Supabase when Turnstile token fails or is replayed", async () => {
+    it("returns 403 and does not call Supabase when Turnstile token fails or is replayed @Td3c9f088", async () => {
       globalThis.fetch = vi.fn(
         async () =>
           new Response(
@@ -182,7 +182,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(mockSignInWithPassword).not.toHaveBeenCalled();
     });
 
-    it("calls Supabase signInWithPassword when siteverify succeeds", async () => {
+    it("calls Supabase signInWithPassword when siteverify succeeds @Tee5efc1a", async () => {
       globalThis.fetch = vi.fn(
         async () =>
           new Response(
@@ -218,7 +218,7 @@ describe("Turnstile verification and auth route handlers", () => {
   });
 
   describe("POST /api/auth/signup", () => {
-    it("returns 403 and does not call Supabase when Turnstile fails", async () => {
+    it("returns 403 and does not call Supabase when Turnstile fails @Ta3a8363e", async () => {
       globalThis.fetch = vi.fn(
         async () =>
           new Response(
@@ -247,7 +247,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(mockSignUp).not.toHaveBeenCalled();
     });
 
-    it("calls Supabase signUp with server-derived emailRedirectTo when siteverify succeeds", async () => {
+    it("calls Supabase signUp with server-derived emailRedirectTo when siteverify succeeds @T2de725c8", async () => {
       globalThis.fetch = vi.fn(
         async () =>
           new Response(
@@ -286,7 +286,7 @@ describe("Turnstile verification and auth route handlers", () => {
   });
 
   describe("GET /auth/callback", () => {
-    it("exchanges PKCE code for session and redirects to safe next path", async () => {
+    it("exchanges PKCE code for session and redirects to safe next path @Tfba20555", async () => {
       mockExchangeCodeForSession.mockResolvedValue({ data: { session: {} }, error: null });
 
       const { GET } = await import("../src/app/auth/callback/route");
@@ -300,7 +300,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(response.headers.get("location")).toBe("https://syncodex.xyz/dashboard/codex");
     });
 
-    it("verifies token_hash + type OTP links and sanitizes unsafe next redirects", async () => {
+    it("verifies token_hash + type OTP links and sanitizes unsafe next redirects @T9ce4531c", async () => {
       mockVerifyOtp.mockResolvedValue({ data: { session: {} }, error: null });
 
       const { GET } = await import("../src/app/auth/callback/route");
@@ -317,7 +317,7 @@ describe("Turnstile verification and auth route handlers", () => {
       expect(response.headers.get("location")).toBe("https://syncodex.xyz/dashboard");
     });
 
-    it("redirects to /login?error=confirmation_failed when verification fails or params are missing", async () => {
+    it("redirects to /login?error=confirmation_failed when verification fails or params are missing @T4960696a", async () => {
       mockExchangeCodeForSession.mockResolvedValue({
         data: { session: null },
         error: new Error("invalid code"),

@@ -4,6 +4,7 @@
  * rules below before it is ever rendered.
  */
 import {
+  DEFAULT_AI_TIMEOUT_MS,
   parseStringFieldContent,
   requestOpenRouterJson,
   type ChatMessage,
@@ -14,7 +15,7 @@ import { ANY } from "@/lib/tools/story-tropes/types";
 import type { PremiseInput } from "./types";
 
 export const PREMISE_MAX_TOKENS = 180;
-export const PREMISE_TIMEOUT_MS = 8000;
+export const PREMISE_TIMEOUT_MS = DEFAULT_AI_TIMEOUT_MS;
 export const PREMISE_MIN_LENGTH = 60;
 export const PREMISE_MAX_LENGTH = 600;
 
@@ -36,51 +37,66 @@ export const PREMISE_JSON_SCHEMA = {
 
 /**
  * Copy rules on top of the shared link/currency/markup filter: no pricing,
- * no promises or guarantees, no real dates, years or launch timelines, and
- * no product names.
+ * no promises or guarantees, no real-world dates, modern years (1900–2099) or
+ * launch timelines, and no product names.
  */
 const COPY_RULE_VIOLATIONS = [
   /\b(?:prices?|pricing|priced|discounts?|subscriptions?|subscribe|free trial|refunds?)\b/i,
-  /\b(?:guarantee[sd]?|(?:we|i|they) promise|you will love|money back)\b/i,
-  /\b(?:1\d|20)\d{2}\b/,
+  /\b(?:guarantee[sd]?|(?:we|i) promise|promise you|you will love|money back)\b/i,
+  /\b(?:19|20)\d{2}\b/,
   /\b(?:launch(?:es|ing)? (?:date|day|soon)|coming soon|release date|available now|sign up|pre-?order)\b/i,
   /\b(?:syncodex|inkstory|openrouter)\b/i,
 ];
 
-const MONTHS = new Set([
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-  "jan",
-  "feb",
-  "mar",
-  "apr",
-  "jun",
-  "jul",
-  "aug",
-  "sept",
-  "sep",
-  "oct",
-  "nov",
-  "dec",
+const FULL_MONTHS = new Set([
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ]);
 
-/** Written calendar dates like \"March 3rd\" or \"Jan. 12\". */
-const WRITTEN_DATE = /\b[A-Za-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?\b/g;
+const ABBR_MONTHS = new Set([
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sept",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+]);
+
+/** Written calendar dates like "March 3rd", "Jan. 12", "3 March", or "3rd of March". */
+const MONTH_DAY_DATE = /\b([A-Z][a-z]{2,8})(\.?) (\d{1,2})(?:st|nd|rd|th)?\b/g;
+const DAY_MONTH_DATE = /\b(\d{1,2})(?:st|nd|rd|th)? (?:of )?([A-Z][a-z]{2,8})\b/g;
+
+function isMonthToken(word: string, hasDot: boolean): boolean {
+  return hasDot ? ABBR_MONTHS.has(word) : FULL_MONTHS.has(word) || ABBR_MONTHS.has(word);
+}
+
+function isCalendarDay(rawDay: string): boolean {
+  const day = Number(rawDay);
+  return day >= 1 && day <= 31;
+}
 
 function hasWrittenDate(text: string): boolean {
-  for (const match of text.matchAll(WRITTEN_DATE)) {
-    const month = match[0].replace(".", "").split(" ")[0].toLowerCase();
-    if (MONTHS.has(month)) return true;
+  for (const [, word, dot, rawDay] of text.matchAll(MONTH_DAY_DATE)) {
+    if (isCalendarDay(rawDay) && isMonthToken(word, dot === ".")) return true;
+  }
+  for (const [, rawDay, word] of text.matchAll(DAY_MONTH_DATE)) {
+    if (isCalendarDay(rawDay) && isMonthToken(word, false)) return true;
   }
   return false;
 }
