@@ -39,7 +39,7 @@ Next.js/Vercel hosting or InsForge (`@insforge/sdk`); do not add `next`,
     `middleware.ts` that skips `@supabase/ssr`.
   - Never put secrets in `cloudflare.config.ts` plaintext `bindings.text(...)`
     or `NEXT_PUBLIC_*` variables. Store `DATABASE_URL`, `DIRECT_URL`,
-    `SUPABASE_SERVICE_ROLE_KEY`, `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`,
+    `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` in `.env.local`), `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`,
     `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `TURNSTILE_SECRET` as
     Worker secrets (prod) or in local
     `.env.local`.

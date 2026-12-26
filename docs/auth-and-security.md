@@ -4,7 +4,7 @@ InkStory combines `@supabase/ssr` cookie authentication, a `vinext` proxy sessio
 
 ## Session Boundary & Auth Flows
 
-- **`src/proxy.ts`**: exports `proxy(request)` calling `updateSession(request)` (`src/lib/supabase/middleware.ts`). Its `matcher` covers all routes except `_next/static`, `_next/image`, `favicon.ico`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and static image extensions. It refreshes Supabase auth cookies on every request and forwards `?code=` / `?token_hash=` OTP links to `/auth/callback`.
+- **`src/proxy.ts`**: exports `proxy(request)` calling `updateSession(request)` (`src/lib/supabase/middleware.ts`). Its `matcher` covers all routes except `_next/static`, `_next/image`, `favicon.ico`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and static image extensions. It refreshes Supabase auth cookies on every request and forwards `?code=` or `?token_hash=&type=` OTP links on `/` and `/dashboard` to `/auth/callback`.
 - **Login & Signup (`POST /api/auth/login`, `POST /api/auth/signup`)**:
   - Rendered client forms (`src/app/login/LoginForm.tsx`, `src/app/signup/`) embed `TurnstileWidget` (`src/app/_components/TurnstileWidget.tsx`) and are marked `noindex, follow` (`AUTH_PAGE_ROBOTS`).
   - Both routes call `verifyTurnstileToken` (`src/lib/turnstile.ts`), which posts to Cloudflare `siteverify` (`10s` timeout) and **fails closed with HTTP 403** if `token` (1–2048 chars), `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES`, `action`, or returned `hostname` fails validation.
@@ -72,5 +72,5 @@ flowchart TD
 ### Workers Security Invariants
 
 1. **No `node:dns` `lookup`**: `src/lib/ai/credentials/host-resolver.ts` uses `dns.resolve4` and `dns.resolve6` (DNS over HTTPS on Workers), rethrowing non-record DNS failures so SSRF checks fail closed.
-2. **No Secrets in Client or Plaintext Worker Config**: Secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SECRET_KEY`, `BYOK_ENCRYPTION_KEY`, `TURNSTILE_SECRET`, etc.) are declared via `bindings.secret()` in `cloudflare.config.ts`.
+2. **No Secrets in Client or Plaintext Worker Config**: Secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` in local `.env.local`), `BYOK_ENCRYPTION_KEY`, `TURNSTILE_SECRET`, etc.) are declared via `bindings.secret()` in `cloudflare.config.ts`.
 3. **Never Trust Client Ownership or Capabilities**: Domain functions take `userId` as their first parameter, re-verify ownership chains against Postgres, and ignore client-supplied capability overrides.

@@ -86,11 +86,12 @@ sequenceDiagram
             Exec->>GW: chat completions
             GW-->>Exec: text + applied metadata
         else Explicit BYOK (credentialId + model)
-            Exec->>Cred: getCredential(userId, credentialId) + AES-256-GCM decrypt
-            Cred->>DNS: assertSafeBaseUrl (for custom / local URLs)
+            Exec->>Cred: getCredential(userId, credentialId) [metadata only]
             Exec->>Cap: resolveCapabilities(provider, model)
-            Exec->>Cap: assertControlsSupported(...)
-            Exec->>BYOK: adapter.generate(...) [NO fallback to platform gateway on error]
+            Exec->>Cap: assertControlsSupported(...) [fails 422 before decrypt/DNS]
+            Exec->>Cred: createProviderFromCredential(userId, credentialId) [AES-256-GCM decrypt]
+            Cred->>DNS: assertSafeBaseUrlResolved (for custom / local URLs)
+            Exec->>BYOK: provider.chat(...) [NO fallback to platform gateway on error]
             BYOK-->>Exec: text + applied metadata
         end
     end
@@ -112,6 +113,6 @@ flowchart LR
         Trans["transition (prose)"]
     end
 
-    Contract["PromptComponentContract (allowedContextSlices + inputs + outputMode)"] --> Craft
+    Contract["PromptComponentContract (contextSlices + inputs + output.mode)"] --> Craft
     Craft -->|"excludeFromAi check + Codex slice assembly"| Render["interpolate.ts -> executeChat"]
 ```

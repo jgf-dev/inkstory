@@ -123,7 +123,7 @@ erDiagram
 | `Scene`                                            | `content` (plain extract), `contentDoc` (`TIPTAP_JSON`), `contentFormat`, `wordCount`, `pov`, `tense`, `excludeFromAi`      |
 | `SceneRevision`                                    | Immutable snapshots (`AUTOSAVE`, `MANUAL`, `RESTORE`, `IMPORT`), 50-revision retention cap                                  |
 | `CodexEntry`, `CodexAlias`, `CodexTag`             | `CodexType` (7 types), `trackingMode` (`ALWAYS` \| `DETECTED` \| `NEVER`), `customFields._inkstoryInterchange`              |
-| `CodexRelation`, `CodexProgression`                | Directed relations (`relationType`, `bidirectional`) and scene-anchored progressions (`ADDITION` \| `REPLACEMENT`)          |
+| `CodexRelation`, `CodexProgression`                | Directed relations (`relationType`, `reverseType`) and scene-anchored progressions (`ADDITION` \| `REPLACEMENT`)            |
 | `UserProviderCredential`                           | `AiProvider` (`OPENROUTER`, `OPENAI`, `ANTHROPIC`, `OLLAMA`, `LMSTUDIO`), `ciphertext`, `iv`, `authTag`                     |
 | `Prompt`, `PromptComponent`, `PromptComponentLink` | `PromptScope` (`SYSTEM_DEFAULT`, `USER`, `NOVEL`), ordered `PromptRole` parts (`SYSTEM`, `USER`), versioned JSON `contract` |
 | `StripeWebhookEvent`, `WaitlistSignup`             | Webhook idempotency claim log and unique-email waitlist signups                                                             |

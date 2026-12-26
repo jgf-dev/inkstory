@@ -63,7 +63,7 @@ graph TB
 
 ### Request lifecycle
 
-1. **`src/proxy.ts`** runs on every request except Next.js internals, static assets, and crawler metadata routes (`/robots.txt`, `/sitemap.xml`, `/llms.txt`). It calls `updateSession` (`@supabase/ssr`) to refresh the access-token cookie and forwards refreshed cookies downstream. It also redirects OTP-style links (`?code=` / `?token_hash=`) to `/auth/callback`.
+1. **`src/proxy.ts`** runs on every request except Next.js internals, static assets, and crawler metadata routes (`/robots.txt`, `/sitemap.xml`, `/llms.txt`). It calls `updateSession` (`@supabase/ssr`) to refresh the access-token cookie and forwards refreshed cookies downstream. It also redirects OTP-style links (`?code=` or `?token_hash=&type=`) on `/` and `/dashboard` to `/auth/callback`.
 2. **Page or Route Handler** resolves the current user with `createSupabaseServerClient().auth.getUser()`. Pages redirect unauthenticated users to `/login`; API routes return `401`.
 3. **Auth mirroring**: dashboard server components call `syncAuthUser(user)` (`src/lib/supabase/auth.ts`) to upsert the Supabase user into `public.users` by id.
 4. **Domain service** in `src/lib/<domain>/` performs ownership checks, validation, quota checks, and database work through `db` (`src/lib/prisma.ts`).
@@ -302,7 +302,7 @@ sequenceDiagram
     Codex-->>Route: AssembledContext
     Route->>Budget: applyTokenBudget(context, plan ceiling)
     Route->>Format: formatAssembledContext(budgeted)
-    Format-->>Route: "<codex_context>…</codex_context>"
+    Format-->>Route: codex_context XML block
 ```
 
 `POST /api/context/assemble` delegates the budgeting and formatting steps above to `inspectAssembledContext` (`src/lib/codex/context-inspection.ts`), which wraps `applyTokenBudget` and `formatAssembledContext` and adds per-source token telemetry.

@@ -115,7 +115,7 @@ bun run deploy                  # deploy primary app via vinext-cloudflare
 bun run cf-typegen              # regenerate .cloudflare/types
 ```
 
-Store all secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`, `TOOLS_OPENROUTER_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`) as Cloudflare Worker secrets — never in plaintext `cloudflare.config.ts` bindings or `NEXT_PUBLIC_*` variables.
+Store all secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` in `.env.local`), `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`, `TOOLS_OPENROUTER_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`) as Cloudflare Worker secrets — never in plaintext `cloudflare.config.ts` bindings or `NEXT_PUBLIC_*` variables.
 
 ### Observability targets & mode overrides
 
@@ -207,7 +207,7 @@ Codex entries represent story-bible elements (`CHARACTER`, `LOCATION`, `ITEM`, `
 
 ## REST API overview
 
-All routes except `/api/health`, `/api/auth/*`, and `/api/billing/webhook` require an authenticated Supabase session cookie (returning `401` otherwise).
+All routes except `/api/health`, `/api/auth/*`, `/api/billing/webhook`, `/api/waitlist`, and `/api/tools/*` require an authenticated Supabase session cookie (returning `401` otherwise).
 
 ### Health & Auth
 
@@ -258,6 +258,14 @@ All routes except `/api/health`, `/api/auth/*`, and `/api/billing/webhook` requi
 | `GET`/`POST` / `PATCH`/`DELETE`                | `/api/prompts/components`, `/api/prompts/components/[id]`                          | Manage reusable prompt components and contracts                                                                    |
 | `GET` / `POST`                                 | `/api/prompts/components/[id]/export`, `/api/prompts/components/import{,/preview}` | Export, preview, and import portable prompt component JSON                                                         |
 | `POST`                                         | `/api/billing/{checkout,portal,webhook}`                                           | Stripe Checkout session, Billing Portal session, and signed webhook handler                                        |
+
+### Public Tools & Waitlist
+
+| Method | Path                             | Role                                                                                       |
+| ------ | -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST` | `/api/waitlist`                  | Idempotent pre-launch waitlist signup (`onConflict: "skip"` on `email`)                    |
+| `POST` | `/api/tools/character-backstory` | Optional rate-limited OpenRouter backstory enrichment with silent template fallback        |
+| `POST` | `/api/tools/trope-premise`       | Optional rate-limited OpenRouter premise enrichment with silent algorithmic combo fallback |
 
 Standard error payload: `{ error, code }`. Codex/domain error codes include `NOT_FOUND`, `FORBIDDEN`, `VALIDATION_FAILED`, `SCOPING_ERROR`, `CONFLICT`, `QUOTA_EXCEEDED` (402), `CONTEXT_ASSEMBLY_FAILED` (422), and `INVALID_JSON` (400).
 

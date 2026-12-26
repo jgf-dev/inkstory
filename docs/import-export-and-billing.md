@@ -10,7 +10,7 @@ InkStory handles structured manuscript round-tripping (`.docx`, `.md`, `.html` i
   - Supports dry-run preview (`confirm=false`), manual hierarchy overrides (`structure` via `override.ts`), blockquote-to-summary mapping (`summaries`), and optional title adoption (`applyTitle`).
   - On `confirm=true`, writes the entire imported hierarchy in one `db.transaction` guarded by `lockNovelStructure(tx, novelId)` as its first statement.
 - **Export (`GET /api/books/[id]/export?format=md|docx`)**:
-  - `select.ts` loads the novel tree ordered identically to the outliner (`byPositionThenCreated`), filtered by optional `actIds`, `chapterIds`, `sceneIds`, `content` (`prose` | `summary` | `both`), and title flags (`options.ts`).
+  - `loadNovelForExport` (`service.ts`) loads the novel tree ordered identically to the outliner (`byPositionThenCreated`), `selectExportTree` (`select.ts`) filters in memory by optional `actIds`, `chapterIds`, and `sceneIds`, and `options.ts` parses `content` (`prose` | `summary` | `both`) and title flags.
   - Renders Markdown (`markdown.ts`) or DOCX (`docx.ts` via `docx`) with `Cache-Control: no-store`.
 
 ```mermaid
@@ -20,7 +20,7 @@ sequenceDiagram
     participant Parser as parse.ts + structure.ts + override.ts
     participant DB as Postgres (advisory-locked tx)
     participant ExportAPI as GET /api/books/[id]/export
-    participant Builder as select.ts + markdown.ts / docx.ts
+    participant Builder as service.ts + select.ts + markdown.ts / docx.ts
 
     UI->>ImportAPI: multipart file (10 MB streaming cap)
     ImportAPI->>Parser: detectFormat + parseManuscript + applyStructureOverride
@@ -32,7 +32,7 @@ sequenceDiagram
     end
 
     UI->>ExportAPI: GET ?format=md|docx&content=...
-    ExportAPI->>Builder: parseExportOptions -> select outline (byPositionThenCreated)
+    ExportAPI->>Builder: parseExportOptions -> loadNovelForExport + selectExportTree (byPositionThenCreated)
     Builder-->>UI: 200 downloadable .md or .docx (Cache-Control: no-store)
 ```
 

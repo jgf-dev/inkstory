@@ -76,13 +76,13 @@ flowchart LR
     BFS --> Rank["Rank & Cap (default max 40 entries)"]
     Rank --> Prog["ProgressionEngine (Act -> Chapter -> Scene: ADDITION / REPLACEMENT)"]
     Prog --> Budget["applyTokenBudget (clamp to plan ceiling: 4k or 6k)"]
-    Budget --> Format["formatAssembledContext (<codex_context> XML)"]
+    Budget --> Format["formatAssembledContext (codex_context XML)"]
     Budget --> Telemetry["inspectAssembledContext (per-entry & bySource estimates)"]
 ```
 
 ## Third-Party Interchange (`src/lib/codex/interchange/*`)
 
-- Supports SillyTavern Lorebooks and Character Card v2 (`JSON`, `YAML`, and `PNG` tEXt/zTXt/iTXt chunks via `png.ts`) across `preview`, `import`, `export`, and capability `matrix` routes.
+- Supports SillyTavern Lorebooks (`JSON`) and Character Card v2 (`JSON`, import-only `YAML`, and `PNG` uncompressed `tEXt` chunks — `chara` / `ccv3` — via `png.ts`; compressed `zTXt` and `iTXt` card chunks are explicitly rejected to prevent decompression bombs) across `preview`, `import`, `export`, and capability `matrix` routes.
 - Lossless third-party metadata is stored inside `CodexEntry.customFields._inkstoryInterchange`.
 - Generic Codex CRUD writes pass through `stripReservedEnvelope` and `protectReservedEnvelope` (`validate.ts`) so client edits can never forge, corrupt, or erase stored interchange metadata.
 
