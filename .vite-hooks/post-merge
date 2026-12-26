@@ -22,7 +22,8 @@ if [ -n "${WINDIR:-}" ] || [ -n "${MSYSTEM:-}" ]; then
     export GRAPHIFY_MAX_WORKERS="${GRAPHIFY_MAX_WORKERS:-1}"
 fi
 
-# Only run if the output dir exists (graph has been built before)
+# Only run if the output dir exists (graph has been built before). Resolve it
+# from GRAPHIFY_OUT like the rebuild body does (#1423), not a literal graphify-out/.
 _GFY_OUT="${GRAPHIFY_OUT:-graphify-out}"
 if [ ! -d "${_GFY_OUT%/}" ]; then
     exit 0
