@@ -8,16 +8,13 @@ import type { NextRequest } from "next/server";
 import {
   BACKSTORY_BODY_MAX_LENGTH,
   clientIpFrom,
-  createBackstoryLimiters,
   getCharacterBackstory,
   parseBackstoryInput,
+  sharedToolAiLimiters,
 } from "@/lib/tools/character-backstory";
 import { readLimitedJson, toolErrorResponse } from "@/lib/tools/shared/json-request";
 
 export const dynamic = "force-dynamic";
-
-// Per-isolate counters; see @/lib/tools/shared/rate-limit.
-const limiters = createBackstoryLimiters();
 
 export async function POST(request: NextRequest): Promise<Response> {
   const read = await readLimitedJson(request, BACKSTORY_BODY_MAX_LENGTH);
@@ -30,7 +27,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     apiKey: process.env.TOOLS_OPENROUTER_API_KEY,
     model: process.env.TOOLS_OPENROUTER_MODEL,
     appUrl: process.env.NEXT_PUBLIC_APP_URL,
-    ...limiters,
+    ...sharedToolAiLimiters,
     onFallback: (reason) => {
       // An unset key is the expected default; only log real fallbacks.
       if (reason !== "not_configured") {

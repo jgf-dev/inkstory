@@ -5,6 +5,7 @@
  */
 import { GENRE_DEFINITIONS } from "@/lib/tools/name-generator/wordlists";
 import {
+  DEFAULT_AI_TIMEOUT_MS,
   parseStringFieldContent,
   requestOpenRouterJson,
   type AiFailureReason,
@@ -21,7 +22,7 @@ export {
 } from "@/lib/tools/shared/openrouter";
 
 export const BACKSTORY_MAX_TOKENS = 220;
-export const BACKSTORY_TIMEOUT_MS = 8000;
+export const BACKSTORY_TIMEOUT_MS = DEFAULT_AI_TIMEOUT_MS;
 export const BACKSTORY_MIN_LENGTH = 40;
 export const BACKSTORY_MAX_LENGTH = 700;
 

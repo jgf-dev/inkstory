@@ -87,12 +87,12 @@ export function clientIpFrom(headers: Headers): string {
   return forwarded || "unknown";
 }
 
-/** Per client IP for each public AI tool: 5 a minute and 20 an hour. */
+/** Per client IP across all public AI tools sharing `TOOLS_OPENROUTER_API_KEY`: 5/min and 20/hr. */
 export const TOOL_AI_IP_WINDOWS = [
   { limit: 5, windowMs: 60_000 },
   { limit: 20, windowMs: 3_600_000 },
 ] as const;
-/** Per isolate across all clients for each tool, to protect the shared free quota. */
+/** Per isolate across all clients and public AI tools, protecting the shared free quota. */
 export const TOOL_AI_GLOBAL_WINDOWS = [{ limit: 300, windowMs: 3_600_000 }] as const;
 /** Key used with the global limiter. */
 export const GLOBAL_RATE_LIMIT_KEY = "*";
@@ -102,10 +102,16 @@ export interface ToolAiLimiters {
   globalLimiter: RateLimiter;
 }
 
-/** A fresh per-IP and global limiter pair; create one per route module. */
+/** A fresh per-IP and global limiter pair (useful for isolated tests). */
 export function createToolAiLimiters(now?: () => number): ToolAiLimiters {
   return {
     ipLimiter: createRateLimiter({ windows: TOOL_AI_IP_WINDOWS, now }),
     globalLimiter: createRateLimiter({ windows: TOOL_AI_GLOBAL_WINDOWS, now }),
   };
 }
+
+/**
+ * Default per-isolate limiter pair shared across every public AI tool route,
+ * since all of them draw from the same `TOOLS_OPENROUTER_API_KEY` free quota.
+ */
+export const sharedToolAiLimiters: ToolAiLimiters = createToolAiLimiters();
