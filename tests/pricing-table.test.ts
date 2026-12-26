@@ -16,19 +16,19 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
-describe("PricingTable helpers", () => {
-  it("shows monthly prices in dollars", () => {
+describe("PricingTable helpers @S061bff45", () => {
+  it("shows monthly prices in dollars @Tf3c313ec", () => {
     expect(priceDisplay("FREE", false)).toBe("$0");
     expect(priceDisplay("PRO", false)).toBe("$15");
     expect(priceDisplay("STUDIO", false)).toBe("$35");
   });
 
-  it("converts annual cents to a monthly dollar equivalent", () => {
+  it("converts annual cents to a monthly dollar equivalent @T6b525fac", () => {
     // 14400 cents / 12 months = $12, not $1200.
     expect(priceDisplay("PRO", true)).toBe("$12");
   });
 
-  it("keeps Studio on its monthly price when annual is toggled", () => {
+  it("keeps Studio on its monthly price when annual is toggled @T6274b34e", () => {
     expect(supportsAnnual("STUDIO")).toBe(false);
     expect(supportsAnnual("FREE")).toBe(false);
     expect(supportsAnnual("PRO")).toBe(true);
@@ -37,15 +37,15 @@ describe("PricingTable helpers", () => {
     expect(periodDisplay("STUDIO", false)).toBe("per month");
   });
 
-  it("labels billing periods", () => {
+  it("labels billing periods @T03147dd3", () => {
     expect(periodDisplay("FREE", true)).toBe("forever");
     expect(periodDisplay("PRO", true)).toBe("per month, billed annually");
     expect(periodDisplay("PRO", false)).toBe("per month");
   });
 });
 
-describe("manageBilling", () => {
-  it("redirects to the billing portal URL", async () => {
+describe("manageBilling @Sb7b1265b", () => {
+  it("redirects to the billing portal URL @Tbf8c885c", async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValue(jsonResponse(200, { portalUrl: "https://billing.stripe.com/p/x" }));
@@ -58,7 +58,7 @@ describe("manageBilling", () => {
     expect(navigate).toHaveBeenCalledWith("https://billing.stripe.com/p/x");
   });
 
-  it("starts checkout for a paid tier when there is no Stripe customer yet", async () => {
+  it("starts checkout for a paid tier when there is no Stripe customer yet @Tf016bd54", async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(400, { code: "NO_CUSTOMER", error: "No billing" }))
@@ -72,7 +72,7 @@ describe("manageBilling", () => {
     expect(navigate).toHaveBeenCalledWith("https://checkout.stripe.com/c");
   });
 
-  it("never requests annual Studio checkout", async () => {
+  it("never requests annual Studio checkout @Taffb721a", async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(400, { code: "NO_CUSTOMER" }))
@@ -86,7 +86,7 @@ describe("manageBilling", () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it("surfaces checkout errors from the API", async () => {
+  it("surfaces checkout errors from the API @T8dbe147a", async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(400, { code: "NO_CUSTOMER" }))
@@ -94,7 +94,7 @@ describe("manageBilling", () => {
     expect(await manageBilling("PRO", false, fetchImpl, vi.fn())).toBe("Already subscribed");
   });
 
-  it("sends Free authors without a customer to the dashboard", async () => {
+  it("sends Free authors without a customer to the dashboard @T6b9d2998", async () => {
     const fetchImpl = vi.fn().mockResolvedValueOnce(jsonResponse(400, { code: "NO_CUSTOMER" }));
     const navigate = vi.fn();
     expect(await manageBilling("FREE", false, fetchImpl, navigate)).toBeNull();
@@ -102,7 +102,7 @@ describe("manageBilling", () => {
     expect(navigate).toHaveBeenCalledWith("/dashboard");
   });
 
-  it("surfaces portal errors and network failures", async () => {
+  it("surfaces portal errors and network failures @T335f2289", async () => {
     const navigate = vi.fn();
     const unauthorized = vi.fn().mockResolvedValue(jsonResponse(401, { error: "Unauthorized" }));
     expect(await manageBilling("PRO", false, unauthorized, navigate)).toBe("Unauthorized");
@@ -116,14 +116,14 @@ describe("manageBilling", () => {
   });
 });
 
-describe("PricingTable rendering", () => {
-  it("renders Manage plan buttons for signed-in authors", () => {
+describe("PricingTable rendering @S522e145b", () => {
+  it("renders Manage plan buttons for signed-in authors @T59fd93ff", () => {
     const html = renderToStaticMarkup(React.createElement(PricingTable, { isAuthenticated: true }));
     expect(html.match(/Manage plan/g)).toHaveLength(3);
     expect(html).not.toContain('href="/signup"');
   });
 
-  it("renders signup links for anonymous visitors", () => {
+  it("renders signup links for anonymous visitors @T0d770a3f", () => {
     const html = renderToStaticMarkup(
       React.createElement(PricingTable, { isAuthenticated: false }),
     );
@@ -132,8 +132,8 @@ describe("PricingTable rendering", () => {
   });
 });
 
-describe("PricingTable theme tokens and billing switch", () => {
-  it("uses theme card surfaces and a centered switch thumb", () => {
+describe("PricingTable theme tokens and billing switch @S3947278d", () => {
+  it("uses theme card surfaces and a centered switch thumb @T289f48c1", () => {
     const html = renderToStaticMarkup(
       React.createElement(PricingTable, { isAuthenticated: false }),
     );

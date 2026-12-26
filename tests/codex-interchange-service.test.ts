@@ -45,7 +45,7 @@ const lorebook = JSON.stringify({
   },
 });
 
-describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, () => {
+describe("Codex lorebook interchange service (STO-1262) @S22b2fb10", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const freeUserId = crypto.randomUUID();
@@ -129,7 +129,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     }
   });
 
-  it("preview writes nothing and reports the mapping", async () => {
+  it("preview writes nothing and reports the mapping @Te543aee0", async () => {
     const preview = previewLorebookImport(lorebook);
     expect(preview.entryCount).toBe(4);
     expect(preview.entries.map((e) => e.trackingMode)).toEqual([
@@ -142,7 +142,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(rows).toHaveLength(0);
   });
 
-  it("imports a lorebook as new entries with aliases and a preserved envelope", async () => {
+  it("imports a lorebook as new entries with aliases and a preserved envelope @T28b99f26", async () => {
     const result = await importLorebook(userId, lorebook, {
       novelId,
       activationOverrides: { "12": "DETECTED", "13": "ALWAYS" },
@@ -183,7 +183,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(rows).toHaveLength(8);
   });
 
-  it("keeps envelopes and file directives out of assembled generation context", async () => {
+  it("keeps envelopes and file directives out of assembled generation context @Tbcbd9a2f", async () => {
     const context = await assembleCodexContextForScene(userId, {
       sceneId,
       recentProse: "Mara watched the Lighthouse.",
@@ -195,7 +195,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(serialized).not.toContain("Hidden");
   });
 
-  it("supports series scope and rejects foreign or missing targets without writing", async () => {
+  it("supports series scope and rejects foreign or missing targets without writing @T76af15b7", async () => {
     const seriesImport = await importLorebook(userId, lorebook, { seriesScoped: true, seriesId });
     const entry = await getCodexEntry(userId, seriesImport.created[0].id);
     expect(entry).toMatchObject({ seriesScoped: true, novelId: null, seriesId });
@@ -210,7 +210,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(others).toHaveLength(0);
   });
 
-  it("validates options before writing", async () => {
+  it("validates options before writing @Te8a54e1b", async () => {
     await expect(
       importLorebook(userId, lorebook, { novelId, type: "SPACESHIP" as any }),
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
@@ -225,7 +225,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     ).rejects.toThrow(/activationOverrides must be an object/);
   });
 
-  it("enforces the plan quota for the whole batch and rolls back", async () => {
+  it("enforces the plan quota for the whole batch and rolls back @Te45c8714", async () => {
     const entries = Array.from({ length: 31 }, (_, i) => ({
       uid: i,
       key: [`k${i}`],
@@ -243,7 +243,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(ok.created).toHaveLength(2);
   });
 
-  it("exports selected entries and round-trips edits", async () => {
+  it("exports selected entries and round-trips edits @T64aa94b9", async () => {
     const imported = await importLorebook(userId, lorebook, { novelId });
     const [mara, lighthouse] = imported.created;
     await updateCodexEntry(userId, mara.id, { name: "Captain Mara" });
@@ -266,7 +266,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(named.filename).toBe("unicode-book.json");
   });
 
-  it("exports an import-time mode override instead of the file's original flags", async () => {
+  it("exports an import-time mode override instead of the file's original flags @T5683ae73", async () => {
     const imported = await importLorebook(userId, lorebook, {
       novelId,
       activationOverrides: { "11": "DETECTED" },
@@ -280,7 +280,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     });
   });
 
-  it("warns NOT_PORTABLE for relations or non-LORE types even without tags", async () => {
+  it("warns NOT_PORTABLE for relations or non-LORE types even without tags @Tf7e74579", async () => {
     const imported = await importLorebook(userId, lorebook, { novelId });
     const [mara, lighthouse] = imported.created;
     const plain = await exportLorebook(userId, { entryIds: [mara.id] });
@@ -303,7 +303,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     expect(typed.warnings.map((w) => w.code)).toContain("NOT_PORTABLE");
   });
 
-  it("exports native entries and rejects foreign, deleted or malformed selections", async () => {
+  it("exports native entries and rejects foreign, deleted or malformed selections @T59bdfd69", async () => {
     const native = await createCodexEntry(userId, {
       name: "Harbor",
       novelId,
@@ -346,7 +346,7 @@ describe("Codex lorebook interchange service (STO-1262)", { timeout: 30_000 }, (
     await expect(exportLorebook(userId, { entryIds: tooMany })).rejects.toThrow(/more than/);
   });
 
-  it("generic create/update cannot forge or drop the interchange envelope", async () => {
+  it("generic create/update cannot forge or drop the interchange envelope @T61a86c83", async () => {
     const forged = await createCodexEntry(userId, {
       name: "Forged",
       novelId,

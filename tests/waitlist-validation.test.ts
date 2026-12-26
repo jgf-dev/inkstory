@@ -13,8 +13,8 @@ import {
   WAITLIST_SOURCE_MAX_LENGTH,
 } from "../src/lib/waitlist";
 
-describe("waitlist validation", () => {
-  it("trims and lowercases emails", () => {
+describe("waitlist validation @S9dd53d8d", () => {
+  it("trims and lowercases emails @Tf5808064", () => {
     expect(normalizeEmail("  Writer@Example.COM \n")).toBe("writer@example.com");
   });
 
@@ -39,7 +39,7 @@ describe("waitlist validation", () => {
     expect(isValidEmail(email)).toBe(false);
   });
 
-  it("enforces the address and local-part length limits", () => {
+  it("enforces the address and local-part length limits @T5d57219e", () => {
     const domain = "@example.com";
     expect(isValidEmail(`${"a".repeat(64)}${domain}`)).toBe(true);
     expect(isValidEmail(`${"a".repeat(65)}${domain}`)).toBe(false);
@@ -47,7 +47,7 @@ describe("waitlist validation", () => {
     expect(isValidEmail(`a${longDomain}`)).toBe(false);
   });
 
-  it("keeps only short slug sources", () => {
+  it("keeps only short slug sources @T0008efdf", () => {
     expect(normalizeSource(" Newsletter ")).toBe("newsletter");
     expect(normalizeSource("x_launch-1")).toBe("x_launch-1");
     expect(normalizeSource("has space")).toBeNull();
@@ -58,7 +58,7 @@ describe("waitlist validation", () => {
     expect(normalizeSource(undefined)).toBeNull();
   });
 
-  it("trims, strips control characters, and truncates referrers", () => {
+  it("trims, strips control characters, and truncates referrers @T7943f3bc", () => {
     expect(normalizeReferrer(" https://syncodex.xyz/ ")).toBe("https://syncodex.xyz/");
     expect(normalizeReferrer("https://example.com/\u0000path\x7f")).toBe(
       "https://example.com/path",
@@ -70,7 +70,7 @@ describe("waitlist validation", () => {
     expect(normalizeReferrer(long)).toHaveLength(WAITLIST_REFERRER_MAX_LENGTH);
   });
 
-  it("identifies same-origin /waitlist self-referrers", () => {
+  it("identifies same-origin /waitlist self-referrers @T3023ce95", () => {
     const apiUrl = "https://syncodex.xyz/api/waitlist";
     expect(isWaitlistSelfReferrer("https://syncodex.xyz/waitlist", apiUrl)).toBe(true);
     expect(isWaitlistSelfReferrer("https://syncodex.xyz/waitlist/?source=x", apiUrl)).toBe(true);
@@ -79,7 +79,7 @@ describe("waitlist validation", () => {
     expect(isWaitlistSelfReferrer("not-a-url", apiUrl)).toBe(false);
   });
 
-  it("parses a valid submission and prefers explicit body referrer over fallback header", () => {
+  it("parses a valid submission and prefers explicit body referrer over fallback header @T648c0ba4", () => {
     expect(
       parseWaitlistSubmission(
         { email: " Writer@Example.com ", source: "X", [WAITLIST_HONEYPOT_FIELD]: "" },
@@ -108,7 +108,7 @@ describe("waitlist validation", () => {
     });
   });
 
-  it("flags a filled honeypot before validating the email", () => {
+  it("flags a filled honeypot before validating the email @Tb6ffb384", () => {
     expect(parseWaitlistSubmission({ email: "nope", [WAITLIST_HONEYPOT_FIELD]: "spam" })).toEqual({
       kind: "honeypot",
     });

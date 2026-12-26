@@ -60,7 +60,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
   });
 
   describe("createSeries", () => {
-    it("creates a series with trimmed title and optional description", async () => {
+    it("creates a series with trimmed title and optional description @T34251f32", async () => {
       const series = await createSeries(userId, {
         title: "  The Ashfall Cycle  ",
         description: "  Three books of falling ash. ",
@@ -72,13 +72,13 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       expect(series.deletedAt).toBeNull();
     });
 
-    it("creates a series without a description", async () => {
+    it("creates a series without a description @Tb93aabec", async () => {
       const series = await createSeries(userId, { title: "Minimal Series" });
       expect(series.title).toBe("Minimal Series");
       expect(series.description).toBeNull();
     });
 
-    it("rejects empty and oversized titles", async () => {
+    it("rejects empty and oversized titles @Tf5ac1b6a", async () => {
       await expect(createSeries(userId, { title: "   " })).rejects.toMatchObject({
         code: "VALIDATION_FAILED",
         status: 422,
@@ -92,14 +92,14 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
   });
 
   describe("createNovel", () => {
-    it("rejects empty titles without consuming quota", async () => {
+    it("rejects empty titles without consuming quota @Tf308b16d", async () => {
       await expect(createNovel(userId, { title: "  " })).rejects.toMatchObject({
         code: "VALIDATION_FAILED",
         status: 422,
       });
     });
 
-    it("attaches a novel to an owned series", async () => {
+    it("attaches a novel to an owned series @T15c3ed00", async () => {
       // The user is over the Free novel quota, so switch to PRO first.
       await db.orm.public.User.where({ id: userId }).update({ planTier: "PRO" });
 
@@ -116,20 +116,20 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       expect(novel.ownerId).toBe(userId);
     });
 
-    it("rejects a series owned by another user with 403", async () => {
+    it("rejects a series owned by another user with 403 @Tdec51b07", async () => {
       await expect(createNovel(userId, { title: "Hijack", seriesId })).rejects.toMatchObject({
         code: "FORBIDDEN",
         status: 403,
       });
     });
 
-    it("rejects an unknown series with 404", async () => {
+    it("rejects an unknown series with 404 @T173abf15", async () => {
       await expect(
         createNovel(userId, { title: "Orphan", seriesId: `missing-${runId}` }),
       ).rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
     });
 
-    it("enforces the Free-tier single-novel quota with 402", async () => {
+    it("enforces the Free-tier single-novel quota with 402 @Td1a1cd54", async () => {
       await db.orm.public.User.where({ id: userId }).update({ planTier: "FREE" });
 
       await expect(createNovel(userId, { title: "Second Book" })).rejects.toMatchObject({
@@ -138,7 +138,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       });
     });
 
-    it("allows unlimited novels on PRO", async () => {
+    it("allows unlimited novels on PRO @Tabbb727e", async () => {
       await db.orm.public.User.where({ id: userId }).update({ planTier: "PRO" });
 
       const novel = await createNovel(userId, { title: "Book Three" });
@@ -162,7 +162,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       });
     });
 
-    it("creates a full sample bible on first call", async () => {
+    it("creates a full sample bible on first call @T0b55b2e5", async () => {
       const result = await seedStarterBible(seedUserId);
       expect(result.created).toBe(true);
 
@@ -214,7 +214,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       expect(progressions[0]!.sceneId).toBe(scenes[1]!.id);
     });
 
-    it("is idempotent — a second call returns the existing series", async () => {
+    it("is idempotent — a second call returns the existing series @Tfc75763f", async () => {
       const first = await seedStarterBible(seedUserId);
       const second = await seedStarterBible(seedUserId);
 
@@ -226,7 +226,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       expect(novels).toHaveLength(1);
     });
 
-    it("does not mistake an author's own series of the same name for the sample", async () => {
+    it("does not mistake an author's own series of the same name for the sample @Tba933260", async () => {
       const ownUserId = crypto.randomUUID();
       const ts = await now();
       await db.orm.public.User.upsert({
@@ -255,7 +255,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       }
     });
 
-    it("respects the Free-tier novel quota", async () => {
+    it("respects the Free-tier novel quota @T3650a7c0", async () => {
       const quotaUserId = crypto.randomUUID();
       const ts = await now();
       await db.orm.public.User.upsert({
@@ -284,7 +284,7 @@ describe("Library Service (novel & series creation)", { timeout: 30_000 }, () =>
       });
     });
 
-    it("respects the Free-tier codex entry quota", async () => {
+    it("respects the Free-tier codex entry quota @T5480d909", async () => {
       const quotaUserId = crypto.randomUUID();
       const ts = await now();
       await db.orm.public.User.upsert({

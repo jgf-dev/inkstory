@@ -7,8 +7,8 @@ import {
   validateRelationDraft,
 } from "../src/lib/codex/relation-predicates";
 
-describe("relation predicates (JGF-128)", () => {
-  it("catalogs exactly the spec predicates", () => {
+describe("relation predicates (JGF-128) @Sc8029f62", () => {
+  it("catalogs exactly the spec predicates @Tddc6ff3a", () => {
     expect(RELATION_PREDICATES.map((p) => p.id)).toEqual([
       "allies_with",
       "rivals",
@@ -18,7 +18,7 @@ describe("relation predicates (JGF-128)", () => {
     ]);
   });
 
-  it("resolves symmetric predicates with the bidirectional toggle on", () => {
+  it("resolves symmetric predicates with the bidirectional toggle on @T0c343869", () => {
     expect(resolveRelationTypes("rivals", { bidirectional: true })).toEqual({
       relationType: "rivals",
       reverseType: "rivals",
@@ -33,7 +33,7 @@ describe("relation predicates (JGF-128)", () => {
     });
   });
 
-  it("stores no reverse label when the toggle is off, even for symmetric predicates", () => {
+  it("stores no reverse label when the toggle is off, even for symmetric predicates @T72c33623", () => {
     expect(resolveRelationTypes("rivals", { bidirectional: false })).toEqual({
       relationType: "rivals",
       reverseType: null,
@@ -44,14 +44,14 @@ describe("relation predicates (JGF-128)", () => {
     });
   });
 
-  it("resolves asymmetric parent_of to child_of when bidirectional", () => {
+  it("resolves asymmetric parent_of to child_of when bidirectional @T3b1c3720", () => {
     expect(resolveRelationTypes("parent_of", { bidirectional: true })).toEqual({
       relationType: "parent_of",
       reverseType: "child_of",
     });
   });
 
-  it("resolves custom labels, trimming whitespace, and mirrors them when bidirectional", () => {
+  it("resolves custom labels, trimming whitespace, and mirrors them when bidirectional @T0f02a985", () => {
     expect(
       resolveRelationTypes("custom", { bidirectional: true, customLabel: "  bound_to  " }),
     ).toEqual({ relationType: "bound_to", reverseType: "bound_to" });
@@ -60,18 +60,18 @@ describe("relation predicates (JGF-128)", () => {
     ).toEqual({ relationType: "sworn_enemy_of", reverseType: null });
   });
 
-  it("never emits a reverse label for an empty custom label", () => {
+  it("never emits a reverse label for an empty custom label @T52991ab3", () => {
     expect(resolveRelationTypes("custom", { bidirectional: true, customLabel: "   " })).toEqual({
       relationType: "",
       reverseType: null,
     });
   });
 
-  it("getPredicate falls back to custom for unknown ids", () => {
+  it("getPredicate falls back to custom for unknown ids @T3f15529b", () => {
     expect(getPredicate("not_a_predicate" as RelationPredicateId).id).toBe("custom");
   });
 
-  it("validates target and custom label", () => {
+  it("validates target and custom label @T94bb6df0", () => {
     expect(validateRelationDraft({ predicateId: "rivals", targetEntryId: "" })).toBe(
       "Please choose the target entity.",
     );

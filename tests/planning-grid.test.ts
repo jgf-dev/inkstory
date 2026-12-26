@@ -42,8 +42,8 @@ function outline(): NovelOutline {
   };
 }
 
-describe("buildPlanningGrid (STO-1257)", () => {
-  it("numbers scenes in reading order across acts and rolls up word counts", () => {
+describe("buildPlanningGrid (STO-1257) @S34fd0cac", () => {
+  it("numbers scenes in reading order across acts and rolls up word counts @Te0f1c225", () => {
     const grid = buildPlanningGrid(outline());
     expect(grid.map((a) => [a.id, a.sceneCount, a.wordCount])).toEqual([
       ["a1", 2, 150],
@@ -61,11 +61,11 @@ describe("buildPlanningGrid (STO-1257)", () => {
     expect(grid[2].chapters).toEqual([]);
   });
 
-  it("returns an empty grid for a novel with no acts", () => {
+  it("returns an empty grid for a novel with no acts @T95561407", () => {
     expect(buildPlanningGrid({ ...outline(), acts: [] })).toEqual([]);
   });
 
-  it("stays linear for a realistic 60-scene novel", () => {
+  it("stays linear for a realistic 60-scene novel @T4c6baf70", () => {
     const big = outline();
     big.acts = [
       {

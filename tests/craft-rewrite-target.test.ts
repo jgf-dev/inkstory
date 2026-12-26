@@ -23,8 +23,8 @@ function form(preset: string, target?: string): CraftFormValues {
   return target === undefined ? values : { ...values, [TARGET_WORDS_KEY]: target };
 }
 
-describe("Rewrite adaptive target (STO-1294)", () => {
-  it("keeps about the selection's length for the default preset", () => {
+describe("Rewrite adaptive target (STO-1294) @S38879e29", () => {
+  it("keeps about the selection's length for the default preset @Te6389ae1", () => {
     expect(REWRITE_TARGET_GROWTH).toBe(1);
     expect(REWRITE_DEFAULT_PRESET).toBe("more_vivid");
     expect(suggestedTargetWords(rewrite, 0)).toBeNull();
@@ -34,7 +34,7 @@ describe("Rewrite adaptive target (STO-1294)", () => {
     expect(suggestedTargetWords(rewrite, 3400, form("stronger_voice"))).toBe(2000);
   });
 
-  it("aims shorter than the selection for more_concise", () => {
+  it("aims shorter than the selection for more_concise @Ta6659807", () => {
     expect(REWRITE_CONCISE_TARGET_GROWTH).toBe(0.6);
     expect(suggestedTargetWords(rewrite, 30, form("more_concise"))).toBe(REWRITE_MIN_TARGET_WORDS);
     expect(suggestedTargetWords(rewrite, 500, form("more_concise"))).toBe(300);
@@ -48,7 +48,7 @@ describe("Rewrite adaptive target (STO-1294)", () => {
     expect(suggestedTargetWords(rewrite, 500, form("constructor"))).toBe(500);
   });
 
-  it("re-seeds when the selection or preset changes, until the author edits it", () => {
+  it("re-seeds when the selection or preset changes, until the author edits it @T2f16cc77", () => {
     const values = initialFormValues(rewrite);
     expect(values[TARGET_WORDS_KEY]).toBe(String(REWRITE_DEFAULT_TARGET_WORDS));
     expect(withAdaptiveTarget(rewrite, values, 30, false)[TARGET_WORDS_KEY]).toBe("30");
@@ -65,7 +65,7 @@ describe("Rewrite adaptive target (STO-1294)", () => {
     expect(withAdaptiveTarget(rewrite, edited, 700, true)).toBe(edited);
   });
 
-  it("warns when the target is well under the preset's suggested length", () => {
+  it("warns when the target is well under the preset's suggested length @T4030f076", () => {
     expect(REWRITE_CONDENSE_RATIO).toBe(0.5);
     // more_vivid: the old fixed 200 on a 600-word passage would truncate.
     expect(targetWordsWarning(rewrite, form("more_vivid", "200"), 600)).toBe(

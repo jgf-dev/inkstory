@@ -85,8 +85,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("scene generate with real credential resolution + encryption", () => {
-  it("decrypts only server-side and sends saved key to the existing adapter", async () => {
+describe("scene generate with real credential resolution + encryption @S033d082f", () => {
+  it("decrypts only server-side and sends saved key to the existing adapter @Tb5891fc8", async () => {
     first.mockResolvedValue(row());
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
@@ -127,7 +127,7 @@ describe("scene generate with real credential resolution + encryption", () => {
     },
   );
 
-  it("fails closed on a corrupt encrypted key without exposing crypto material", async () => {
+  it("fails closed on a corrupt encrypted key without exposing crypto material @Te733b301", async () => {
     first.mockResolvedValue(row({ authTag: Buffer.alloc(16) }));
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);

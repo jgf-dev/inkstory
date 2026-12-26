@@ -12,15 +12,15 @@ import {
 import { CARD_LIMITS } from "../src/lib/codex/interchange/types";
 import { IDAT, IEND, TINY_PNG_B64, ascii, chunk, ihdr, png, text, u32 } from "./fixtures/png";
 
-describe("PNG card metadata (STO-1263)", () => {
-  it("reads a real PNG and computes standard CRC-32", () => {
+describe("PNG card metadata (STO-1263) @Sdb9242a7", () => {
+  it("reads a real PNG and computes standard CRC-32 @Td3b4c855", () => {
     const parsed = readPng(base64ToBytes(TINY_PNG_B64, "png"));
     expect(parsed).toMatchObject({ width: 1, height: 1 });
     expect(parsed.chunks.map((c) => c.type)).toEqual(["IHDR", "IDAT", "IEND"]);
     expect(crc32(new TextEncoder().encode("123456789"))).toBe(0xcbf43926);
   });
 
-  it("rejects malformed, truncated or oversized PNGs", () => {
+  it("rejects malformed, truncated or oversized PNGs @T0234ae63", () => {
     const cases: Array<[Uint8Array, RegExp]> = [
       [Uint8Array.from([1, 2, 3]), /not a PNG/],
       [png(ihdr(), IDAT), /no IEND/],
@@ -44,7 +44,7 @@ describe("PNG card metadata (STO-1263)", () => {
     expect(() => readPng(png(ihdr(), ...many, IEND))).toThrow(/more than 4096 chunks/);
   });
 
-  it("extracts card text, preferring ccv3 over chara", () => {
+  it("extracts card text, preferring ccv3 over chara @Td2b48e7f", () => {
     expect(extractCardText(readPng(png(ihdr(), text("chara", "QQ=="), IDAT, IEND)))).toEqual({
       keyword: "chara",
       text: "QQ==",
@@ -55,7 +55,7 @@ describe("PNG card metadata (STO-1263)", () => {
     expect(extractCardText(readPng(dup)).text).toBe("QQ==");
   });
 
-  it("rejects missing, conflicting, compressed or oversized card metadata", () => {
+  it("rejects missing, conflicting, compressed or oversized card metadata @T6dcdfde9", () => {
     expect(() => extractCardText(readPng(png(ihdr(), text("Title", "x"), IDAT, IEND)))).toThrow(
       /no character card metadata/,
     );
@@ -71,7 +71,7 @@ describe("PNG card metadata (STO-1263)", () => {
     );
   });
 
-  it("embeds a single chara chunk before IEND and keeps image chunks", () => {
+  it("embeds a single chara chunk before IEND and keeps image chunks @Ta5199cac", () => {
     const source = readPng(
       png(ihdr(), text("chara", "b2xk"), text("ccv3", "b2xk"), text("Title", "keep"), IDAT, IEND),
     );
@@ -84,7 +84,7 @@ describe("PNG card metadata (STO-1263)", () => {
     expect(() => embedCardText(source, "not base64!")).toThrow(/must be base64/);
   });
 
-  it("round-trips base64 helpers and rejects bad input", () => {
+  it("round-trips base64 helpers and rejects bad input @Ta105984f", () => {
     const bytes = Uint8Array.from({ length: 70_000 }, (_, i) => i % 256);
     expect(base64ToBytes(bytesToBase64(bytes), "x")).toEqual(bytes);
     expect(() => base64ToBytes("@@@", "Blob")).toThrow(/Blob is not valid base64/);

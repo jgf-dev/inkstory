@@ -32,8 +32,8 @@ function makeContext(entries: AssembledContextEntry[]): AssembledContext {
   };
 }
 
-describe("PromptFormatter", () => {
-  it("wraps ranked entities in <codex_context><story_bible> XML", () => {
+describe("PromptFormatter @S7cfd6245", () => {
+  it("wraps ranked entities in <codex_context><story_bible> XML @Te693bed3", () => {
     const context = makeContext([
       makeEntry({
         id: "entry-1",
@@ -70,7 +70,7 @@ describe("PromptFormatter", () => {
     expect(output.indexOf("entry-1")).toBeLessThan(output.indexOf("entry-2"));
   });
 
-  it("omits empty aliases and descriptions", () => {
+  it("omits empty aliases and descriptions @T619966fd", () => {
     const output = formatAssembledContext(makeContext([makeEntry({ id: "e", name: "Ghost" })]));
     expect(output).toContain(
       '<entity id="e" type="CHARACTER" name="Ghost" source="mention" tracking="detected">',
@@ -80,7 +80,7 @@ describe("PromptFormatter", () => {
     expect(output).toContain("</entity>\n");
   });
 
-  it("only emits the depth attribute for relation entries", () => {
+  it("only emits the depth attribute for relation entries @T86b4a3f0", () => {
     const output = formatAssembledContext(
       makeContext([
         makeEntry({ id: "a", name: "Seed", source: "always" }),
@@ -96,7 +96,7 @@ describe("PromptFormatter", () => {
     expect(output.match(/depth="/g)).toHaveLength(1);
   });
 
-  it("escapes XML-significant characters in values", () => {
+  it("escapes XML-significant characters in values @Tb940dd75", () => {
     const output = formatAssembledContext(
       makeContext([
         makeEntry({
@@ -115,7 +115,7 @@ describe("PromptFormatter", () => {
     );
   });
 
-  it("is deterministic for the same context", () => {
+  it("is deterministic for the same context @Tc5a1aecf", () => {
     const context = makeContext([
       makeEntry({ id: "a", name: "Elara", description: "Archmage" }),
       makeEntry({ id: "b", name: "Emberfall", type: "LOCATION" }),
@@ -123,7 +123,7 @@ describe("PromptFormatter", () => {
     expect(formatAssembledContext(context)).toBe(formatAssembledContext(context));
   });
 
-  it("renders an empty story bible without entity blocks", () => {
+  it("renders an empty story bible without entity blocks @Tba42b464", () => {
     const output = formatAssembledContext(makeContext([]));
     expect(output).toBe(
       `<codex_context>\n${
@@ -134,7 +134,7 @@ describe("PromptFormatter", () => {
     expect(estimateFormattedContextTokens(makeContext([]))).toBe(estimateTokens(output));
   });
 
-  it("reports the estimated token cost of the formatted prompt", () => {
+  it("reports the estimated token cost of the formatted prompt @T5892444b", () => {
     const context = makeContext([makeEntry({ id: "a", name: "Elara", description: "Archmage" })]);
     expect(estimateFormattedContextTokens(context)).toBe(
       estimateTokens(formatAssembledContext(context)),

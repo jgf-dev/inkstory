@@ -29,8 +29,8 @@ const dto = (id: string) =>
   toCraftToolDto(listCraftTools().find((t) => t.id === id)!) as CraftToolDto;
 const sdt = dto("show_dont_tell");
 
-describe("craft target_words parsing (STO-1299)", () => {
-  it("treats missing, blank, zero, negative and non-numeric targets as no target", () => {
+describe("craft target_words parsing (STO-1299) @Scc86683b", () => {
+  it("treats missing, blank, zero, negative and non-numeric targets as no target @T0389e735", () => {
     for (const raw of [undefined, "", "  ", "0", "-5", "abc", "Infinity"]) {
       expect(parseTargetWords(raw)).toBeUndefined();
     }
@@ -38,14 +38,14 @@ describe("craft target_words parsing (STO-1299)", () => {
   });
 });
 
-describe("craftCompletionBudget (STO-1299)", () => {
-  it("reserves the diagnosis allowance on top of an explicit target", () => {
+describe("craftCompletionBudget (STO-1299) @S1b220777", () => {
+  it("reserves the diagnosis allowance on top of an explicit target @T687a62e1", () => {
     const words = SHOW_DONT_TELL_DEFAULT_TARGET_WORDS + DIAGNOSIS_WORD_ALLOWANCE;
     expect(craftCompletionBudget("200", DIAGNOSIS)).toBe(words * CRAFT_TOKENS_PER_WORD);
     expect(craftCompletionBudget("2000", DIAGNOSIS)).toBe(MAX_OUTPUT_TOKENS);
   });
 
-  it("reserves the allowance on top of the default budget when there is no target", () => {
+  it("reserves the allowance on top of the default budget when there is no target @T1d92c171", () => {
     expect(DEFAULT_CRAFT_OUTPUT_WORDS * CRAFT_TOKENS_PER_WORD).toBe(DEFAULT_MAX_OUTPUT_TOKENS);
     const expected =
       (DEFAULT_CRAFT_OUTPUT_WORDS + DIAGNOSIS_WORD_ALLOWANCE) * CRAFT_TOKENS_PER_WORD;
@@ -55,7 +55,7 @@ describe("craftCompletionBudget (STO-1299)", () => {
     expect(expected).toBeGreaterThan(DEFAULT_MAX_OUTPUT_TOKENS);
   });
 
-  it("keeps prose tools on the target or the platform default", () => {
+  it("keeps prose tools on the target or the platform default @T3a0f19b9", () => {
     expect(craftCompletionBudget("150", PROSE)).toBe(300);
     expect(craftCompletionBudget("0", PROSE)).toBeUndefined();
     expect(craftCompletionBudget(undefined, PROSE)).toBeUndefined();
@@ -63,10 +63,10 @@ describe("craftCompletionBudget (STO-1299)", () => {
   });
 });
 
-describe("Show Don't Tell adaptive target (STO-1299)", () => {
+describe("Show Don't Tell adaptive target (STO-1299) @Sb2b153cf", () => {
   const at = (target: string) => ({ ...initialFormValues(sdt), [TARGET_WORDS_KEY]: target });
 
-  it("tracks the selection between the floor and the contract ceiling", () => {
+  it("tracks the selection between the floor and the contract ceiling @Td3c7057d", () => {
     expect(SHOW_DONT_TELL_TARGET_GROWTH).toBe(1);
     expect(suggestedTargetWords(sdt, 0)).toBeNull();
     expect(suggestedTargetWords(sdt, 12)).toBe(SHOW_DONT_TELL_MIN_TARGET_WORDS);
@@ -74,7 +74,7 @@ describe("Show Don't Tell adaptive target (STO-1299)", () => {
     expect(suggestedTargetWords(sdt, 3000)).toBe(2000);
   });
 
-  it("seeds from the selection until edited and falls back to the default", () => {
+  it("seeds from the selection until edited and falls back to the default @T471388bb", () => {
     const values = initialFormValues(sdt);
     expect(values[TARGET_WORDS_KEY]).toBe(String(SHOW_DONT_TELL_DEFAULT_TARGET_WORDS));
     expect(withAdaptiveTarget(sdt, values, 480, false)[TARGET_WORDS_KEY]).toBe("480");
@@ -82,7 +82,7 @@ describe("Show Don't Tell adaptive target (STO-1299)", () => {
     expect(withAdaptiveTarget(sdt, at("90"), 480, true)[TARGET_WORDS_KEY]).toBe("90");
   });
 
-  it("warns only when the target would condense the selection", () => {
+  it("warns only when the target would condense the selection @Te1ef0228", () => {
     expect(SHOW_DONT_TELL_CONDENSE_RATIO).toBe(0.5);
     expect(targetWordsWarning(sdt, at("200"), 400)).toBeNull();
     expect(targetWordsWarning(sdt, at("100"), 100)).toBeNull();
@@ -96,7 +96,7 @@ describe("Show Don't Tell adaptive target (STO-1299)", () => {
     expect(targetWordsWarning(sdt, at("5"), 400)).toBeNull();
   });
 
-  it("falls back to the contract minimum when a default-floored tool has no default", () => {
+  it("falls back to the contract minimum when a default-floored tool has no default @Tcd7cbc75", () => {
     const expand = dto("expand");
     const bare = { ...expand, defaults: {} };
     expect(suggestedTargetWords(bare, 10)).toBe(20);

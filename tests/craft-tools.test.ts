@@ -36,8 +36,8 @@ function sceneBindings() {
   });
 }
 
-describe("craft tool registry", () => {
-  it("registers Describe first, with a valid contract inside its policy ceiling", () => {
+describe("craft tool registry @Se3e4fb0e", () => {
+  it("registers Describe first, with a valid contract inside its policy ceiling @T458136fe", () => {
     expect(CRAFT_TOOL_IDS).toEqual([
       "describe",
       "expand",
@@ -65,7 +65,7 @@ describe("craft tool registry", () => {
     );
   });
 
-  it("rejects unknown tools with 404", () => {
+  it("rejects unknown tools with 404 @T4c8d4008", () => {
     expect(isCraftToolId("describe")).toBe(true);
     expect(isCraftToolId("expand")).toBe(true);
     expect(isCraftToolId("rewrite")).toBe(true);
@@ -76,7 +76,7 @@ describe("craft tool registry", () => {
     );
   });
 
-  it("exposes a DTO without prompt bodies", () => {
+  it("exposes a DTO without prompt bodies @T7c052c2a", () => {
     const dto = toCraftToolDto(describeTool);
     expect(dto).toMatchObject({ id: "describe", name: "Describe" });
     expect(dto.defaults["craft.target_words"]).toBe(DESCRIBE_DEFAULT_TARGET_WORDS);
@@ -85,8 +85,8 @@ describe("craft tool registry", () => {
   });
 });
 
-describe("craft inputs", () => {
-  it("fills blank declared inputs from tool defaults but keeps explicit values", () => {
+describe("craft inputs @S02280c5a", () => {
+  it("fills blank declared inputs from tool defaults but keeps explicit values @Td026aebc", () => {
     expect(applyCraftDefaults(describeTool, undefined)).toEqual({
       "craft.sensory_focus": "any",
       "craft.target_words": DESCRIBE_DEFAULT_TARGET_WORDS,
@@ -108,7 +108,7 @@ describe("craft inputs", () => {
     expect(applyCraftDefaults(describeTool, [1])).toEqual([1]);
   });
 
-  it("resolves valid inputs into inert string bindings", () => {
+  it("resolves valid inputs into inert string bindings @T75b01579", () => {
     const bindings = resolveToolInputs(describeTool, {
       "craft.selection": "The boat was late.",
       "craft.target_words": 80,
@@ -121,7 +121,7 @@ describe("craft inputs", () => {
     });
   });
 
-  it("rejects missing selection, undeclared keys and out-of-range values with 422", () => {
+  it("rejects missing selection, undeclared keys and out-of-range values with 422 @T548f7a49", () => {
     expect(() => resolveToolInputs(describeTool, {})).toThrow(
       expect.objectContaining({ code: "MISSING_INPUT", status: 422 }),
     );
@@ -146,7 +146,7 @@ describe("craft inputs", () => {
     expect(() => resolveToolInputs(describeTool, "nope")).toThrow(/must be an object/);
   });
 
-  it("enforces the tool policy ceiling on context slices", () => {
+  it("enforces the tool policy ceiling on context slices @T0e19e14d", () => {
     const greedy: CraftToolDefinition = {
       ...describeTool,
       allowedContextSlices: ["selection", "scene.content"],
@@ -157,8 +157,8 @@ describe("craft inputs", () => {
   });
 });
 
-describe("craft context slices", () => {
-  it("binds only declared slices and drops beat/mode", () => {
+describe("craft context slices @Sa7089403", () => {
+  it("binds only declared slices and drops beat/mode @T38c98429", () => {
     const filtered = filterBindingsBySlices(sceneBindings(), ["selection", "scene.title"]);
     expect(filtered).toEqual({ "scene.title": "Docks at Dawn" });
     const all = filterBindingsBySlices(sceneBindings(), describeTool.allowedContextSlices);
@@ -170,8 +170,8 @@ describe("craft context slices", () => {
   });
 });
 
-describe("craft output length", () => {
-  it("maps the word target to a clamped completion budget", () => {
+describe("craft output length @Sd9ae196b", () => {
+  it("maps the word target to a clamped completion budget @Tbcd15002", () => {
     expect(maxTokensForTargetWords(undefined)).toBeUndefined();
     expect(maxTokensForTargetWords(0)).toBeUndefined();
     expect(maxTokensForTargetWords(Number.NaN)).toBeUndefined();
@@ -181,8 +181,8 @@ describe("craft output length", () => {
   });
 });
 
-describe("craft prompt rendering", () => {
-  it("renders Describe with selection, focus, target and story context", () => {
+describe("craft prompt rendering @Sd73513d8", () => {
+  it("renders Describe with selection, focus, target and story context @Tfb9c1c0b", () => {
     const inputs = resolveToolInputs(describeTool, {
       "craft.selection": "The boat was late. {{scene.title}}",
       "craft.sensory_focus": "sound",
@@ -206,7 +206,7 @@ describe("craft prompt rendering", () => {
     expect(user).not.toContain("Mara waits for the boat.");
   });
 
-  it("rejects a body that reads an undeclared slice", () => {
+  it("rejects a body that reads an undeclared slice @T37433968", () => {
     const narrow: CraftToolDefinition = {
       ...describeTool,
       contract: {
@@ -224,7 +224,7 @@ describe("craft prompt rendering", () => {
     ).toThrow(expect.objectContaining({ code: "UNRESOLVED_VARS", status: 422 }));
   });
 
-  it("rejects unbound craft inputs and unknown tokens", () => {
+  it("rejects unbound craft inputs and unknown tokens @T33c6c21c", () => {
     const sloppy: CraftToolDefinition = {
       ...describeTool,
       parts: [{ role: "user", body: "{{craft.brainstorm_count}} {{mystery}}" }],

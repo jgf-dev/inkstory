@@ -9,7 +9,7 @@ import {
 
 const TEST_KEY_B64 = Buffer.alloc(32, 7).toString("base64");
 
-describe("BYOK crypto (STO-1178)", () => {
+describe("BYOK crypto (STO-1178) @S17d0afda", () => {
   const prev = process.env.BYOK_ENCRYPTION_KEY;
 
   afterEach(() => {
@@ -17,7 +17,7 @@ describe("BYOK crypto (STO-1178)", () => {
     else process.env.BYOK_ENCRYPTION_KEY = prev;
   });
 
-  it("encrypt → decrypt roundtrip", () => {
+  it("encrypt → decrypt roundtrip @T504cfeb6", () => {
     process.env.BYOK_ENCRYPTION_KEY = TEST_KEY_B64;
     const plaintext = "sk-or-v1-test-secret-key-abcdef";
     const enc = encryptSecret(plaintext);
@@ -30,13 +30,13 @@ describe("BYOK crypto (STO-1178)", () => {
     expect(out).toBe(plaintext);
   });
 
-  it("roundtrip works with an explicit key argument (no env)", () => {
+  it("roundtrip works with an explicit key argument (no env) @T1fd97f5b", () => {
     const key = Buffer.alloc(32, 9);
     const enc = encryptSecret("hello-world-key", key);
     expect(decryptSecret(enc, key)).toBe("hello-world-key");
   });
 
-  it("rejects tampered ciphertext", () => {
+  it("rejects tampered ciphertext @Td645d1c0", () => {
     process.env.BYOK_ENCRYPTION_KEY = TEST_KEY_B64;
     const enc = encryptSecret("sk-test-1234");
     const tampered = {
@@ -46,14 +46,14 @@ describe("BYOK crypto (STO-1178)", () => {
     expect(() => decryptSecret(tampered)).toThrow(ByokCryptoError);
   });
 
-  it("loadEncryptionKey validates length and presence", () => {
+  it("loadEncryptionKey validates length and presence @T44776ecc", () => {
     delete process.env.BYOK_ENCRYPTION_KEY;
     expect(() => loadEncryptionKey()).toThrow(ByokCryptoError);
     expect(() => loadEncryptionKey(Buffer.alloc(16).toString("base64"))).toThrow(ByokCryptoError);
     expect(loadEncryptionKey(TEST_KEY_B64)).toHaveLength(32);
   });
 
-  it("loadEncryptionKey rejects malformed base64 with KEY_INVALID", () => {
+  it("loadEncryptionKey rejects malformed base64 with KEY_INVALID @T0467981e", () => {
     const cases = [
       "not-valid-base64!!!",
       "====",
@@ -71,7 +71,7 @@ describe("BYOK crypto (STO-1178)", () => {
     }
   });
 
-  it("keyHintFrom returns last 4 chars and handles edge cases", () => {
+  it("keyHintFrom returns last 4 chars and handles edge cases @Tb1ad6c5b", () => {
     expect(keyHintFrom("sk-abcdefgh")).toBe("efgh");
     expect(keyHintFrom("  ab  ")).toBe("ab");
     expect(keyHintFrom("")).toBeNull();

@@ -23,13 +23,13 @@ function post(path: string, body: unknown, headers: Record<string, string> = {})
   });
 }
 
-describe("Codex lorebook interchange routes (STO-1262)", () => {
+describe("Codex lorebook interchange routes (STO-1262) @Sd864220b", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     mockGetUser.mockResolvedValue({ data: { user: { id: "user-1" } } });
   });
 
-  it("returns 401 when unauthenticated", async () => {
+  it("returns 401 when unauthenticated @Tc274529e", async () => {
     mockGetUser.mockResolvedValue({ data: { user: null } });
     for (const [route, path] of [
       [previewRoute, "preview"],
@@ -41,7 +41,7 @@ describe("Codex lorebook interchange routes (STO-1262)", () => {
     }
   });
 
-  it("previews a lorebook without writing", async () => {
+  it("previews a lorebook without writing @T2f165546", async () => {
     const res = await previewRoute(
       post("preview", { content: JSON.stringify({ entries: [{ key: ["A"], content: "x" }] }) }),
     );
@@ -50,7 +50,7 @@ describe("Codex lorebook interchange routes (STO-1262)", () => {
     expect(json.preview).toMatchObject({ entryCount: 1, entries: [{ name: "A" }] });
   });
 
-  it("maps codec validation errors to 422 and bad bodies to 400/413", async () => {
+  it("maps codec validation errors to 422 and bad bodies to 400/413 @T30789c98", async () => {
     const invalid = await previewRoute(post("preview", { content: "not json" }));
     expect(invalid.status).toBe(422);
 
@@ -70,7 +70,7 @@ describe("Codex lorebook interchange routes (STO-1262)", () => {
     expect(actualTooLarge.status).toBe(413);
   });
 
-  it("passes import options through and returns 201", async () => {
+  it("passes import options through and returns 201 @Tb7398d8d", async () => {
     const spy = vi
       .spyOn(interchange, "importLorebook")
       .mockResolvedValue({ groupId: "g", created: [], warnings: [] });
@@ -99,7 +99,7 @@ describe("Codex lorebook interchange routes (STO-1262)", () => {
     );
   });
 
-  it("surfaces service errors with their status", async () => {
+  it("surfaces service errors with their status @T6c8d8742", async () => {
     vi.spyOn(interchange, "importLorebook").mockRejectedValue(
       new CodexError("Plan limit reached", "QUOTA_EXCEEDED", 402),
     );
@@ -107,7 +107,7 @@ describe("Codex lorebook interchange routes (STO-1262)", () => {
     expect(res.status).toBe(402);
   });
 
-  it("exports selected entries", async () => {
+  it("exports selected entries @T1b35b14d", async () => {
     const spy = vi.spyOn(interchange, "exportLorebook").mockResolvedValue({
       filename: "lorebook.json",
       lorebook: { entries: {} },

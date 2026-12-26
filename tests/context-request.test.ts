@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { parseAssembleContextBody } from "../src/lib/codex/context-request";
 
-describe("parseAssembleContextBody (STO-1171)", () => {
-  it("accepts a minimal body", () => {
+describe("parseAssembleContextBody (STO-1171) @S5042cf75", () => {
+  it("accepts a minimal body @T456ade49", () => {
     expect(parseAssembleContextBody({ sceneId: "scene-1" })).toEqual({
       ok: true,
       input: {
@@ -16,7 +16,7 @@ describe("parseAssembleContextBody (STO-1171)", () => {
     });
   });
 
-  it("passes through every supported field", () => {
+  it("passes through every supported field @T09380e8d", () => {
     const body = {
       sceneId: "scene-1",
       novelId: "novel-1",

@@ -40,7 +40,7 @@ export default defineConfig(({ command }) => ({
           cache: responseStoreAdapter(),
           images: { optimizer: imagesOptimizer() },
           nextConfig: {
-            async headers() {
+            headers() {
               return SECURITY_HEADER_RULES;
             },
           },
@@ -90,6 +90,7 @@ export default defineConfig(({ command }) => ({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.d.ts", "src/lib/supabase/types.ts"],
     },
+    reporters: ["verbose", "@testomatio/reporter/vitest"],
   },
   staged: {
     "**/.agents/**": "",
@@ -107,7 +108,12 @@ export default defineConfig(({ command }) => ({
     ],
   },
   lint: {
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    jsPlugins: [
+      {
+        name: "vite-plus",
+        specifier: "vite-plus/oxlint-plugin",
+      },
+    ],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: ["dist/*", ".agents/*", "node_modules/*", "prisma/contract.d.ts"],

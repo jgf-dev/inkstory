@@ -67,7 +67,7 @@ describe("Auth Client Components", () => {
   });
 
   describe("LoginForm", () => {
-    it("renders email, password inputs, Turnstile container, and a submit button", async () => {
+    it("renders email, password inputs, Turnstile container, and a submit button @T94e5aad4", async () => {
       const { LoginForm } = await import("../src/app/login/LoginForm");
       const { html } = renderAndCapture(LoginForm);
 
@@ -78,7 +78,7 @@ describe("Auth Client Components", () => {
       expect(html).toContain('required=""');
     });
 
-    it("blocks submission without a Turnstile token", async () => {
+    it("blocks submission without a Turnstile token @T468c2093", async () => {
       const fetchSpy = vi.fn();
       globalThis.fetch = fetchSpy as unknown as typeof fetch;
 
@@ -95,7 +95,7 @@ describe("Auth Client Components", () => {
   });
 
   describe("SignupForm", () => {
-    it("renders form fields, min-length rule, Turnstile container, and submit button", async () => {
+    it("renders form fields, min-length rule, Turnstile container, and submit button @Tb85eaa3a", async () => {
       const { SignupForm } = await import("../src/app/signup/SignupForm");
       const { html } = renderAndCapture(SignupForm);
 
@@ -123,7 +123,7 @@ describe("Auth Client Components", () => {
   });
 
   describe("LogoutButton", () => {
-    it("renders logout button and executes signOut and redirection on click", async () => {
+    it("renders logout button and executes signOut and redirection on click @Tbd2220a9", async () => {
       mockSignOut.mockResolvedValue({ error: null });
 
       const { LogoutButton } = await import("../src/app/dashboard/_components/LogoutButton");

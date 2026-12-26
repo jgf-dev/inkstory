@@ -13,7 +13,7 @@ import {
   updatePrompt,
 } from "../src/lib/prompts";
 
-describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }, () => {
+describe("prompt service resolution + read-only (STO-1158) @Sb507b144", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const otherUserId = crypto.randomUUID();
@@ -58,14 +58,14 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
     await db.orm.public.User.where({ id: otherUserId }).delete();
   });
 
-  it("seeds SYSTEM_DEFAULT prompts for both modes", async () => {
+  it("seeds SYSTEM_DEFAULT prompts for both modes @Te38c6306", async () => {
     const listed = await listPrompts(userId, { includeSystem: true });
     const systems = listed.filter((p) => p.scope === "SYSTEM_DEFAULT");
     expect(systems.some((p) => p.mode === "continuation")).toBe(true);
     expect(systems.some((p) => p.mode === "beat_expansion")).toBe(true);
   });
 
-  it("resolves novel → user → SYSTEM_DEFAULT", async () => {
+  it("resolves novel → user → SYSTEM_DEFAULT @Td7999c8e", async () => {
     const system = await resolvePromptForMode(userId, "continuation", novelId);
     expect(system.scope).toBe("SYSTEM_DEFAULT");
 
@@ -94,7 +94,7 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
     await softDeletePrompt(userId, userPrompt.id);
   });
 
-  it("rejects writes to SYSTEM_DEFAULT (read-only)", async () => {
+  it("rejects writes to SYSTEM_DEFAULT (read-only) @T6ba322b5", async () => {
     const system = await resolvePromptForMode(userId, "continuation", null);
     expect(system.scope).toBe("SYSTEM_DEFAULT");
     await expect(updatePrompt(userId, system.id, { name: "hacked" })).rejects.toMatchObject({
@@ -104,7 +104,7 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
     await expect(softDeletePrompt(userId, system.id)).rejects.toBeInstanceOf(PromptError);
   });
 
-  it("duplicates SYSTEM_DEFAULT into the user library", async () => {
+  it("duplicates SYSTEM_DEFAULT into the user library @Tf58437b9", async () => {
     const system = await resolvePromptForMode(userId, "beat_expansion", null);
     const copy = await duplicatePromptToLibrary(userId, system.id);
     expect(copy.scope).toBe("USER");
@@ -119,7 +119,7 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
     await softDeletePrompt(userId, copy.id);
   });
 
-  it("rejects creating prompts with SYSTEM_DEFAULT or invalid scope", async () => {
+  it("rejects creating prompts with SYSTEM_DEFAULT or invalid scope @T24e701c2", async () => {
     await expect(
       createPrompt(userId, {
         name: "Forbidden System",
@@ -143,7 +143,7 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
     });
   });
 
-  it("repairs partially seeded or damaged SYSTEM_DEFAULT prompts", async () => {
+  it("repairs partially seeded or damaged SYSTEM_DEFAULT prompts @Tf9b4ab59", async () => {
     const linkId = "sys-prompt-continuation-link-0";
     const now = Temporal.Now.plainDateTimeISO();
     // Simulate accidental link deletion
@@ -162,7 +162,7 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
     expect(link?.enabled).toBe(true);
   });
 
-  it("rolls back atomically in transaction if updatePrompt link update fails", async () => {
+  it("rolls back atomically in transaction if updatePrompt link update fails @T087c0f71", async () => {
     const prompt = await createPrompt(userId, {
       name: "Original Name",
       mode: "continuation",
@@ -187,7 +187,7 @@ describe("prompt service resolution + read-only (STO-1158)", { timeout: 30_000 }
   });
 });
 
-describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
+describe("prompt component CRUD (STO-1158) @S2fb2052b", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
 
@@ -216,7 +216,7 @@ describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
     await db.orm.public.User.where({ id: userId }).delete();
   });
 
-  it("creates, lists, updates, and soft-deletes user components", async () => {
+  it("creates, lists, updates, and soft-deletes user components @Tada5e371", async () => {
     const {
       createComponent,
       listComponents,
@@ -260,7 +260,7 @@ describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
     expect(after.some((c) => c.id === created.id)).toBe(false);
   });
 
-  it("rejects mutating system components", async () => {
+  it("rejects mutating system components @Tb143abc8", async () => {
     const { listComponents, updateComponent, softDeleteComponent, PromptError } =
       await import("../src/lib/prompts");
     const listed = await listComponents(userId);
@@ -272,7 +272,7 @@ describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
     await expect(softDeleteComponent(userId, systemComp!.id)).rejects.toBeInstanceOf(PromptError);
   });
 
-  it("handlePromptApiError maps PromptError and SyntaxError", async () => {
+  it("handlePromptApiError maps PromptError and SyntaxError @T3e5e7a84", async () => {
     const { handlePromptApiError, PromptError } = await import("../src/lib/prompts");
     const a = handlePromptApiError(new PromptError("nope", "NOT_FOUND", 404));
     expect(a.status).toBe(404);
@@ -282,7 +282,7 @@ describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
     expect(c.status).toBe(500);
   });
 
-  it("validates component input and permissions", async () => {
+  it("validates component input and permissions @T9f2bc572", async () => {
     const { createComponent, updateComponent, softDeleteComponent } =
       await import("../src/lib/prompts");
 
@@ -309,7 +309,7 @@ describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
     });
   });
 
-  it("reuses user owned components when duplicating a user prompt", async () => {
+  it("reuses user owned components when duplicating a user prompt @T53a2a296", async () => {
     const {
       createComponent,
       createPrompt,
@@ -333,7 +333,7 @@ describe("prompt component CRUD (STO-1158)", { timeout: 30_000 }, () => {
   });
 });
 
-describe("renderResolvedScenePrompt (STO-1158)", { timeout: 20_000 }, () => {
+describe("renderResolvedScenePrompt (STO-1158) @Sa06ac7f5", { timeout: 20_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
 
@@ -350,7 +350,7 @@ describe("renderResolvedScenePrompt (STO-1158)", { timeout: 20_000 }, () => {
     await db.orm.public.User.where({ id: userId }).delete();
   });
 
-  it("renders SYSTEM_DEFAULT via DB parts into messages + joined", async () => {
+  it("renders SYSTEM_DEFAULT via DB parts into messages + joined @Teb2273ef", async () => {
     const { renderResolvedScenePrompt } = await import("../src/lib/prompts");
     const rendered = await renderResolvedScenePrompt(userId, null, {
       mode: "continuation",

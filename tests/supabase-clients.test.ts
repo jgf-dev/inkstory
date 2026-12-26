@@ -20,7 +20,7 @@ describe("Supabase Client Factories", () => {
   });
 
   describe("createSupabaseBrowserClient", () => {
-    it("creates a browser client with NEXT_PUBLIC environment variables", async () => {
+    it("creates a browser client with NEXT_PUBLIC environment variables @Tbc288045", async () => {
       mockCreateBrowserClient.mockReturnValue({
         auth: {
           signInWithPassword: vi.fn(),
@@ -39,7 +39,7 @@ describe("Supabase Client Factories", () => {
       expect(client).toBeDefined();
     });
 
-    it("falls back to NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY when NEXT_PUBLIC_SUPABASE_ANON_KEY is unset", async () => {
+    it("falls back to NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY when NEXT_PUBLIC_SUPABASE_ANON_KEY is unset @T033585be", async () => {
       delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_fallback";
       mockCreateBrowserClient.mockReturnValue({ auth: {} });
@@ -55,7 +55,7 @@ describe("Supabase Client Factories", () => {
   });
 
   describe("createSupabaseServerClient", () => {
-    it("configures server client with cookies getAll and setAll adapters", async () => {
+    it("configures server client with cookies getAll and setAll adapters @T9086542c", async () => {
       const { cookies } = await import("next/headers");
       const mockSet = vi.fn();
       const mockGetAll = vi.fn().mockReturnValue([{ name: "sb-auth-token", value: "token-value" }]);
@@ -117,7 +117,7 @@ describe("Supabase Client Factories", () => {
       vi.resetModules();
     });
 
-    it("falls back to Supabase client when NEXT_PUBLIC_E2E is true and e2e-user cookie is valid but NODE_ENV is production", async () => {
+    it("falls back to Supabase client when NEXT_PUBLIC_E2E is true and e2e-user cookie is valid but NODE_ENV is production @Tbfe5ff19", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
       (process.env as any).NODE_ENV = "production";
       const { cookies } = await import("next/headers");
@@ -139,7 +139,7 @@ describe("Supabase Client Factories", () => {
       expect(mockCreateServerClient).toHaveBeenCalled();
     });
 
-    it("returns a stub client when NEXT_PUBLIC_E2E is true and e2e-user cookie is valid", async () => {
+    it("returns a stub client when NEXT_PUBLIC_E2E is true and e2e-user cookie is valid @T7f8b4cb2", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
       const { cookies } = await import("next/headers");
       const user = { id: "e2e-user-1", email: "seed@inkstory.local" };
@@ -172,7 +172,7 @@ describe("Supabase Client Factories", () => {
       expect(signOut.error).toBeNull();
     });
 
-    it("falls back to Supabase client when e2e-user cookie JSON is invalid", async () => {
+    it("falls back to Supabase client when e2e-user cookie JSON is invalid @Tedb4bdce", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
       const { cookies } = await import("next/headers");
       vi.mocked(cookies).mockResolvedValue({
@@ -188,7 +188,7 @@ describe("Supabase Client Factories", () => {
       expect(mockCreateServerClient).toHaveBeenCalled();
     });
 
-    it("falls back to Supabase client when NEXT_PUBLIC_E2E is true but cookie is missing", async () => {
+    it("falls back to Supabase client when NEXT_PUBLIC_E2E is true but cookie is missing @Tc4eb99a7", async () => {
       process.env.NEXT_PUBLIC_E2E = "true";
       const { cookies } = await import("next/headers");
       vi.mocked(cookies).mockResolvedValue({

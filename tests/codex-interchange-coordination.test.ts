@@ -50,7 +50,7 @@ const card = JSON.stringify({
   },
 });
 
-describe("Codex interchange coordination (STO-1261)", { timeout: 30_000 }, () => {
+describe("Codex interchange coordination (STO-1261) @S0cf03743", { timeout: 30_000 }, () => {
   const runId = crypto.randomUUID();
   const userId = crypto.randomUUID();
   const novelId = `coord-novel-${runId}`;
@@ -80,7 +80,7 @@ describe("Codex interchange coordination (STO-1261)", { timeout: 30_000 }, () =>
     }
   });
 
-  it("overlays edited imported book entries on card export and keeps deleted ones", async () => {
+  it("overlays edited imported book entries on card export and keeps deleted ones @Te40204d5", async () => {
     const imported = await importCharacterCard(
       userId,
       { encoding: "json", content: card },

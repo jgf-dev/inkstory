@@ -75,7 +75,7 @@ function summary(result: ReturnType<typeof assembleContext>) {
 
 describe("assembleContext (STO-1170)", () => {
   describe("scene validation", () => {
-    it("throws ContextAssemblyError when the scene is not in reading order", () => {
+    it("throws ContextAssemblyError when the scene is not in reading order @Tb8aeea00", () => {
       expect(() => assembleContext(request({ sceneId: "missing" }), data())).toThrow(
         ContextAssemblyError,
       );
@@ -84,7 +84,7 @@ describe("assembleContext (STO-1170)", () => {
       );
     });
 
-    it("returns an empty context with meta when nothing qualifies", () => {
+    it("returns an empty context with meta when nothing qualifies @Te0418f32", () => {
       const result = assembleContext(request(), data());
       expect(result).toEqual({
         entries: [],
@@ -115,12 +115,12 @@ describe("assembleContext (STO-1170)", () => {
       }),
     ];
 
-    it("includes book entries and the novel's series entries by default", () => {
+    it("includes book entries and the novel's series entries by default @T71b39b32", () => {
       const result = assembleContext(request(), data({ entries }));
       expect(result.entries.map((e) => e.id)).toEqual(["book", "series"]);
     });
 
-    it("excludes series entries when includeSeriesCodex is false", () => {
+    it("excludes series entries when includeSeriesCodex is false @T56f306c2", () => {
       const result = assembleContext(
         request({ options: { includeSeriesCodex: false } }),
         data({ entries }),
@@ -128,7 +128,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(result.entries.map((e) => e.id)).toEqual(["book"]);
     });
 
-    it("excludes series entries when the novel has no series", () => {
+    it("excludes series entries when the novel has no series @T08f36ec0", () => {
       expect(
         assembleContext(request(), data({ entries, seriesId: null })).entries.map((e) => e.id),
       ).toEqual(["book"]);
@@ -137,7 +137,7 @@ describe("assembleContext (STO-1170)", () => {
       ).toEqual(["book"]);
     });
 
-    it("ignores manual attachments that are unknown or out of scope", () => {
+    it("ignores manual attachments that are unknown or out of scope @Ta749fc55", () => {
       const result = assembleContext(
         request({ manualAttachmentIds: ["nope", "other-book", "other-series"] }),
         data({ entries }),
@@ -145,7 +145,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(result.entries.map((e) => e.id)).toEqual(["book", "series"]);
     });
 
-    it("keeps the first row when entry ids are duplicated", () => {
+    it("keeps the first row when entry ids are duplicated @T0e256da1", () => {
       const result = assembleContext(
         request(),
         data({
@@ -160,7 +160,7 @@ describe("assembleContext (STO-1170)", () => {
   });
 
   describe("seed collection", () => {
-    it("orders seeds manual -> always -> mention and keeps the highest source", () => {
+    it("orders seeds manual -> always -> mention and keeps the highest source @T39e12074", () => {
       const entries = [
         entry({ id: "a", name: "Aria", trackingMode: "ALWAYS" }),
         entry({ id: "b", name: "Bram" }),
@@ -177,7 +177,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(summary(result)).toEqual(["m:manual", "b:manual", "a:always", "c:mention"]);
     });
 
-    it("includes NEVER entries only when manually attached", () => {
+    it("includes NEVER entries only when manually attached @Tfba4ebca", () => {
       const entries = [entry({ id: "n", name: "Nyx", trackingMode: "NEVER" })];
       expect(
         assembleContext(request({ beatText: "Nyx arrives." }), data({ entries })).entries,
@@ -187,7 +187,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(manual.entries[0].trackingMode).toBe("never");
     });
 
-    it("orders always-tracked entries by position, then name, then id", () => {
+    it("orders always-tracked entries by position, then name, then id @T784a49ea", () => {
       const entries = [
         entry({ id: "z", name: "Zed", trackingMode: "ALWAYS", position: 0 }),
         entry({ id: "y2", name: "Same", trackingMode: "ALWAYS", position: 1 }),
@@ -212,7 +212,7 @@ describe("assembleContext (STO-1170)", () => {
       entry({ id: "ann", name: "Ann" }),
     ];
 
-    it("matches names and aliases case-insensitively with longer aliases winning", () => {
+    it("matches names and aliases case-insensitively with longer aliases winning @Tf0d5a64d", () => {
       const result = assembleContext(
         request({ beatText: "THE GLASS WEAVER bows.", recentProse: "the captain nods." }),
         data({ entries }),
@@ -220,12 +220,12 @@ describe("assembleContext (STO-1170)", () => {
       expect(summary(result)).toEqual(["the-weaver:mention", "kai:mention"]);
     });
 
-    it("prefers whole-word matches", () => {
+    it("prefers whole-word matches @T17399a1f", () => {
       const result = assembleContext(request({ beatText: "Annabel waits." }), data({ entries }));
       expect(result.entries).toHaveLength(0);
     });
 
-    it("does not match across the beat / prose boundary", () => {
+    it("does not match across the beat / prose boundary @T43d62c89", () => {
       const result = assembleContext(
         request({ beatText: "We met Glass", recentProse: "Weaver later." }),
         data({ entries }),
@@ -233,7 +233,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(result.entries).toHaveLength(0);
     });
 
-    it("skips detection for blank text", () => {
+    it("skips detection for blank text @T1e2f62a7", () => {
       const result = assembleContext(
         request({ beatText: "   ", recentProse: "" }),
         data({ entries }),
@@ -241,7 +241,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(result.entries).toHaveLength(0);
     });
 
-    it("uses recent prose alone when no beat text is given", () => {
+    it("uses recent prose alone when no beat text is given @T170474b9", () => {
       const result = assembleContext(request({ recentProse: "Ann sighs." }), data({ entries }));
       expect(summary(result)).toEqual(["ann:mention"]);
     });
@@ -256,12 +256,12 @@ describe("assembleContext (STO-1170)", () => {
     ];
     const chainEdges = [rel("r1", "a", "b"), rel("r2", "b", "c"), rel("r3", "c", "d")];
 
-    it("expands up to the default depth of 2", () => {
+    it("expands up to the default depth of 2 @T043bf083", () => {
       const result = assembleContext(request(), data({ entries: chain, relations: chainEdges }));
       expect(summary(result)).toEqual(["a:always", "b:relation:1", "c:relation:2"]);
     });
 
-    it("honors maxRelationDepth and disables expansion at 0", () => {
+    it("honors maxRelationDepth and disables expansion at 0 @Taa1e28ea", () => {
       expect(
         summary(
           assembleContext(
@@ -280,7 +280,7 @@ describe("assembleContext (STO-1170)", () => {
       ).toEqual(["a:always"]);
     });
 
-    it("treats negative or non-finite limits safely", () => {
+    it("treats negative or non-finite limits safely @T48495469", () => {
       expect(
         summary(
           assembleContext(
@@ -299,7 +299,7 @@ describe("assembleContext (STO-1170)", () => {
       ).toEqual(["a:always", "b:relation:1", "c:relation:2"]);
     });
 
-    it("handles cycles without duplicating entries", () => {
+    it("handles cycles without duplicating entries @T7a36c346", () => {
       const cyclic = [rel("r1", "a", "b"), rel("r2", "b", "c"), rel("r3", "c", "a")];
       const result = assembleContext(
         request({ options: { maxRelationDepth: 10 } }),
@@ -308,7 +308,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(summary(result)).toEqual(["a:always", "b:relation:1", "c:relation:1"]);
     });
 
-    it("does not re-add seeds and keeps the minimum depth across seeds", () => {
+    it("does not re-add seeds and keeps the minimum depth across seeds @Te36ab37e", () => {
       const result = assembleContext(
         request({ beatText: "Dax waits." }),
         data({ entries: chain, relations: chainEdges }),
@@ -317,7 +317,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(summary(result)).toEqual(["a:always", "d:mention", "b:relation:1", "c:relation:1"]);
     });
 
-    it("neither adds nor traverses through NEVER entries or out-of-scope entries", () => {
+    it("neither adds nor traverses through NEVER entries or out-of-scope entries @T4ad90746", () => {
       const entries = [
         entry({ id: "a", name: "Aria", trackingMode: "ALWAYS" }),
         entry({ id: "n", name: "Nyx", trackingMode: "NEVER" }),
@@ -335,7 +335,7 @@ describe("assembleContext (STO-1170)", () => {
       expect(summary(result)).toEqual(["a:always"]);
     });
 
-    it("expands from a manually attached NEVER entry", () => {
+    it("expands from a manually attached NEVER entry @T8e49b970", () => {
       const entries = [
         entry({ id: "n", name: "Nyx", trackingMode: "NEVER" }),
         entry({ id: "x", name: "Xan" }),
@@ -376,19 +376,19 @@ describe("assembleContext (STO-1170)", () => {
       ] satisfies Array<Omit<ContextProgression, "position"> & { position?: number }>
     ).map((p) => ({ position: 0, ...p }));
 
-    it("applies only progressions at or before the current scene, in reading order", () => {
+    it("applies only progressions at or before the current scene, in reading order @T3bd89340", () => {
       const result = assembleContext(request({ sceneId: "s2" }), data({ entries, progressions }));
       expect(result.entries[0].description).toBe("A girl.\nLost her home.\nHas a sword.");
       expect(result.entries[0].appliedProgressionIds).toEqual(["p1", "p2"]);
     });
 
-    it("applies replacements once the scene is reached", () => {
+    it("applies replacements once the scene is reached @T72e142fd", () => {
       const result = assembleContext(request({ sceneId: "s4" }), data({ entries, progressions }));
       expect(result.entries[0].description).toBe("Queen.");
       expect(result.entries[0].appliedProgressionIds).toEqual(["p1", "p2", "p-future"]);
     });
 
-    it("leaves the base description when no progressions apply", () => {
+    it("leaves the base description when no progressions apply @Tc9cbfb26", () => {
       const result = assembleContext(
         request({ sceneId: "s1" }),
         data({ entries, progressions: [] }),
@@ -409,7 +409,7 @@ describe("assembleContext (STO-1170)", () => {
     const relations = [rel("r1", "always", "near"), rel("r2", "near", "deep")];
     const req = request({ beatText: "Mentioned here.", manualAttachmentIds: ["manual"] });
 
-    it("ranks manual, always, mention, depth 1, depth 2+", () => {
+    it("ranks manual, always, mention, depth 1, depth 2+ @Tab8316de", () => {
       const result = assembleContext(req, data({ entries, relations }));
       expect(summary(result)).toEqual([
         "manual:manual",
@@ -426,7 +426,7 @@ describe("assembleContext (STO-1170)", () => {
       });
     });
 
-    it("truncates lowest-ranked entries past maxEntries", () => {
+    it("truncates lowest-ranked entries past maxEntries @T4382fcab", () => {
       const result = assembleContext(
         { ...req, options: { maxEntries: 3 } },
         data({ entries, relations }),
@@ -440,7 +440,7 @@ describe("assembleContext (STO-1170)", () => {
       });
     });
 
-    it("defaults maxEntries to 40", () => {
+    it("defaults maxEntries to 40 @T4159df75", () => {
       expect(DEFAULT_MAX_CONTEXT_ENTRIES).toBe(40);
       const many = Array.from({ length: 45 }, (_, i) =>
         entry({
@@ -458,7 +458,7 @@ describe("assembleContext (STO-1170)", () => {
   });
 
   describe("output shape and determinism", () => {
-    it("maps fields and tracking modes to the AssembledContext shape", () => {
+    it("maps fields and tracking modes to the AssembledContext shape @T13208785", () => {
       const entries = [
         entry({
           id: "a",
@@ -495,7 +495,7 @@ describe("assembleContext (STO-1170)", () => {
       expect("relationDepth" in result.entries[0]).toBe(false);
     });
 
-    it("returns identical output regardless of input row order", () => {
+    it("returns identical output regardless of input row order @T69828679", () => {
       const entries = [
         entry({ id: "a", name: "Aria", trackingMode: "ALWAYS" }),
         entry({ id: "b", name: "Bram", trackingMode: "ALWAYS" }),
