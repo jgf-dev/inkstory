@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       # So that this workflow only runs when code within the target module is modified
-      - 'src/**'
+      - "src/**"
   workflow_dispatch:
 
 concurrency:
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CODEFLASH_API_KEY: ${{ secrets.CODEFLASH_API_KEY }}
-    
+
     steps:
       - name: 🛎️ Checkout
         uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - name: 🐍 Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - name: 📦 Setup uv
         uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4.2.0
       - name: 🥟 Setup Bun
