@@ -22,6 +22,12 @@ For repository setup and the REST endpoint table, see [README.md](../README.md).
 - [Launch Readiness Review](./LAUNCH_READINESS_REVIEW.md) — launch-readiness audit findings and remediation notes.
 - Visual mode screenshots and verification report under `docs/design/jgf-128-modes/`.
 
+### Keeping Docs Up to Date
+
+- [docs-map.json](./docs-map.json) maps each architectural subsystem to its companion docs.
+- Run `bun run docs:check` to validate relative links, referenced paths, Mermaid blocks, and schema/API/Craft-tool parity.
+- Run `bun run docs:drift` to see which mapped docs may need review for the current branch diff.
+
 ## System Component Overview
 
 ```mermaid

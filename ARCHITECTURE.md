@@ -128,7 +128,7 @@ prisma/
 ├── contract.prisma             # Source of truth: 18 models, 11 enums
 ├── contract.json / contract.d.ts
 └── seed.ts                     # Demo fixtures + SYSTEM_DEFAULT prompts
-tests/                          # 132 Vitest suites + tests/e2e/ Playwright specs
+tests/                          # Vitest unit/integration suites + tests/e2e/ Playwright specs
 scripts/
 ├── prepare-test-database.ts    # .env.test + loopback guard + disposable Postgres 17 bootstrap
 ├── test-db.ts                  # Disposable Postgres + contract update + Vitest
@@ -415,7 +415,9 @@ sequenceDiagram
 - `bun run test` — disposable Postgres 17 (`scripts/test-db.ts`), applies the contract, runs all Vitest suites.
 - `bun run test:no-db` — fast unit run (`INKSTORY_NO_DB=1`), skipping `DB_TEST_FILES`.
 - `bun run test:e2e` — Playwright specs in `tests/e2e/` with `NEXT_PUBLIC_E2E=true`.
-- `bun run typecheck`, `bun run lint`, `bun run format:check` — Vite+ quality gates.
+- `bun run format:check`, `bun run typecheck`, `bun run lint` — Vite+ quality gates.
+- `bun run docs:check` — validates Markdown links, referenced repo paths, Mermaid blocks, and schema/API/Craft-tool doc parity (also enforced in CI).
+- `bun run docs:drift` — lists subsystem docs mapped in `docs/docs-map.json` that may need updates for the current branch diff.
 - `tests/setup-env.ts` loads **only** `.env.test`; `src/lib/test-database-guard.ts` aborts on non-loopback hosts or Supabase project refs (`INKSTORY_UNSAFE_TEST_DATABASE`).
 
 ## Troubleshooting

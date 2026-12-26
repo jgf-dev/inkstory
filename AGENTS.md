@@ -143,7 +143,8 @@ run `npm install` or `vp install`). If installing with `--ignore-scripts`, run
   `bun run deploy:response-store`
 - **Quality gates**: `bun run lint` (`vp lint --fix`), `bun run typecheck`
   (`vp check --no-fmt --no-lint`), `bun run format:check` (`vp fmt --check`),
-  or `vp check`
+  `bun run docs:check` (links, paths, Mermaid blocks, schema/API/Craft-tool parity),
+  `bun run docs:drift` (subsystem doc drift vs `origin/main`), or `vp check`
 - **Database (Prisma 8)**: `bun run contract:emit`, `bun run db:update`,
   `bun run db:verify`, `bun run db:sign`, `bun run db:seed` (`vpx prisma/seed.ts`).
   There is no `db:migrate` or `db:studio`.
@@ -169,6 +170,7 @@ run `npm install` or `vp install`). If installing with `--ignore-scripts`, run
 - **Imports**: Always use the `@/` path alias (`./src/*`) for cross-module imports inside `src/` (avoid `../` across module boundaries; relative `./` is fine only within the same directory).
 - **Commits**: Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`) in imperative mood for commit messages (e.g., `feat: add AI backstory mode for character name generator`, not `STO-1313: ...` or `Fix ...`).
 - **UI & Accessibility**: Any front-end form input or interactive element that can have the `disabled` state must also have a tool-tip on hover or annotation indicating the reason why.
+- **Documentation Freshness**: For changes touching routes, Prisma models/enums, Worker bindings, or subsystem architecture, consult `docs/docs-map.json`, follow [sync-docs](.agents/skills/sync-docs/SKILL.md) (also triggerable on PRs via `/oc sync-docs`), and run `bun run docs:check` before committing or opening a PR.
 
 ## Available skills
 
@@ -187,6 +189,7 @@ run `npm install` or `vp install`). If installing with `--ignore-scripts`, run
 - [stitch-loop](.agents/skills/stitch-loop/SKILL.md)
 - [supabase](.agents/skills/supabase/SKILL.md)
 - [supabase-postgres-best-practices](.agents/skills/supabase-postgres-best-practices/SKILL.md)
+- [sync-docs](.agents/skills/sync-docs/SKILL.md)
 - [taste-design](.agents/skills/taste-design/SKILL.md)
 - [vitest](.agents/skills/vitest/SKILL.md)
 

@@ -66,7 +66,7 @@ sequenceDiagram
 ### Test Database Isolation
 
 - `tests/setup-env.ts` and `scripts/prepare-test-database.ts` load `.env.test` only (`INKSTORY_TEST_ENV=1`) and run `assertSafeTestDatabaseEnv` (`src/lib/test-database-guard.ts`), aborting with `INKSTORY_UNSAFE_TEST_DATABASE` on non-loopback hosts or hosted Supabase refs (`wntgnjrrzfndunqaiobo`, `oobhhexdoufnwdltoren`).
-- `scripts/test-db.ts` starts or reuses disposable Postgres 17 (`docker-compose.test.yml`), runs `prisma db update`, and executes Vitest (`132` test files total; `bun run test:no-db` skips the 21 `DB_TEST_FILES` listed in `vite.config.ts`).
+- `scripts/test-db.ts` starts or reuses disposable Postgres 17 (`docker-compose.test.yml`), runs `prisma db update`, and executes Vitest (`bun run test:no-db` skips the `DB_TEST_FILES` listed in `vite.config.ts`).
 
 ## Contract-First Data Model (`prisma/contract.prisma`)
 
@@ -127,3 +127,7 @@ erDiagram
 | `UserProviderCredential`                           | `AiProvider` (`OPENROUTER`, `OPENAI`, `ANTHROPIC`, `OLLAMA`, `LMSTUDIO`), `ciphertext`, `iv`, `authTag`                     |
 | `Prompt`, `PromptComponent`, `PromptComponentLink` | `PromptScope` (`SYSTEM_DEFAULT`, `USER`, `NOVEL`), ordered `PromptRole` parts (`SYSTEM`, `USER`), versioned JSON `contract` |
 | `StripeWebhookEvent`, `WaitlistSignup`             | Webhook idempotency claim log and unique-email waitlist signups                                                             |
+
+### Enums (`native_enum`)
+
+`AiProvider`, `CodexTrackingMode`, `CodexType`, `ContentFormat`, `PlanTier`, `Pov`, `ProgressionMode`, `PromptRole`, `PromptScope`, `SceneRevisionReason`, `Tense`.
