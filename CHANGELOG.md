@@ -2,8 +2,8 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
-## [PR-264](https://github.com/jgf-dev/inkstory/pull/264) - 2026-12-26
-
+## [PR-277](https://github.com/jgf-dev/inkstory/pull/277) - 2026-12-26
+~~[PR-264]~~
 ### Summary
 
 Added modular subsystem documentation with Mermaid component diagrams under `docs/` and synchronized root architecture docs with the current codebase structure.
