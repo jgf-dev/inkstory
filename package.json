@@ -11,6 +11,8 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "typecheck": "vp check --no-fmt --no-lint",
+    "docs:check": "bun scripts/docs-check.ts",
+    "docs:drift": "bun scripts/docs-drift.ts",
     "test": "bun scripts/test-db.ts",
     "test:no-db": "INKSTORY_NO_DB=1 vp test",
     "test:cov": "vp test --coverage",

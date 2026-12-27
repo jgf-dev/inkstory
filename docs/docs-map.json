@@ -1,0 +1,124 @@
+{
+  "indexedDocsDir": "docs",
+  "ignoredDocsPaths": ["docs/design/"],
+  "indexFile": "docs/README.md",
+  "checkedMarkdownFiles": [
+    "README.md",
+    "AGENTS.md",
+    "ARCHITECTURE.md",
+    "docs/*.md",
+    "src/lib/*/README.md"
+  ],
+  "mappings": [
+    {
+      "name": "Runtime, Workers & Prisma Data Layer",
+      "codeGlobs": [
+        "cloudflare.config.ts",
+        "vite.config.ts",
+        "prisma/contract.prisma",
+        "prisma.config.ts",
+        "src/lib/prisma.ts",
+        "src/lib/database-env.ts",
+        "src/lib/test-database-guard.ts"
+      ],
+      "docs": ["docs/runtime-and-data.md", "ARCHITECTURE.md"]
+    },
+    {
+      "name": "Auth, Proxy & Security Boundaries",
+      "codeGlobs": [
+        "src/proxy.ts",
+        "src/lib/supabase/**",
+        "src/lib/turnstile.ts",
+        "src/app/auth/**",
+        "src/app/api/auth/**",
+        "src/lib/seo/security-headers.ts"
+      ],
+      "docs": ["docs/auth-and-security.md", "ARCHITECTURE.md"]
+    },
+    {
+      "name": "Library & Writing Workspace",
+      "codeGlobs": [
+        "src/lib/library/**",
+        "src/lib/writing/**",
+        "src/lib/stage/**",
+        "src/app/dashboard/novels/**",
+        "src/app/api/novels/**",
+        "src/app/api/scenes/**"
+      ],
+      "docs": [
+        "docs/library-and-writing-workspace.md",
+        "src/lib/writing/README.md",
+        "ARCHITECTURE.md"
+      ]
+    },
+    {
+      "name": "Story Codex, Context & Interchange",
+      "codeGlobs": [
+        "src/lib/codex/**",
+        "src/app/dashboard/codex/**",
+        "src/app/api/codex/**",
+        "src/app/api/context/**"
+      ],
+      "docs": [
+        "docs/story-codex-and-context.md",
+        "docs/context-inspector.md",
+        "src/lib/codex/README.md",
+        "ARCHITECTURE.md"
+      ]
+    },
+    {
+      "name": "AI, BYOK, Prompts & Craft Studio",
+      "codeGlobs": [
+        "src/lib/ai/**",
+        "src/lib/prompts/**",
+        "src/lib/craft/**",
+        "src/app/api/ai/**",
+        "src/app/api/prompts/**",
+        "src/app/api/craft/**",
+        "src/app/dashboard/settings/**"
+      ],
+      "docs": [
+        "docs/ai-prompts-and-craft.md",
+        "src/lib/ai/README.md",
+        "src/lib/prompts/README.md",
+        "src/lib/craft/README.md",
+        "ARCHITECTURE.md"
+      ]
+    },
+    {
+      "name": "Import, Export & Billing",
+      "codeGlobs": [
+        "src/lib/import/**",
+        "src/lib/export/**",
+        "src/lib/billing/**",
+        "src/lib/stripe.ts",
+        "src/app/api/books/**",
+        "src/app/api/billing/**"
+      ],
+      "docs": [
+        "docs/import-export-and-billing.md",
+        "src/lib/import/README.md",
+        "src/lib/export/README.md",
+        "src/lib/billing/README.md",
+        "ARCHITECTURE.md"
+      ]
+    },
+    {
+      "name": "Public Tools, Waitlist, SEO & Analytics",
+      "codeGlobs": [
+        "src/lib/tools/**",
+        "src/lib/waitlist/**",
+        "src/lib/seo/**",
+        "src/lib/analytics/**",
+        "src/app/tools/**",
+        "src/app/waitlist/**",
+        "src/app/api/tools/**",
+        "src/app/api/waitlist/**",
+        "src/app/llms.txt/**",
+        "src/app/robots.ts",
+        "src/app/sitemap.ts"
+      ],
+      "docs": ["docs/public-tools-seo-and-analytics.md", "README.md", "ARCHITECTURE.md"]
+    }
+  ]
+}

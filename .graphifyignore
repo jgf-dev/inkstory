@@ -6,5 +6,5 @@
 dist/
 node_modules/
 playwright-report/
-test_results/
-docs/
+test-results/
+docs/design/

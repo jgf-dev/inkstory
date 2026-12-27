@@ -38,6 +38,7 @@ jobs:
         run: ./node_modules/.bin/vp lint
       - run: bun run typecheck
       - run: bun run format:check
+      - run: bun run docs:check
       - run: bun run test:no-db
       - run: bun run build
 

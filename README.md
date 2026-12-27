@@ -4,6 +4,8 @@ A novel-writing and world-building platform with an AI-aware Story Codex (story 
 
 Linear project: [novel-writing-app](https://linear.app/jgfdev/project/novel-writing-app-3c3f658f0d44).
 
+Architecture and internal data flows: [ARCHITECTURE.md](./ARCHITECTURE.md) and subsystem guides with Mermaid diagrams under [docs/README.md](./docs/README.md).
+
 ## Stack
 
 | Layer               | Choice                                                 | Details                                                                                                                                    |
@@ -113,7 +115,7 @@ bun run deploy                  # deploy primary app via vinext-cloudflare
 bun run cf-typegen              # regenerate .cloudflare/types
 ```
 
-Store all secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`, `TOOLS_OPENROUTER_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`) as Cloudflare Worker secrets — never in plaintext `cloudflare.config.ts` bindings or `NEXT_PUBLIC_*` variables.
+Store all secrets (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` in `.env.local`), `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`, `TOOLS_OPENROUTER_API_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `TURNSTILE_SECRET`) as Cloudflare Worker secrets — never in plaintext `cloudflare.config.ts` bindings or `NEXT_PUBLIC_*` variables.
 
 ### Observability targets & mode overrides
 
@@ -139,7 +141,7 @@ cloudflare.config.ts              # Cloudflare Workers + response-store config
 vite.config.ts                    # Vite+ / vinext / Vitest / Oxlint / Oxfmt config
 prisma.config.ts                  # Prisma 8 contract & DB connection config
 prisma/
-├── contract.prisma               # Prisma 8 data contract (17 models, 11 enums — source of truth)
+├── contract.prisma               # Prisma 8 data contract (18 models, 11 enums — source of truth)
 ├── contract.json / contract.d.ts # Emitted contract artifacts
 └── seed.ts                       # Demo fixtures + SYSTEM_DEFAULT prompts
 scripts/
@@ -149,29 +151,38 @@ scripts/
 src/
 ├── proxy.ts                      # Supabase session refresh boundary (not middleware.ts)
 ├── app/
+│   ├── _components/              # Shared UI (PricingTable, ThemeToggle, TurnstileWidget, tools/)
 │   ├── page.tsx / layout.tsx / globals.css
 │   ├── login/ / signup/ / auth/callback/
+│   ├── tools/                    # Free public generators (character names, story tropes, adult prompts)
+│   ├── waitlist/                 # Pre-launch waitlist page + WaitlistForm
+│   ├── llms.txt/ / robots.ts / sitemap.ts  # Crawler & LLM discovery endpoints
 │   ├── dashboard/
+│   │   ├── layout.tsx            # Authenticated dashboard shell
 │   │   ├── page.tsx              # Library metrics, LibraryCreator, OnboardingWizard
 │   │   ├── codex/                # CodexManager, CodexEditor, relation/progression modals
-│   │   ├── novels/[id]/          # WritingWorkspace (Writer/Stage/Architect), TipTap SceneEditor, CraftPanel, AI drawer
+│   │   ├── novels/[id]/          # WritingWorkspace (Writer/Stage/Architect + PlanningGrid), TipTap SceneEditor, CraftPanel, AI drawer
 │   │   └── settings/             # BYOK credentials & system prompt duplication
-│   └── api/                      # 46 route handlers (health, auth, codex, context, ai, craft, prompts, books, novels, scenes, billing)
+│   └── api/                      # 49 route handlers (health, auth, codex, context, ai, craft, prompts, books, novels, scenes, billing, tools, waitlist)
 └── lib/
-    ├── prisma.ts                 # Prisma 8 client singleton (`db.orm.public.*`)
+    ├── prisma.ts                 # Prisma 8 client + per-request Workers proxy (`db.orm.public.*`)
     ├── database-env.ts           # Non-test `.env.local`/`.env` loader
     ├── test-database-guard.ts    # Blocks tests from touching hosted Supabase DBs
     ├── turnstile.ts              # Server-side Cloudflare Turnstile verification
     ├── stripe.ts                 # Lazy Stripe SDK client
     ├── supabase/                 # Browser/server/middleware clients + syncAuthUser
     ├── library/                  # Novel/series creation + starter bible onboarding
-    ├── writing/                  # Outline tree, TipTap helpers, scene revisions, advisory lock
+    ├── writing/                  # Outline tree, planning-grid, TipTap helpers, scene revisions, advisory lock
     ├── codex/                    # Domain service, actions, errors, engines, context assembler, interchange/
     ├── ai/                       # Gateway generation, shared execution, providers/, credentials/, capabilities/
     ├── prompts/                  # Prompt templates, variable interpolation, portable contracts
     ├── craft/                    # Craft Studio registry (`describe`, `expand`, `rewrite`, `show_dont_tell`, `transition`)
     ├── import/ / export/         # Manuscript `.docx`/`.md`/`.html` import and MD/DOCX export
     ├── billing/                  # Plan limits, quota guards, Stripe subscription sync
+    ├── analytics/                # Better Stack & Google Tag Manager env-gated inline scripts
+    ├── seo/                      # Canonical URLs, robots/sitemap helpers, llms.txt builder, HSTS headers
+    ├── tools/                    # Seeded generator engines, OpenRouter enrichments, rate limiters
+    ├── waitlist/                 # Waitlist validation & Postgres storage
     ├── stage/                    # Stage mode fixture rehearsal beats
     └── ui/                       # Theme/font/mode preferences & shared UI helpers
 tests/                            # Vitest unit/integration suites + tests/e2e/ Playwright specs
@@ -196,7 +207,7 @@ Codex entries represent story-bible elements (`CHARACTER`, `LOCATION`, `ITEM`, `
 
 ## REST API overview
 
-All routes except `/api/health`, `/api/auth/*`, and `/api/billing/webhook` require an authenticated Supabase session cookie (returning `401` otherwise).
+All routes except `/api/health`, `/api/auth/*`, `/api/billing/webhook`, `/api/waitlist`, and `/api/tools/*` require an authenticated Supabase session cookie (returning `401` otherwise).
 
 ### Health & Auth
 
@@ -247,6 +258,14 @@ All routes except `/api/health`, `/api/auth/*`, and `/api/billing/webhook` requi
 | `GET`/`POST` / `PATCH`/`DELETE`                | `/api/prompts/components`, `/api/prompts/components/[id]`                          | Manage reusable prompt components and contracts                                                                    |
 | `GET` / `POST`                                 | `/api/prompts/components/[id]/export`, `/api/prompts/components/import{,/preview}` | Export, preview, and import portable prompt component JSON                                                         |
 | `POST`                                         | `/api/billing/{checkout,portal,webhook}`                                           | Stripe Checkout session, Billing Portal session, and signed webhook handler                                        |
+
+### Public Tools & Waitlist
+
+| Method | Path                             | Role                                                                                       |
+| ------ | -------------------------------- | ------------------------------------------------------------------------------------------ |
+| `POST` | `/api/waitlist`                  | Idempotent pre-launch waitlist signup (`onConflict: "skip"` on `email`)                    |
+| `POST` | `/api/tools/character-backstory` | Optional rate-limited OpenRouter backstory enrichment with silent template fallback        |
+| `POST` | `/api/tools/trope-premise`       | Optional rate-limited OpenRouter premise enrichment with silent algorithmic combo fallback |
 
 Standard error payload: `{ error, code }`. Codex/domain error codes include `NOT_FOUND`, `FORBIDDEN`, `VALIDATION_FAILED`, `SCOPING_ERROR`, `CONFLICT`, `QUOTA_EXCEEDED` (402), `CONTEXT_ASSEMBLY_FAILED` (422), and `INVALID_JSON` (400).
 
