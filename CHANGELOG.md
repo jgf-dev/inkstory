@@ -2,6 +2,36 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [PR-277](https://github.com/jgf-dev/inkstory/pull/277) - 2026-12-26
+~~[PR-264]~~
+### Summary
+
+Added modular subsystem documentation with Mermaid component diagrams under `docs/` and synchronized root architecture docs with the current codebase structure.
+
+### Added
+
+- `docs/README.md`, `docs/runtime-and-data.md`, `docs/auth-and-security.md`, `docs/library-and-writing-workspace.md`, `docs/story-codex-and-context.md`, `docs/ai-prompts-and-craft.md`, `docs/import-export-and-billing.md`, and `docs/public-tools-seo-and-analytics.md`: added subsystem architecture guides and Mermaid structure, entity, sequence, and state diagrams covering every major layer of the application.
+
+### Changed
+
+- `ARCHITECTURE.md`, `README.md`, and `AGENTS.md`: reconciled model (`18 models, 11 enums`), API route handler (`49`), and Vitest suite (`132`) counts; documented `PlanningGrid`, Google Tag Manager bootstrap, `src/app/{tools,waitlist,llms.txt,robots.ts,sitemap.ts}`, `src/lib/{analytics,seo,tools,waitlist}`, the public REST endpoints (`/api/waitlist`, `/api/tools/character-backstory`, `/api/tools/trope-premise`), and `SUPABASE_SECRET_KEY` vs local `SUPABASE_SERVICE_ROLE_KEY`; linked `docs/README.md`.
+- `.graphifyignore`: narrowed `docs/` ignore rule to `docs/design/` so Markdown guides in `docs/` are indexed while binary design screenshots stay excluded, and fixed `test_results/` → `test-results/` to match Playwright output.
+
+## [PR-274](https://github.com/jgf-dev/inkstory/pull/274) - 2026-12-26
+
+### Summary
+
+Synced `bun.lock` for PR #274's `docx` and `node-html-parser` upgrades, bumped `docx` to `9.15.2` to remove the leaked global `ImportMeta` declaration from `9.15.0`, and split pure in-memory export/import unit tests into files run by `test:no-db` (removing the phantom `jszip` test import).
+
+### Fixed
+
+- `package.json`, `bun.lock`: bumped `docx` from `9.15.0` to `9.15.2` (fixing the leaked `ImportGlobFunction` global `ImportMeta` augmentation) and committed the regenerated `bun.lock` for `docx@9.15.2` and `node-html-parser@9.0.20` (`css-select@7.0.0`, `domutils@4.1.2`, `css-what@8.1.0`, removing `hash.js`, `minimalistic-assert`, `sax`, `xml`, and `xml-js`) so `--frozen-lockfile` CI and Cloudflare Workers builds pass.
+
+### Changed
+
+- `tests/export-unit.test.ts`, `tests/export.test.ts`: moved the pure in-memory export suites out of `DB_TEST_FILES` so `bun run test:no-db` covers `renderDocx`, and replaced the undeclared `jszip` test import with a `node:zlib` ZIP entry reader.
+- `tests/import-unit.test.ts`, `tests/import.test.ts`: moved the pure in-memory import suites (including `htmlToBlocks`, `docxToHtml`, and DOCX export→import round-trips) out of `DB_TEST_FILES` so `bun run test:no-db` covers `node-html-parser` and `docx`.
+
 ## [PR-260](https://github.com/jgf-dev/inkstory/pull/260) - 2026-12-17
 
 ### Summary

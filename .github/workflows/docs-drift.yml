@@ -1,0 +1,60 @@
+name: Docs Drift Advisory
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: docs-drift-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs-drift:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.4"
+
+      - name: Check subsystem doc drift and upsert sticky PR comment
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HAS_NO_DOCS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'no-docs-needed') }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ARGS=(--base "$BASE_SHA" --head "$HEAD_SHA")
+          if [ "$HAS_NO_DOCS_LABEL" = "true" ]; then
+            ARGS+=(--no-docs-needed)
+          fi
+
+          JSON_FILE="$RUNNER_TEMP/docs-drift.json"
+          BODY_FILE="$RUNNER_TEMP/docs-drift.md"
+          bun scripts/docs-drift.ts "${ARGS[@]}" --json > "$JSON_FILE"
+          bun scripts/docs-drift.ts "${ARGS[@]}" --markdown > "$BODY_FILE"
+
+          NEEDS_REVIEW=$(node -e "const r = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); console.log(r.needsReview.length);" "$JSON_FILE")
+
+          EXISTING_ID=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.body | contains("<!-- inkstory-docs-drift -->")) | .id' | head -n 1 || true)
+
+          if [ -n "$EXISTING_ID" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$EXISTING_ID" -F "body=@$BODY_FILE" > /dev/null
+          elif [ "$NEEDS_REVIEW" -gt 0 ] && [ "$HAS_NO_DOCS_LABEL" != "true" ]; then
+            gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" -F "body=@$BODY_FILE" > /dev/null
+          fi

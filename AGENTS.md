@@ -9,17 +9,18 @@ InkStory runs on **`vinext` + Cloudflare Workers**, **Supabase Auth**, and
 Next.js/Vercel hosting or InsForge (`@insforge/sdk`); do not add `next`,
 `vercel.json`, InsForge clients, or RLS boilerplate unless explicitly asked.
 
-| Layer                     | Actual code                                                                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| App & Hosting             | `vinext` (`^1.4.4`), React 19, Cloudflare Workers (`cloudflare.config.ts`, `vite.config.ts`), `src/proxy.ts` session refresh                                                               |
-| Data                      | `prisma/contract.prisma` (source of truth), `@prisma/orm-postgres`, `db.orm.public.*` in `src/lib/prisma.ts`, `temporal-polyfill`                                                          |
-| Auth & Anti-Abuse         | `@supabase/ssr` cookie session (`src/lib/supabase/*`), `/auth/callback` verification route, fail-closed Cloudflare Turnstile on `/api/auth/{login,signup}` (`src/lib/turnstile.ts`)        |
-| Writing & Library         | `src/lib/library/*`, `src/lib/writing/*` (TipTap 3 JSON + plain extract, `pg_advisory_xact_lock`, scene revisions)                                                                         |
-| Story Codex               | `src/lib/codex/{service,actions,types,errors,mention-detection,progression-engine,relation-engine,context-assembler,token-budgeter,prompt-formatter,budget-segments}.ts` + `interchange/*` |
-| AI, Prompts & Craft       | `src/lib/ai/{generate,execute}.ts`, `src/lib/ai/{providers,credentials,capabilities}/*`, `src/lib/prompts/*`, `src/lib/craft/*`                                                            |
-| Import / Export & Billing | `src/lib/import/*`, `src/lib/export/*`, `src/lib/stripe.ts`, `src/lib/billing/{plans,entitlements,subscription-sync}.ts`                                                                   |
-| UI Routes                 | `/`, `/login`, `/signup`, `/auth/callback`, `/dashboard`, `/dashboard/codex`, `/dashboard/novels/[id]`, `/dashboard/settings`                                                              |
-| Tooling                   | Bun (`bun@1.4.4`, `bun.lock`), Vite+ (`vp build` / `vp dev` / `vp lint` / `vp fmt` / `vp test` / `vp check`), Playwright E2E                                                               |
+| Layer                     | Actual code                                                                                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| App & Hosting             | `vinext` (`^1.4.4`), React 19, Cloudflare Workers (`cloudflare.config.ts`, `vite.config.ts`), `src/proxy.ts` session refresh                                                                                                         |
+| Data                      | `prisma/contract.prisma` (source of truth), `@prisma/orm-postgres`, `db.orm.public.*` in `src/lib/prisma.ts`, `temporal-polyfill`                                                                                                    |
+| Auth & Anti-Abuse         | `@supabase/ssr` cookie session (`src/lib/supabase/*`), `/auth/callback` verification route, fail-closed Cloudflare Turnstile on `/api/auth/{login,signup}` (`src/lib/turnstile.ts`)                                                  |
+| Writing & Library         | `src/lib/library/*`, `src/lib/writing/*` (TipTap 3 JSON + plain extract, `pg_advisory_xact_lock`, scene revisions)                                                                                                                   |
+| Story Codex               | `src/lib/codex/{service,actions,types,errors,mention-detection,progression-engine,relation-engine,context-assembler,token-budgeter,prompt-formatter,budget-segments}.ts` + `interchange/*`                                           |
+| AI, Prompts & Craft       | `src/lib/ai/{generate,execute}.ts`, `src/lib/ai/{providers,credentials,capabilities}/*`, `src/lib/prompts/*`, `src/lib/craft/*`                                                                                                      |
+| Import / Export & Billing | `src/lib/import/*`, `src/lib/export/*`, `src/lib/stripe.ts`, `src/lib/billing/{plans,entitlements,subscription-sync}.ts`                                                                                                             |
+| UI Routes                 | `/`, `/login`, `/signup`, `/auth/callback`, `/waitlist`, `/tools/{character-name-generator,story-trope-generator,adult-writing-prompt-generator}`, `/dashboard`, `/dashboard/codex`, `/dashboard/novels/[id]`, `/dashboard/settings` |
+| Architecture Docs         | [`ARCHITECTURE.md`](./ARCHITECTURE.md) and subsystem Mermaid guides in [`docs/README.md`](./docs/README.md)                                                                                                                          |
+| Tooling                   | Bun (`bun@1.4.4`, `bun.lock`), Vite+ (`vp build` / `vp dev` / `vp lint` / `vp fmt` / `vp test` / `vp check`), Playwright E2E                                                                                                         |
 
 ## `vinext` & Cloudflare Workers runtime rules
 
@@ -38,7 +39,7 @@ Next.js/Vercel hosting or InsForge (`@insforge/sdk`); do not add `next`,
     `middleware.ts` that skips `@supabase/ssr`.
   - Never put secrets in `cloudflare.config.ts` plaintext `bindings.text(...)`
     or `NEXT_PUBLIC_*` variables. Store `DATABASE_URL`, `DIRECT_URL`,
-    `SUPABASE_SERVICE_ROLE_KEY`, `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`,
+    `SUPABASE_SECRET_KEY` (`SUPABASE_SERVICE_ROLE_KEY` in `.env.local`), `BYOK_ENCRYPTION_KEY`, `AI_GATEWAY_API_KEY`,
     `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `TURNSTILE_SECRET` as
     Worker secrets (prod) or in local
     `.env.local`.
@@ -142,7 +143,8 @@ run `npm install` or `vp install`). If installing with `--ignore-scripts`, run
   `bun run deploy:response-store`
 - **Quality gates**: `bun run lint` (`vp lint --fix`), `bun run typecheck`
   (`vp check --no-fmt --no-lint`), `bun run format:check` (`vp fmt --check`),
-  or `vp check`
+  `bun run docs:check` (links, paths, Mermaid blocks, schema/API/Craft-tool parity),
+  `bun run docs:drift` (subsystem doc drift vs `origin/main`), or `vp check`
 - **Database (Prisma 8)**: `bun run contract:emit`, `bun run db:update`,
   `bun run db:verify`, `bun run db:sign`, `bun run db:seed` (`vpx prisma/seed.ts`).
   There is no `db:migrate` or `db:studio`.
@@ -168,6 +170,7 @@ run `npm install` or `vp install`). If installing with `--ignore-scripts`, run
 - **Imports**: Always use the `@/` path alias (`./src/*`) for cross-module imports inside `src/` (avoid `../` across module boundaries; relative `./` is fine only within the same directory).
 - **Commits**: Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`) in imperative mood for commit messages (e.g., `feat: add AI backstory mode for character name generator`, not `STO-1313: ...` or `Fix ...`).
 - **UI & Accessibility**: Any front-end form input or interactive element that can have the `disabled` state must also have a tool-tip on hover or annotation indicating the reason why.
+- **Documentation Freshness**: For changes touching routes, Prisma models/enums, Worker bindings, or subsystem architecture, consult `docs/docs-map.json`, follow [sync-docs](.agents/skills/sync-docs/SKILL.md) (also triggerable on PRs via `/oc sync-docs`), and run `bun run docs:check` before committing or opening a PR.
 
 ## Available skills
 
@@ -186,6 +189,7 @@ run `npm install` or `vp install`). If installing with `--ignore-scripts`, run
 - [stitch-loop](.agents/skills/stitch-loop/SKILL.md)
 - [supabase](.agents/skills/supabase/SKILL.md)
 - [supabase-postgres-best-practices](.agents/skills/supabase-postgres-best-practices/SKILL.md)
+- [sync-docs](.agents/skills/sync-docs/SKILL.md)
 - [taste-design](.agents/skills/taste-design/SKILL.md)
 - [vitest](.agents/skills/vitest/SKILL.md)
 
