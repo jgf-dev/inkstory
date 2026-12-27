@@ -16,6 +16,7 @@ Added modular subsystem documentation with Mermaid component diagrams under `doc
 
 - `ARCHITECTURE.md`, `README.md`, and `AGENTS.md`: reconciled model (`18 models, 11 enums`), API route handler (`49`), and Vitest suite (`132`) counts; documented `PlanningGrid`, Google Tag Manager bootstrap, `src/app/{tools,waitlist,llms.txt,robots.ts,sitemap.ts}`, `src/lib/{analytics,seo,tools,waitlist}`, the public REST endpoints (`/api/waitlist`, `/api/tools/character-backstory`, `/api/tools/trope-premise`), and `SUPABASE_SECRET_KEY` vs local `SUPABASE_SERVICE_ROLE_KEY`; linked `docs/README.md`.
 - `.graphifyignore`: narrowed `docs/` ignore rule to `docs/design/` so Markdown guides in `docs/` are indexed while binary design screenshots stay excluded, and fixed `test_results/` → `test-results/` to match Playwright output.
+
 ## [PR-274](https://github.com/jgf-dev/inkstory/pull/274) - 2026-12-26
 
 ### Summary
