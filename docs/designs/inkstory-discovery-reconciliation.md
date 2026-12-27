@@ -4,7 +4,7 @@
 **Author:** EGM Elephant  
 **Issue:** `JGF-10` (Discovery and intake for `jgf-dev/inkstory` and reconciliation with Linear `STO-xxxx`)  
 **Repository Baseline:** `jgf-dev/inkstory` `main` @ `08f069f` (`Update vp openspec code graph (#255)`)  
-**Linear Baseline:** Team `STO` (`jgf-dev-team`), Project **Novel writing app** (`0f44cf47-88a4-4067-99c0-dc6a81bdb773`) — 137 issues, 18 documents  
+**Linear Baseline:** Team `STO` (`jgf-dev-team`), Project **Novel writing app** (`0f44cf47-88a4-4067-99c0-dc6a81bdb773`) — 137 issues at discovery, 18 documents; re-checked `2026-12-27` at 145 active issues (see §2.1 drift note)  
 **Companion Repo Check:** `jgf-dev/linear-story` contains only a 2-line `README.md` stub (no specs or code).
 
 ---
@@ -36,7 +36,9 @@ The gap preventing the SWE squad from executing cleanly is **tracking, scope, an
 | Backlog          |      20 | 13 Post-V1 (`V1.1: extras features`) + 7 stale/retired marketing copy issues (`STO-1357`–`STO-1363`)                                                   |
 | **Total**        | **137** |                                                                                                                                                        |
 
-> **Drift check (`2026-12-27`):** the project now holds **145 issues — 74 `Done`, 71 non-Done** (1 Check Completion, 2 Pull request, 9 In Progress, 38 Todo, 20 Backlog, 1 Planning). Four baseline tickets completed since discovery: `STO-1146` (Epic 4 umbrella), `STO-1209` (PR #256 merged 2026-12-13), `STO-1342` (analytics account), `STO-1354` (SEO audit fixes). Nine non-Done issues were filed after the baseline: `STO-1162`, `STO-1193` and its children `STO-1300`/`STO-1301`/`STO-1308` (Supabase migration and `workerd` Prisma defects — real bugs, not planning), and `STO-1515`–`STO-1518` (E2E coverage children of `STO-1309`). Also note `STO-1287` was **archived** on 2026-12-07 while `In Progress`, so it is counted in neither the 137 nor the 145. See `concepts_brief.md` §3.1 for the disposition impact.
+> **Drift check (`2026-12-27`):** the project now holds **145 active issues — 74 `Done`, 71 non-Done** (1 Check Completion, 2 Pull request, 9 In Progress, 38 Todo, 20 Backlog, 1 Planning). The identity, verified against the Linear API: **66** baseline non-Done − 4 completed (`STO-1146`, `STO-1209`, `STO-1342`, `STO-1354`) + 9 opened = **71**; **71 Done** + 4 newly completed − **1 archived-`Done`** (`STO-1315`, archived `2026-12-07` but still counted in the baseline's 71) = **74**; **137** + 9 newly filed − 1 archived = **145**.
+>
+> The 9 opens split by date: `STO-1515`–`STO-1518` (E2E coverage children of `STO-1309`) and `STO-1512` (already `Done`) were filed **after** the baseline; but `STO-1162`, `STO-1193`, `STO-1300`, `STO-1301`, `STO-1308` were already open **at** the baseline, so the discovery snapshot of 66 non-Done undercounted open work by 5. `STO-1300`/`STO-1301`/`STO-1308` are real Supabase-migration/`workerd`-Prisma defects, not planning. `STO-1287` was archived on `2026-12-07` while `In Progress` and is counted in neither 137 nor 145. See `concepts_brief.md` §3.1.
 
 ### 2.2 Authoritative Linear Documents Reconciled
 
