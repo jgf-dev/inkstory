@@ -118,7 +118,7 @@ The gap preventing the SWE squad from executing cleanly is **tracking, scope, an
 
 1. **Wave 1 — V1 Launch Gate (Minimal, High-Confidence Ship):**
    - **Compliance & Claims Hygiene:** Ship `/privacy` and `/terms` (`STO-1338`), enforce the approved 18+ gate or temporarily gate `/tools/adult-writing-prompt-generator` (`STO-1340`/`STO-1343`), and fix homepage pricing/claims (`STO-1341`/`STO-1344`, specifically removing unbuilt `"Multi-series sharing"`).
-   - **Finish In-Flight / 90%-Done Work:** `STO-1209` is done (PR #256 merged 2026-12-13) — carry forward only its **spend-guard** remainder; add `All / Series / Book-only` scope filter tabs to `CodexManager.tsx` (`STO-1164`); verify Better Stack analytics telemetry (`STO-1355`); and confirm the `brainstorm` Craft tool (`STO-1266`/`STO-1272`) is either rebuilt or consciously deferred (brief Decision 9).
+   - **Finish In-Flight / 90%-Done Work:** `STO-1209` is closed (PR #256 merged 2026-12-13 for per-plan context ceilings) — track the unmetered-gateway-spend guard as separate Wave 1A work with its own ticket; add `All / Series / Book-only` scope filter tabs to `CodexManager.tsx` (`STO-1164`); verify Better Stack analytics telemetry (`STO-1355`); and confirm the `brainstorm` Craft tool (`STO-1266`/`STO-1272`) is either rebuilt or consciously deferred (brief Decision 9).
    - **Progressive Disclosure Safety (`STO-1284`):** Hide or clearly feature-flag the fixture-only `Stage` mode tab (`StageConsolePanel.tsx`) in production V1 so paying authors do not encounter mock data.
    - **Verification & SEO Readiness:** Close `STO-1302`/`STO-1309` QA sweep, verify `www` → bare 301 redirect, and submit `sitemap.xml` (`STO-1349`).
 
