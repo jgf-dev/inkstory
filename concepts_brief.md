@@ -96,11 +96,11 @@ Every non-Done issue captured in the discovery snapshot of Linear project **Nove
 
 The project now holds **145 active issues** (`74 Done`, `71 non-Done`). The identity is:
 
-> 66 non-Done **in the discovery snapshot** − 4 completed (`STO-1146`, `STO-1209`, `STO-1342`, `STO-1354`) + 9 non-Done **not in the snapshot** = **71 non-Done**
-> 71 `Done` in the snapshot + 4 newly completed − 1 archived-`Done` (`STO-1315`, archived `2026-12-07` but still counted in the snapshot's 71) = **74 Done**
-> 137 in the snapshot + 9 filed since − 1 archived-`Done` (`STO-1315`) = **145 total**
+> 66 non-Done **in the discovery snapshot** − 4 completed (`STO-1146`, `STO-1209`, `STO-1342`, `STO-1354`) + 5 baseline-open omitted from snapshot (`STO-1162`, `STO-1193`, `STO-1300`, `STO-1301`, `STO-1308`) + 4 non-Done filed post-baseline (`STO-1515`–`STO-1518`) = **71 non-Done**
+> 71 `Done` in the snapshot + 4 newly completed + 1 newly filed & completed (`STO-1512`) − 2 snapshot `Done` issues archived/removed from the active project inventory (including `STO-1315`, archived `2026-12-07`) = **74 Done**
+> 137 in the snapshot + 5 omitted baseline-open + 5 filed post-baseline (`STO-1512`, `STO-1515`–`STO-1518`) − 2 archived/removed snapshot `Done` issues = **145 total**
 
-The "9 not in the snapshot" is the important number: only 4 of them (`STO-1515`–`STO-1518`) postdate `2026-12-07`; the other 5 already existed and were simply omitted from the snapshot.
+The "9 non-Done not in the snapshot" break down as: 4 filed after `2026-12-07` (`STO-1515`–`STO-1518`) and 5 that already existed at discovery and were omitted from the snapshot. Separately, `STO-1512` was filed post-baseline and is already `Done`.
 
 The disposition rows below remain the correct plan, but they are _not_ an accurate description of current Linear state until the reconciliation in Decision 10 runs.
 

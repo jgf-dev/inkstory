@@ -10,7 +10,7 @@ Added the Phase 1 concepts brief and the discovery/Linear reconciliation audit, 
 
 ### Added
 
-- `concepts_brief.md`: consolidated Phase 1 brief — brand/deployment topology, three-wave delivery plan (Wave 1A launch gate, Wave 1B fast-follows, Wave 2 V1.1), the 66/66 non-Done-ticket disposition ledger, and the ten atomic Human Owner decisions that gate Phase 2.
+- `concepts_brief.md`: consolidated Phase 1 brief — brand/deployment topology, three-wave delivery plan (Wave 1A launch gate, Wave 1B fast-follows, Wave 2 V1.1), the 66-snapshot-ID non-Done disposition ledger (excluding 5 omitted baseline issues and post-baseline issues), and the ten atomic Human Owner decisions that gate Phase 2.
 - `docs/designs/inkstory-discovery-reconciliation.md`: discovery audit of `jgf-dev/inkstory` vs. Linear project `inkstory (Syncodex.xyz)`, covering mis-tracked issues, launch-blocking compliance gaps, and the V1 vs. V1.1 scope boundary.
 
 ### Fixed
