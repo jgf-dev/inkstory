@@ -114,15 +114,18 @@ The gap preventing the SWE squad from executing cleanly is **tracking, scope, an
 
 ### Core Hypothesis
 
-**InkStory (`syncodex.xyz`) should NOT enter greenfield feature implementation across all 38 open `Todo` tickets at once. Instead, we should execute the three-wave V1 delivery plan from `concepts_brief.md` §2 (Wave 1A launch gate → Wave 1B non-blocking fast-follows → Wave 2 V1.1), preceded by an immediate Linear & compliance reconciliation:**
+**InkStory (`syncodex.xyz`) should NOT enter greenfield feature implementation across all 38 open `Todo` tickets at once. Instead, we should execute the three-wave V1 delivery plan from `concepts_brief.md` §2 (Wave 1A launch gate → Wave 1B non-blocking fast-follows → Wave 2 V1.1), paired with a post-sign-off, time-boxed Linear reconciliation (without blocking Wave 1A — see `concepts_brief.md` §2.4):**
 
-1. **Wave 1 — V1 Launch Gate (Minimal, High-Confidence Ship):**
-   - **Compliance & Claims Hygiene:** Ship `/privacy` and `/terms` (`STO-1338`), unpublish (404/remove) `/tools/adult-writing-prompt-generator` and remove sibling cross-links until written Stripe restricted-business clearance is obtained (`STO-1340`; defer `STO-1343` 18+ gate to Wave 1B post-clearance), and fix homepage pricing/claims (`STO-1341`/`STO-1344`, specifically removing unbuilt `"Multi-series sharing"`).
-   - **Finish In-Flight / 90%-Done Work:** `STO-1209` is closed (PR #256 merged 2026-12-13 for per-plan context ceilings) — track the unmetered-gateway-spend guard as separate Wave 1A work with its own ticket; add `All / Series / Book-only` scope filter tabs to `CodexManager.tsx` (`STO-1164`); verify Better Stack analytics telemetry (`STO-1355`); and confirm the `brainstorm` Craft tool (`STO-1266`/`STO-1272`) is either rebuilt or consciously deferred (brief Decision 9).
+1. **Wave 1A — Hard V1 Launch Gate (Minimal, High-Confidence Ship):**
+   - **Compliance & Claims Hygiene:** Ship `/privacy` and `/terms` (`STO-1338`), unpublish (404/remove) `/tools/adult-writing-prompt-generator` and remove sibling cross-links until written Stripe restricted-business clearance is obtained (`STO-1340`; defer `STO-1343` 18+ gate to Wave 1B post-clearance), and fix homepage pricing/claims (`STO-1341`/`STO-1344`, specifically removing unbuilt `"Multi-series sharing"` and collapsing `STUDIO` for Wave 1A).
+   - **Finish Launch-Critical Gates:** `STO-1209` is closed (PR #256 merged 2026-12-13 for per-plan context ceilings) — track the unmetered-gateway-spend guard as separate Wave 1A work with its own ticket; verify Better Stack analytics telemetry (`STO-1355`) and server-side observability/DB readiness (`STO-1342`).
    - **Progressive Disclosure Safety (`STO-1284`):** Hide or clearly feature-flag the fixture-only `Stage` mode tab (`StageConsolePanel.tsx`) in production V1 so paying authors do not encounter mock data.
    - **Verification & SEO Readiness:** Close `STO-1302`/`STO-1309` QA sweep, verify `www` → bare 301 redirect, and submit `sitemap.xml` (`STO-1349`).
 
-2. **Wave 2 — V1.1 Fast-Follow (Scoped After the V1 Launch Cut):**
+2. **Wave 1B — Immediate Post-Gate Fast-Follows (Non-Blocking):**
+   - Ship non-blocking polish items without holding up Wave 1A: `All / Series / Book-only` scope filter tabs in `CodexManager.tsx` (`STO-1164`), rebuilding or consciously deferring the `brainstorm` Craft tool (`STO-1266`/`STO-1272`, brief Decision 9), SEO/AEO content & brand assets (`STO-1354`, `STO-1322`, `STO-1345`–`STO-1348`, `STO-1303`–`STO-1307`), and `STO-1343` (18+ gate after `STO-1340` Stripe clearance).
+
+3. **Wave 2 — V1.1 Fast-Follow (Scoped After the V1 Launch Cut):**
    - Prioritize and spec individually (one EGM design doc per capability): `STO-1274` (AI scene summaries for context compaction), `STO-1273` (EPUB/PDF export), `STO-1283` (separate semantic retrieval + Workshop Chat), `STO-1262`/`STO-1263` (SillyTavern interchange UI), `STO-1212` (rich import formatting/images), `STO-1165` delta (CodexEntry revision history), and `STO-1166` (Basic Collaboration).
 
 ### Risks & Counter-Arguments (Stress-Test Targets for Goldfish)
