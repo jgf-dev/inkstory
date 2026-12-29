@@ -2,8 +2,26 @@
 
 All notable changes to InkStory are tracked here. This file follows [Keep a Changelog](https://keepachangelog.com/) and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [PR-263](https://github.com/jgf-dev/inkstory/pull/263) - 2026-12-27
+
+### Summary
+
+Added the Phase 1 concepts brief and the discovery/Linear reconciliation audit, then re-verified both against `main` and live Linear before sign-off, correcting stale branch, archive, and observability claims.
+
+### Added
+
+- `concepts_brief.md`: consolidated Phase 1 brief — brand/deployment topology, three-wave delivery plan (Wave 1A launch gate, Wave 1B fast-follows, Wave 2 V1.1), the 66-snapshot-ID non-Done disposition ledger (excluding 5 omitted baseline issues and post-baseline issues), and the ten atomic Human Owner decisions that gate Phase 2.
+- `docs/designs/inkstory-discovery-reconciliation.md`: discovery audit of `jgf-dev/inkstory` vs. Linear project `inkstory (Syncodex.xyz)`, covering mis-tracked issues, launch-blocking compliance gaps, and the V1 vs. V1.1 scope boundary.
+
+### Fixed
+
+- `concepts_brief.md`, `docs/designs/inkstory-discovery-reconciliation.md`: aligned the launch exit criteria and §1.1 inventory gate with `bun run test` (all 135 unit/DOM `*.test.*` suites on `main` @ `06503ec` plus Playwright E2E, up from 131 at the `08f069f` discovery baseline, not `test:no-db`, which skips the 21 DB-backed suites), reconciled the `STO-1287` inventory gap (archived 2026-12-07 while `In Progress`) and the `STO-1272`/`STO-1266` Craft Studio remainder across §1.3, §2.2, and §5 (PR #199 closed unmerged and `brainstorm` absent from `CRAFT_TOOL_IDS`, so it needs a fresh build rather than a rebase), aligned audit §4 with the Wave 1A requirement to unpublish `/tools/adult-writing-prompt-generator` until written Stripe clearance is obtained, corrected the observability plan to the shipped `cloudflare.config.ts` New Relic/Sentry OTLP export, replaced the stale "~35 remote branches" cleanup item with the current three-branch reality, and marked the audit doc's four-decision section historical in favor of the brief's ten consolidated decisions.
+- `CHANGELOG.md`: applied the repository formatter (blank lines around the struck-through `[PR-264]` marker) so `bun run format:check` passes.
+
 ## [PR-277](https://github.com/jgf-dev/inkstory/pull/277) - 2026-12-26
+
 ~~[PR-264]~~
+
 ### Summary
 
 Added modular subsystem documentation with Mermaid component diagrams under `docs/` and synchronized root architecture docs with the current codebase structure.
